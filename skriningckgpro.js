@@ -1,3 +1,8 @@
+/* =========================================================
+   SKRINING MANDIRI CKG PADASUKA
+   Versi 2.0 (struktur sama dengan versi sebelumnya)
+   Dimuat oleh CKG Launcher lewat eval(), jadi GM_* tersedia.
+========================================================= */
 (function (GM_xmlhttpRequest) {
     'use strict';
     const request = GM_xmlhttpRequest;
@@ -10,17 +15,35 @@
     /* =========================================================
        [EXPERT FEATURE] 1. SISTEM TELEMETRI & ERROR LOGGING
     ========================================================= */
+    const ERROR_LOG_LAST = {};
+    const ERROR_LOG_INTERVAL = 60 * 1000; // error yang sama dikirim maksimal 1x per menit
+
+    function getDeviceId() {
+        try {
+            if (typeof GM_getValue !== 'undefined') {
+                const v = GM_getValue('CKG_DEVICE_ID');
+                if (v) return v;
+            }
+        } catch (e) { }
+        try { return localStorage.getItem('CKG_DEVICE_ID') || 'Unknown_Device'; } catch (e) { return 'Unknown_Device'; }
+    }
+
     function sendBotErrorLog(context, errorMessage) {
         try {
             if (!request) return;
-            const deviceId = localStorage.getItem("CKG_DEVICE_ID") || "Unknown_Device";
+            const message = String((errorMessage && errorMessage.message) || errorMessage);
+            const key = context + '|' + message.slice(0, 80);
+            const now = Date.now();
+            if (ERROR_LOG_LAST[key] && now - ERROR_LOG_LAST[key] < ERROR_LOG_INTERVAL) return;
+            ERROR_LOG_LAST[key] = now;
+
             const payload = {
                 fields: {
                     timestamp: { stringValue: new Date().toISOString() },
-                    device: { stringValue: deviceId },
+                    device: { stringValue: String(getDeviceId()) },
                     module: { stringValue: "SKRINING_MANDIRI_BOT" },
                     context: { stringValue: context },
-                    message: { stringValue: String(errorMessage) }
+                    message: { stringValue: message }
                 }
             };
             request({
@@ -49,7 +72,7 @@
         const toast = document.createElement('div');
         const bgColors = { info: '#3b82f6', success: '#10b981', error: '#ef4444', warning: '#f59e0b' };
         toast.style = `background:${bgColors[type] || bgColors.info}; color:#fff; padding:12px 20px; border-radius:8px; box-shadow:0 4px 15px rgba(0,0,0,0.3); font-family:sans-serif; font-size:14px; font-weight:bold; opacity:0; transform:translateX(50px); transition:all 0.3s ease; pointer-events:auto;`;
-        toast.innerHTML = message;
+        toast.textContent = message;
 
         container.appendChild(toast);
         requestAnimationFrame(() => { toast.style.opacity = '1'; toast.style.transform = 'translateX(0)'; });
@@ -63,7 +86,14 @@
     /* =========================================================
        MODUL AUDIO & DELAY
     ========================================================= */
-    const sleep = ms => new Promise(r => setTimeout(r, ms));
+    // Pengatur kecepatan bot. 1 = kecepatan awal, 0.65 = sekitar 35% lebih cepat.
+    // Kalau ada isian yang sering terlewat, naikkan nilainya (mis. 0.8).
+    const SPEED_FACTOR = 0.65;
+    const sleep = ms => new Promise(r => setTimeout(r, Math.max(50, ms * SPEED_FACTOR)));
+
+    // Status utama bot (dideklarasikan di awal supaya aman dipakai semua fungsi)
+    let BOT_RUNNING = false;
+    let LOOP_ACTIVE = false;
     function normalizeNIK(v) { return String(v || '').replace(/\D/g, ''); }
 
     function playSound(type) {
@@ -329,8 +359,10 @@
     }
 
     // Pantau perubahan localStorage jika Bot Input/Reg/Anak menulis mode baru di tab ini
+    let storagePatchOriginal = null;
     try {
         const origSetItem = Storage.prototype.setItem;
+        storagePatchOriginal = origSetItem;
         Storage.prototype.setItem = function (key, value) {
             origSetItem.apply(this, arguments);
             try {
@@ -377,26 +409,41 @@
     }
 
     let cachedSheetData = null;
+    let sheetLoadPromise = null; // mencegah dua unduhan berjalan bersamaan
+    let lastSheetError = '';
+
+    // Nama database & store HARUS sama dengan launcher (CKG_Database / SheetCache),
+    // supaya hasil "UNDUH & UPDATE DATA" di launcher terbaca oleh bot ini.
     const DB_NAME = 'CKG_Database';
     const STORE_NAME = 'SheetCache';
+    const CACHE_TTL = 12 * 60 * 60 * 1000; // 12 jam; refresh manual lewat tombol launcher
+
+    let dbPromise = null; // satu koneksi dipakai ulang
 
     function openDB() {
-        return new Promise((resolve, reject) => {
-            const request = indexedDB.open(DB_NAME, 1);
-            request.onupgradeneeded = (e) => {
+        if (dbPromise) return dbPromise;
+        dbPromise = new Promise((resolve, reject) => {
+            const req = indexedDB.open(DB_NAME, 1);
+            req.onupgradeneeded = (e) => {
                 if (!e.target.result.objectStoreNames.contains(STORE_NAME)) {
                     e.target.result.createObjectStore(STORE_NAME);
                 }
             };
-            request.onsuccess = () => resolve(request.result);
-            request.onerror = () => reject(request.error);
+            req.onsuccess = () => {
+                const db = req.result;
+                db.onversionchange = () => { db.close(); dbPromise = null; };
+                resolve(db);
+            };
+            req.onerror = () => { dbPromise = null; reject(req.error); };
+            req.onblocked = () => { dbPromise = null; reject(new Error('IndexedDB blocked')); };
         });
+        return dbPromise;
     }
 
     async function setCacheDB(key, value) {
         try {
             const db = await openDB();
-            return new Promise((resolve, reject) => {
+            return await new Promise((resolve, reject) => {
                 const tx = db.transaction(STORE_NAME, 'readwrite');
                 tx.objectStore(STORE_NAME).put(value, key);
                 tx.oncomplete = () => resolve(true);
@@ -408,68 +455,129 @@
     async function getCacheDB(key) {
         try {
             const db = await openDB();
-            return new Promise((resolve, reject) => {
+            return await new Promise((resolve, reject) => {
                 const tx = db.transaction(STORE_NAME, 'readonly');
-                const request = tx.objectStore(STORE_NAME).get(key);
-                request.onsuccess = () => resolve(request.result);
-                request.onerror = () => reject(tx.error);
+                const req = tx.objectStore(STORE_NAME).get(key);
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(tx.error);
             });
         } catch (e) { return null; }
     }
 
+    // Unduh via GM_xmlhttpRequest (sudah ada di @connect), fetch() biasa rawan CORS
+    function gmGet(url) {
+        return new Promise((resolve, reject) => {
+            if (!request) { fetch(url).then(r => r.text()).then(resolve, reject); return; }
+            request({
+                method: 'GET', url, timeout: 90000,
+                onload: r => r.status === 200 ? resolve(r.responseText) : reject(new Error('HTTP ' + r.status)),
+                onerror: () => reject(new Error('Koneksi gagal')),
+                ontimeout: () => reject(new Error('Timeout'))
+            });
+        });
+    }
+
+    async function downloadSheetData() {
+        updateStatus('MENGUNDUH DATA SPREADSHEET...');
+        let all = [];
+        for (const gid of GIDS) {
+            const csv = await gmGet(`https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=${gid}&t=${Date.now()}`);
+            if (!csv) continue;
+            if (/<!doctype html|<html/i.test(csv)) {
+                throw new Error("Spreadsheet belum publik. Set 'Anyone with the link can view'.");
+            }
+            const rows = parseCSV(csv);
+            if (rows.length > 1) {
+                if (all.length === 0) all = rows;
+                else for (let i = 1; i < rows.length; i++) all.push(rows[i]);
+            }
+        }
+        if (all.length > 1) {
+            cachedSheetData = all;
+            await setCacheDB('CKG_SHEET_DATA', all);
+            await setCacheDB('CKG_SHEET_TIME', Date.now());
+            refreshCacheInfo();
+        }
+        return all;
+    }
+
+    async function ensureSheetData(forceRefresh = false) {
+        if (!forceRefresh && cachedSheetData && cachedSheetData.length > 1) return cachedSheetData;
+        if (sheetLoadPromise) return sheetLoadPromise;
+
+        sheetLoadPromise = (async () => {
+            const saved = await getCacheDB('CKG_SHEET_DATA');
+            const savedTime = (await getCacheDB('CKG_SHEET_TIME')) || 0;
+            const savedValid = Array.isArray(saved) && saved.length > 1;
+
+            if (!forceRefresh && savedValid && (Date.now() - savedTime < CACHE_TTL)) {
+                cachedSheetData = saved;
+                return saved;
+            }
+
+            try {
+                const fresh = await downloadSheetData();
+                if (fresh.length > 1) return fresh;
+                throw new Error('Data spreadsheet kosong');
+            } catch (err) {
+                // Unduh gagal tapi masih ada data lama: pakai data lama daripada berhenti.
+                // Cache lama TIDAK ditimpa dengan data kosong.
+                if (savedValid) {
+                    cachedSheetData = saved;
+                    showToast('Unduh gagal, memakai data tersimpan sebelumnya', 'warning');
+                    sendBotErrorLog('ensureSheetData_fallback', err);
+                    return saved;
+                }
+                throw err;
+            }
+        })();
+
+        try { return await sheetLoadPromise; }
+        finally { sheetLoadPromise = null; }
+    }
+
+    function findRow(rows, target) {
+        for (let i = 1; i < rows.length; i++) {
+            const row = rows[i];
+            if (!row || row.length < 12) continue;
+            if (normalizeNIK(row[11]) === target) return row;
+        }
+        // Cadangan: NIK bisa saja bergeser kolom
+        for (let i = 1; i < rows.length; i++) {
+            const row = rows[i];
+            if (!row || row.length < 12) continue;
+            if (row.some(c => normalizeNIK(c) === target)) return row;
+        }
+        return null;
+    }
+
     async function cariData(nikInput) {
+        lastSheetError = '';
         try {
             const target = normalizeNIK(nikInput);
-            if (!cachedSheetData || cachedSheetData.length === 0) {
-                let savedCache = null; let cacheTime = 0;
-                const EXPIRATION_TIME = 4 * 60 * 60 * 1000;
-                const now = Date.now();
+            if (target.length !== 16) { showToast('NIK harus 16 digit', 'warning'); return null; }
 
-                try { savedCache = await getCacheDB('CKG_SHEET_DATA'); cacheTime = await getCacheDB('CKG_SHEET_TIME') || 0; } catch (e) { }
+            let rows = await ensureSheetData(false);
+            let row = rows && findRow(rows, target);
 
-                if (savedCache && savedCache.length > 0 && (now - cacheTime < EXPIRATION_TIME)) {
-                    cachedSheetData = savedCache;
-                } else {
-                    updateStatus("MENGUNDUH DATA SPREADSHEET...");
-                    cachedSheetData = [];
-                    for (const gid of GIDS) {
-                        const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=${gid}`;
-                        try {
-                            const res = await fetch(url);
-                            if (!res.ok) continue;
-                            const csvText = await res.text();
-                            if (!csvText) continue;
-                            const rows = parseCSV(csvText);
-                            if (rows && rows.length > 1) {
-                                if (cachedSheetData.length === 0) cachedSheetData = rows;
-                                else for (let i = 1; i < rows.length; i++) cachedSheetData.push(rows[i]);
-                            }
-                        } catch (fetchErr) {
-                            console.error("[CARI DATA] Error fetch GID:", gid, fetchErr);
-                        }
-                    }
-                    try {
-                        await setCacheDB('CKG_SHEET_DATA', cachedSheetData); await setCacheDB('CKG_SHEET_TIME', now);
-                    } catch (e) { }
+            // Tidak ketemu: unduh ulang sekali saja (jika cache lebih tua dari 1 menit), lalu cari lagi
+            if (!row) {
+                const umur = Date.now() - ((await getCacheDB('CKG_SHEET_TIME')) || 0);
+                if (umur > 60 * 1000) {
+                    rows = await ensureSheetData(true);
+                    row = rows && findRow(rows, target);
                 }
             }
+            if (!row) return null;
 
-            if (!cachedSheetData || cachedSheetData.length < 2) return null;
-
-            for (let i = 1; i < cachedSheetData.length; i++) {
-                const row = cachedSheetData[i];
-                if (!row || row.length < 12) continue;
-                const nikSheet = normalizeNIK(row[11]);
-                if (nikSheet === target) {
-                    return {
-                        nik: target, perkawinan: row[26] || 'Belum Menikah', merokok: (row[71] || '').trim(),
-                        jiwa1: (row[72] || '').trim(), jiwa2: (row[73] || '').trim(), jiwa3: (row[74] || '').trim(), jiwa4: (row[75] || '').trim()
-                    };
-                }
-            }
-            return null;
+            return {
+                nik: target, perkawinan: row[26] || 'Belum Menikah', merokok: (row[71] || '').trim(),
+                jiwa1: (row[72] || '').trim(), jiwa2: (row[73] || '').trim(), jiwa3: (row[74] || '').trim(), jiwa4: (row[75] || '').trim()
+            };
         } catch (error) {
-            sendBotErrorLog("cariData_Skrining", error.message || error);
+            lastSheetError = error.message || String(error);
+            sendBotErrorLog("cariData_Skrining", lastSheetError);
+            updateStatus('ERROR: ' + lastSheetError);
             return null;
         }
     }
@@ -543,7 +651,9 @@
                 const input = el.querySelector('input[type="radio"]');
                 if (input && optionValue && input.value === optionValue) return true;
                 const txt = (el.innerText || '').toLowerCase().replace(/\s+/g, ' ').trim();
-                return txt === optionLabel.toLowerCase().trim() || txt.includes(optionLabel.toLowerCase().trim());
+                const lbl = optionLabel.toLowerCase().replace(/\s+/g, '');
+                const flat = txt.replace(/\s+/g, '');
+                return flat === lbl || flat.includes(lbl);
             });
 
             if (targetItem) {
@@ -611,7 +721,7 @@
             const questions = getAllQuestionBlocks();
             const targetQ = questions.find(q => {
                 const qText = (q.innerText || '').toLowerCase();
-                return qText.includes(soalText.toLowerCase()) || soalText.toLowerCase().includes(qText);
+                return qText.includes(soalText.toLowerCase()) || (qText.length > 0 && soalText.toLowerCase().includes(qText));
             });
 
             if (!targetQ) return false;
@@ -664,6 +774,7 @@
                     else if (teksJawaban.includes('kurang')) kataKunci = 'kurang';
                     else if (teksJawaban.includes('lebih')) kataKunci = 'lebih';
                     else if (teksJawaban.includes('hampir')) kataKunci = 'hampir';
+                    else if (teksJawaban.includes('beberapa')) kataKunci = 'beberapa';
 
                     if (kataKunci !== '') {
                         const pilihan = [...q.querySelectorAll('.sd-item, .sv-item')];
@@ -1068,8 +1179,6 @@
     /* =========================================================
        FORM LOOP ROUTER
     ========================================================= */
-    let BOT_RUNNING = false;
-
     window.addEventListener('beforeunload', () => {
         if (location.hostname.includes('form.kemkes.go.id')) {
             delStore('CKG_FORM_LOCK');
@@ -1085,7 +1194,7 @@
         setStore('CKG_FORM_LOCK', String(Date.now()));
         updateStatus('MEMULAI PENGISIAN FORM...');
 
-        for (let i = 0; i < 10; i++) {
+        for (let i = 0; i < 16; i++) {
             if (!BOT_RUNNING) return;
             if (document.querySelector('.sd-question, .sv-question, input')) break;
             await sleep(800);
@@ -1115,26 +1224,36 @@
     /* =========================================================
        DASHBOARD TRACKER (ANTI BOCOR)
     ========================================================= */
+    // Tabel "Jumlah Pemeriksaan" milik menu Pemeriksaan Mandiri.
+    // Bot HANYA bekerja di tabel ini, supaya tidak ikut menekan "Input Data" di menu layanan lain.
+    function getMandiriTable() {
+        const box = document.querySelector('.table-pemeriksaan-mandiri');
+        if (!box) return null;
+        return box.querySelector('table') || box;
+    }
+
     function getNextTarget() {
         try {
-            const completed = getCompleted();
-            const btns = [...document.querySelectorAll('button')].filter(btn => {
-                const txt = (btn.innerText || '').toLowerCase();
-                return txt.includes('skrining mandiri') || txt.includes('input data') || txt.includes('tambah');
-            });
+            const table = getMandiriTable();
+            if (!table) return null;
 
-            for (let btn of btns) {
-                let parent = btn.parentElement;
-                for (let i = 0; i < 6; i++) {
-                    if (!parent) break;
-                    let txt = (parent.innerText || '').replace(/\s+/g, ' ').trim().toLowerCase();
-                    if (txt.length > 10) {
-                        let id = txt.substring(0, 35);
-                        if (!completed.includes(id)) { return { btn: btn, id: id, title: txt.substring(0, 25) }; }
-                        break;
-                    }
-                    parent = parent.parentElement;
-                }
+            const completed = getCompleted();
+            const rows = [...table.querySelectorAll('tbody tr')];
+
+            for (const row of rows) {
+                const firstCell = row.querySelector('td');
+                const nama = ((firstCell && firstCell.innerText) || '').replace(/\s+/g, ' ').trim().toLowerCase();
+                if (!nama) continue;
+
+                const btn = [...row.querySelectorAll('button')].find(b => {
+                    const txt = (b.innerText || '').toLowerCase();
+                    return !b.disabled && (txt.includes('input data') || txt.includes('ubah data') || txt.includes('tambah'));
+                });
+                if (!btn) continue;
+
+                const id = 'mandiri:' + nama;
+                if (completed.includes(id)) continue;
+                return { btn: btn, id: id, title: nama.substring(0, 25) };
             }
             return null;
         } catch (e) { return null; }
@@ -1165,6 +1284,13 @@
 
                 if (!BOT_RUNNING || SKRINING_DISMISSED) break;
 
+                // Tabel Pemeriksaan Mandiri belum tampil: tunggu, jangan dianggap selesai
+                if (!nextItem && !getMandiriTable()) {
+                    updateStatus('MENUNGGU TABEL PEMERIKSAAN MANDIRI...\nBuka menu Pemeriksaan Mandiri pasien.');
+                    await sleep(1500);
+                    continue;
+                }
+
                 if (!nextItem) {
                     BOT_RUNNING = false;
                     clearBOT();
@@ -1185,7 +1311,7 @@
                 nextItem.btn.click();
 
                 updateStatus('Mengalihkan halaman form...');
-                for (let wait = 0; wait < 15; wait++) {
+                for (let wait = 0; wait < 22; wait++) {
                     if (!BOT_RUNNING || SKRINING_DISMISSED) break;
                     await sleep(1500);
                     if (location.hostname.includes('form.kemkes.go.id')) {
@@ -1203,9 +1329,21 @@
     /* =========================================================
        UI MODERN & DRAGGABLE
     ========================================================= */
-    let LOOP_ACTIVE = false;
-
     function updateStatus(text) { const el = document.getElementById('bot-status'); if (el) el.innerText = text; }
+
+    async function refreshCacheInfo() {
+        const el = document.getElementById('cache-info');
+        if (!el) return;
+        try {
+            const t = await getCacheDB('CKG_SHEET_TIME');
+            if (!t) { el.textContent = 'Data: belum ada (diunduh otomatis)'; return; }
+            const menit = Math.floor((Date.now() - t) / 60000);
+            let teks = 'baru saja';
+            if (menit >= 60) teks = Math.floor(menit / 60) + ' jam lalu';
+            else if (menit >= 1) teks = menit + ' menit lalu';
+            el.textContent = 'Data: ' + teks;
+        } catch (e) { }
+    }
 
     function stopBOT() {
         BOT_RUNNING = false;
@@ -1289,7 +1427,8 @@
         box.innerHTML = `
             <div id="drag-handle" title="Klik dan tahan untuk memindahkan kotak">SKRINING PADASUKA</div>
             <div id="bot-status">INISIALISASI...</div>
-            <input id="nik-bot" placeholder="Masukkan 16 Digit NIK...">
+            <div id="cache-info">Data: memeriksa...</div>
+            <input id="nik-bot" placeholder="Masukkan 16 Digit NIK..." maxlength="16" inputmode="numeric">
             <div id="btn-wrap">
                 <button id="run-bot">▶ START SKRINING</button>
                 <button id="next-bot" style="display:none; background:#f59e0b; color:#000;">⏩ PAKSA LANJUT</button>
@@ -1306,6 +1445,7 @@
             #auto-ckg-ui { position: fixed; top: 100px; right: 20px; width: 300px; background: rgba(15, 15, 15, 0.95); backdrop-filter: blur(15px); border: 1px solid rgba(0, 200, 255, 0.5); border-radius: 16px; z-index: 2147483647; padding: 15px; box-shadow: 0 8px 32px rgba(0,0,0,0.5); font-family: 'Segoe UI', sans-serif; color: white; cursor: default; }
             #drag-handle { padding: 5px; text-align: center; font-weight: bold; color: #00c8ff; cursor: move; margin-bottom: 10px; border-bottom: 1px solid #333; }
             #bot-status { background: rgba(0,0,0,0.4); border-radius: 8px; padding: 10px; min-height: 50px; margin-bottom: 10px; color: #00ff88; font-size: 13px; text-align: center; white-space: pre-wrap; font-weight:bold; border: 1px solid #333; display:flex; align-items:center; justify-content:center;}
+            #cache-info { font-size: 11px; color: #9ca3af; text-align: center; margin-bottom: 8px; }
             #nik-bot { width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid #00c8ff; border-radius: 8px; background: #000; color: #00ff88; margin-bottom: 10px; text-align:center; font-weight:bold; outline:none;}
             #nik-bot:disabled { border-color: #555; color: #888; }
             #btn-wrap { display: flex; gap: 8px; }
@@ -1326,7 +1466,7 @@
 
         document.getElementById('run-bot').onclick = async () => {
             const nik = document.getElementById('nik-bot').value.replace(/\D/g, '');
-            if (!nik || nik.length < 16) {
+            if (nik.length !== 16) {
                 showToast("Masukkan 16 digit NIK yang valid!", "warning");
                 return;
             }
@@ -1335,7 +1475,7 @@
             let data = await cariData(nik);
 
             if (!data) {
-                const lanjutNormal = confirm(`Data NIK ${nik} tidak ditemukan di database!\n\nApakah Anda ingin melanjutkan pengisian dengan mode "SEMUA NORMAL"?\n(Jika Setuju bot akan langsung berjalan)`);
+                const lanjutNormal = confirm(`Data NIK ${nik} tidak ditemukan di database!${lastSheetError ? '\n\nPenyebab: ' + lastSheetError : ''}\n\nApakah Anda ingin melanjutkan pengisian dengan mode "SEMUA NORMAL"?\n(Jika Setuju bot akan langsung berjalan)`);
 
                 if (lanjutNormal) {
                     data = {
@@ -1415,12 +1555,14 @@
         };
 
         syncUI();
+        refreshCacheInfo();
     }
 
     /* =========================================================
        INISIALISASI STANDBY & PENERIMA ESTAFET TANPA AUTO-START
     ========================================================= */
     let isDownloadingBackground = false;
+    let nextPreloadAt = 0;
 
     async function supervisorTick() {
         try {
@@ -1484,9 +1626,10 @@
                 data = loadBOT();
             }
 
-            if (isMainPage && !data && !cachedSheetData && !isDownloadingBackground) {
+            if (isMainPage && !data && !cachedSheetData && !isDownloadingBackground && Date.now() >= nextPreloadAt) {
                 isDownloadingBackground = true;
-                cariData('000').then(() => {
+                ensureSheetData(false).then(() => {
+                    isDownloadingBackground = false;
                     const statusEl = document.getElementById('bot-status');
                     if (
                         !BOT_RUNNING &&
@@ -1497,7 +1640,13 @@
                     ) {
                         updateStatus('Database Siap !\nSilakan masukkan NIK dan klik START');
                     }
-                }).catch(() => { isDownloadingBackground = false; });
+                }).catch((err) => {
+                    isDownloadingBackground = false;
+                    nextPreloadAt = Date.now() + 30 * 1000; // coba lagi 30 detik kemudian, bukan terus-menerus
+                    lastSheetError = (err && err.message) || String(err);
+                    updateStatus('GAGAL MEMUAT DATABASE.\n' + lastSheetError);
+                    sendBotErrorLog('preloadSheet', lastSheetError);
+                });
             }
 
             if (BOT_RUNNING && data && !LOOP_ACTIVE) {
@@ -1581,14 +1730,17 @@
         }
     }, 1000);
     const supervisorIntervalId = setInterval(supervisorTick, 1500);
+    const cacheInfoIntervalId = setInterval(refreshCacheInfo, 30 * 1000);
 
     window.__CKG_SKRINING_CLEANUP__ = function () {
         BOT_RUNNING = false;
         LOOP_ACTIVE = false;
         clearInterval(uiIntervalId);
         clearInterval(supervisorIntervalId);
+        clearInterval(cacheInfoIntervalId);
         bodyChildObserver.disconnect();
         window.removeEventListener('message', onWindowMessage);
+        if (storagePatchOriginal) { try { Storage.prototype.setItem = storagePatchOriginal; } catch (e) { } }
         destroyUI();
     };
 })(typeof GM_xmlhttpRequest !== "undefined" ? GM_xmlhttpRequest : null);
