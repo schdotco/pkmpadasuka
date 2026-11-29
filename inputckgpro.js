@@ -198,6 +198,40 @@ function hitungUmur(tglLahirStr) {
     }
 }
 
+// Ambil tanggal lahir, umur, dan jenis kelamin langsung dari NIK:
+// digit 7-8 = tanggal (ditambah 40 untuk perempuan), digit 9-10 = bulan, digit 11-12 = tahun.
+// Ini sumber yang paling pasti, tidak bergantung pada kolom spreadsheet.
+function parseInfoDariNIK(nik) {
+    const clean = normalizeNIK(nik);
+    if (clean.length !== 16) return null;
+
+    let tgl = parseInt(clean.substring(6, 8), 10);
+    const bln = parseInt(clean.substring(8, 10), 10);
+    const thn2 = parseInt(clean.substring(10, 12), 10);
+    if (isNaN(tgl) || isNaN(bln) || isNaN(thn2)) return null;
+
+    let jenisKelamin = 'laki-laki';
+    if (tgl > 40) { jenisKelamin = 'perempuan'; tgl -= 40; }
+    if (bln < 1 || bln > 12 || tgl < 1 || tgl > 31) return null;
+
+    const tahunLahir = (thn2 > new Date().getFullYear() % 100) ? 1900 + thn2 : 2000 + thn2;
+    const tglLahir = tahunLahir + '-' + String(bln).padStart(2, '0') + '-' + String(tgl).padStart(2, '0');
+    return { tglLahir: tglLahir, jenisKelamin: jenisKelamin, umur: hitungUmur(tglLahir) };
+}
+
+// Umur & jenis kelamin pasien: NIK diutamakan, kolom spreadsheet sebagai cadangan.
+// Dibaca saat form diisi, jadi data pasien lama yang sudah tersimpan pun tetap benar.
+function getUmurPasien(data) {
+    const info = parseInfoDariNIK(data && data.nik);
+    if (info && info.umur > 0) return info.umur;
+    return hitungUmur(data && data.tglLahir);
+}
+
+function getJenisKelaminPasien(data) {
+    const info = parseInfoDariNIK(data && data.nik);
+    return (info && info.jenisKelamin) || (data && data.jenisKelamin) || '';
+}
+
 /* =========================================================
    SESSION & DYNAMIC TRACKER
 ========================================================= */
@@ -436,6 +470,13 @@ function buildPasien(cells, target) {
         }
     }
 
+    // NIK lebih pasti daripada tebakan kolom spreadsheet
+    const infoNik = parseInfoDariNIK(target);
+    if (infoNik) {
+        extractedTglLahir = infoNik.tglLahir;
+        jenisKelamin = infoNik.jenisKelamin;
+    }
+
     return {
         nik: target,
         nama: cells[7] || '',
@@ -649,7 +690,7 @@ async function handleTelingaMata(data) {
         await isiRadioSurveyJS('tajam pendengaran', 'normal'); await sleep(500);
 
         // Usia di atas 60 tahun otomatis dianggap gangguan penglihatan ringan
-        const umurPasien = hitungUmur(data.tglLahir);
+        const umurPasien = getUmurPasien(data);
         if ((data.mata || '').toLowerCase() === 'ya' || umurPasien > 60) {
             await isiRadioSurveyJS('tajam penglihatan', 'curiga gangguan penglihatan'); await sleep(1500);
             await isiRadioSurveyJS('hasil pemeriksaan visus', 'gangguan penglihatan ringan');
@@ -659,6 +700,55 @@ async function handleTelingaMata(data) {
         await sleep(500);
         await isiRadioSurveyJS('pupil', 'normal');
     } catch (e) { sendBotErrorLog("handleTelingaMata", e); }
+}
+
+// Pilih jawaban dengan beberapa variasi teks soal & jawaban (teks form bisa sedikit berbeda)
+async function isiRadioVariasi(soalKeys, jawabanKeys) {
+    for (const sk of soalKeys) {
+        for (const jk of jawabanKeys) {
+            if (await isiRadioSurveyJS(sk, jk)) return true;
+        }
+    }
+    return false;
+}
+
+// Soal radio yang masih kosong dijawab dengan opsi berawalan "Tidak"
+// (mis. "Tidak pernah ...", "Tidak ada ...", "Tidak memiliki ...").
+async function isiSisaRadioNegatif() {
+    const questions = [...document.querySelectorAll('.sd-question, .sv-question')];
+    for (const q of questions) {
+        if (!BOT_RUNNING) return;
+        const radios = [...q.querySelectorAll('input[type="radio"]')];
+        if (radios.length === 0 || radios.some(r => r.checked)) continue;
+
+        const target = [...q.querySelectorAll('label')].find(l => (l.innerText || '').trim().toLowerCase().startsWith('tidak'));
+        const input = target && target.querySelector('input[type="radio"]');
+        if (input && !input.checked) {
+            input.click(); input.checked = true;
+            input.dispatchEvent(new Event('change', { bubbles: true }));
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+            await sleep(600);
+        }
+    }
+}
+
+// Soal Skrining Kanker Paru (dipakai form kanker paru biasa maupun yang memuat skor APCS)
+async function isiKankerParu(data) {
+    await sleep(2000);
+    const merokokTxt = (data.merokok || '').toLowerCase();
+    const isPerokok = merokokTxt.includes('ya') || merokokTxt.includes('rokok');
+
+    await isiRadioVariasi(['didiagnosis atau menderita kanker', 'pernah didiagnosis'], ['tidak pernah didiagnosis']);
+    await isiRadioVariasi(['ada anggota keluarga yang menderita kanker', 'ada keluarga'], ['tidak ada keluarga']);
+    await isiRadioVariasi(['riwayat merokok', 'paparan asap rokok'], [isPerokok ? 'perokok aktif' : 'tidak pernah merokok']);
+    await isiRadioVariasi(['zat karsinogenik'], ['Tidak tempat kerja mengandung zat karsinogenik', 'tidak memiliki tempat kerja']);
+    await isiRadioVariasi(['berpotensi tinggi'], ['Tidak memiliki tempat tinggal berpotensi tinggi', 'tidak memiliki tempat tinggal']);
+    await isiRadioVariasi(['dalam rumah yang tidak sehat', 'lingkungan dalam rumah'], ['Memiliki lingkungan dalam rumah yang sehat']);
+    await isiRadioVariasi(['penyakit paru kronik'], ['tidak pernah didiagnosis penyakit paru kronik', 'tidak pernah didiagnosis']);
+
+    // Sisa soal yang belum terjawab
+    await isiSisaRadioNegatif();
+    await sleep(500);
 }
 
 /* =========================================================
@@ -756,14 +846,19 @@ async function autoContinueForm() {
         let currentId = null;
 
         // TAHAP 0: APCS (dicek paling awal karena form ini memuat kata yang mirip form lain)
+        // Form "Skrining Kanker Paru (Usia >= 45 thn)" memuat skor APCS + soal kanker paru sekaligus.
         if (title.includes('apcs')) {
-            currentId = 'apcs'; updateStatus('MENGISI TAHAP: SKRINING APCS');
-            const umurApcs = hitungUmur(data.tglLahir);
+            const formKankerParu = title.includes('kanker paru');
+            currentId = formKankerParu ? 'kanker_paru' : 'apcs';
+            updateStatus('MENGISI TAHAP: ' + (formKankerParu ? 'KANKER PARU (SKOR APCS)' : 'SKRINING APCS'));
 
-            if (data.jenisKelamin) {
-                await isiRadioSurveyJS('jenis kelamin', data.jenisKelamin === 'laki-laki' ? 'laki-laki' : 'perempuan');
+            const umurApcs = getUmurPasien(data);
+            const jkApcs = getJenisKelaminPasien(data);
+
+            if (jkApcs) {
+                await isiRadioSurveyJS('jenis kelamin', jkApcs === 'laki-laki' ? 'laki-laki' : 'perempuan');
             } else {
-                showToast('Jenis kelamin tidak terbaca dari spreadsheet. Pilih manual.', 'warning');
+                showToast('Jenis kelamin tidak terbaca. Pilih manual.', 'warning');
                 sendBotErrorLog('apcs_jk', 'Jenis kelamin tidak ditemukan untuk NIK ' + String(data.nik).slice(0, 6) + '****');
             }
 
@@ -774,6 +869,8 @@ async function autoContinueForm() {
                 showToast('Umur pasien tidak terbaca. Pilih usia APCS manual.', 'warning');
                 sendBotErrorLog('apcs_umur', 'Umur tidak terbaca (tglLahir: ' + data.tglLahir + ')');
             }
+
+            if (formKankerParu) await isiKankerParu(data);
         }
         // TAHAP 1: GIZI
         else if (title.includes('gizi (bb') || title.includes('gizi') || title.includes('lingkar perut')) {
@@ -805,22 +902,14 @@ async function autoContinueForm() {
 
         // TAHAP 5: KANKER PARU
         else if (title.includes('skrining kanker paru') && (title.includes('riwayat merokok') || title.includes('skrining kanker paru'))) {
-            currentId = 'kanker_paru'; updateStatus('MENGISI TAHAP: KANKER PARU'); await sleep(2000);
-            let isPerokok = (data.merokok || '').toLowerCase().includes('ya') || (data.merokok || '').toLowerCase().includes('rokok');
-            await isiRadioSurveyJS('didiagnosis atau menderita kanker', 'tidak pernah didiagnosis');
-            await isiRadioSurveyJS('ada anggota keluarga yang menderita kanker', 'tidak ada keluarga');
-            await isiRadioSurveyJS('riwayat merokok', isPerokok ? 'perokok aktif' : 'tidak pernah merokok');
-            await isiRadioSurveyJS('zat karsinogenik', 'Tidak tempat kerja mengandung zat karsinogenik');
-            await isiRadioSurveyJS('berpotensi tinggi', 'Tidak memiliki tempat tinggal berpotensi tinggi');
-            await isiRadioSurveyJS('dalam rumah yang tidak sehat', 'Memiliki lingkungan dalam rumah yang sehat');
-            await isiRadioSurveyJS('penyakit paru kronik', 'tidak pernah didiagnosis penyakit paru kronik');
-            await sleep(500);
+            currentId = 'kanker_paru'; updateStatus('MENGISI TAHAP: KANKER PARU');
+            await isiKankerParu(data);
         }
         // TAHAP 6: PUMA
         else if (title.includes('puma') || title.includes('ppok')) {
             currentId = 'puma'; updateStatus('MENGISI TAHAP: PPOK (PUMA)');
 
-            let umur = hitungUmur(data.tglLahir);
+            let umur = getUmurPasien(data);
             let opsiUmur = '';
 
             if (umur >= 40 && umur <= 49) {
@@ -898,6 +987,7 @@ async function autoContinueForm() {
             return;
         }
         LAST_SUBMIT = Date.now();
+        if (currentId === 'kanker_paru' && title.includes('apcs')) addCompleted('apcs'); // form gabungan: kedua target selesai
         updateStatus('Menunggu sistem pindah halaman...');
 
     } catch (e) {
@@ -992,6 +1082,8 @@ function updateStatus(text) {
 async function refreshCacheInfo() {
     const el = document.getElementById('cache-info');
     if (!el) return;
+    // Cache hanya ada di halaman utama; di halaman form (domain lain) info ini tidak relevan
+    if (location.hostname.includes('form.kemkes.go.id')) { el.style.display = 'none'; return; }
     try {
         const t = await getCacheDB('CKG_SHEET_TIME');
         if (!t) { el.textContent = 'Data: belum ada (diunduh saat START)'; return; }
