@@ -131,7 +131,7 @@ let BOT_RUNNING = false;
 let LAST_ACTIVITY = Date.now();      // dipakai watchdog
 let LAST_SUBMIT = 0;                 // jeda setelah kirim form
 const WATCHDOG_MS = 90 * 1000;       // reset otomatis kalau bot diam terlalu lama
-const SUBMIT_COOLDOWN_MS = 15 * 1000;
+const SUBMIT_COOLDOWN_MS = 12 * 1000;
 
 const TARGETS = [
     { id: 'gizi', txt: 'gizi' },
@@ -144,6 +144,8 @@ const TARGETS = [
     { id: 'karies', txt: 'karies' },
     { id: 'periodontal', txt: 'periodontal' },
     { id: 'puma', txt: 'puma' },
+    { id: 'apcs', txt: 'apcs' },
+    { id: 'apcs', txt: 'kolorektal' },
     { id: 'kanker_paru', txt: 'skrining kanker paru' },
     { id: 'skilas_kog', txt: 'penurunan kognitif' },
     { id: 'skilas_mob', txt: 'mobilisasi' },
@@ -153,7 +155,10 @@ const TARGETS = [
     { id: 'skilas_dep_alt', txt: 'emosional' }
 ];
 
-const sleep = ms => new Promise(r => setTimeout(r, ms));
+// Pengatur kecepatan bot. 1 = kecepatan awal, 0.55 = sekitar 45% lebih cepat.
+// Kalau ada isian yang sering terlewat, naikkan nilainya (mis. 0.7). Terlalu kecil bisa membuat form belum siap.
+const SPEED_FACTOR = 0.55;
+const sleep = ms => new Promise(r => setTimeout(r, Math.max(50, ms * SPEED_FACTOR)));
 function normalizeNIK(v) { return String(v || '').replace(/\D/g, ''); }
 
 // Hitung umur. Kalau tanggal lengkap terbaca, ulang tahun ikut diperhitungkan.
@@ -165,10 +170,18 @@ function hitungUmur(tglLahirStr) {
         const now = new Date();
         let y, m, d;
 
+        const BULAN = { jan: 1, feb: 2, mar: 3, apr: 4, mei: 5, may: 5, jun: 6, jul: 7, agu: 8, aug: 8, ags: 8, sep: 9, okt: 10, oct: 10, nov: 11, des: 12, dec: 12 };
         const isoMatch = s.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/);
         const dmyMatch = s.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})/);
+        const namaMatch = s.match(/(\d{1,2})[\s-]+([A-Za-z]{3,})[a-z]*[\s-,]+(\d{4})/);
         if (isoMatch) { y = +isoMatch[1]; m = +isoMatch[2]; d = +isoMatch[3]; }
-        else if (dmyMatch) { d = +dmyMatch[1]; m = +dmyMatch[2]; y = +dmyMatch[3]; }
+        else if (dmyMatch) {
+            d = +dmyMatch[1]; m = +dmyMatch[2]; y = +dmyMatch[3];
+            if (m > 12 && d <= 12) { const t = d; d = m; m = t; } // format bulan/tanggal/tahun
+        }
+        else if (namaMatch && BULAN[namaMatch[2].slice(0, 3).toLowerCase()]) {
+            d = +namaMatch[1]; m = BULAN[namaMatch[2].slice(0, 3).toLowerCase()]; y = +namaMatch[3];
+        }
 
         if (y && m >= 1 && m <= 12 && d >= 1 && d <= 31) {
             let umur = now.getFullYear() - y;
@@ -408,10 +421,26 @@ function buildPasien(cells, target) {
         return def;
     };
 
+    // Jenis kelamin: dicari otomatis di 30 kolom pertama
+    let jenisKelamin = '';
+    for (let c = 0; c < Math.min(cells.length, 30); c++) {
+        const v = String(cells[c] || '').trim().toLowerCase();
+        if (/^(laki[\s-]?laki|pria|male)$/.test(v)) { jenisKelamin = 'laki-laki'; break; }
+        if (/^(perempuan|wanita|female)$/.test(v)) { jenisKelamin = 'perempuan'; break; }
+    }
+    if (!jenisKelamin) {
+        for (let c = 0; c < Math.min(cells.length, 15); c++) {
+            const v = String(cells[c] || '').trim().toLowerCase();
+            if (v === 'l') { jenisKelamin = 'laki-laki'; break; }
+            if (v === 'p') { jenisKelamin = 'perempuan'; break; }
+        }
+    }
+
     return {
         nik: target,
         nama: cells[7] || '',
         tglLahir: extractedTglLahir,
+        jenisKelamin: jenisKelamin,
         sistole: vital(37, '120', 'sistole'), diastole: vital(38, '80', 'diastole'),
         bb: vital(40, '60', 'BB'), tb: vital(41, '165', 'TB'), lp: vital(43, '80', 'lingkar perut'), gula: vital(58, '110', 'gula darah'),
         mata: cells[70] || 'Tidak', merokok: cells[71] || '', skilasKog1: (cells[78] || 'Ya').trim(),
@@ -619,7 +648,9 @@ async function handleTelingaMata(data) {
         await selectDropdownContext('infeksi', 'tidak ada infeksi'); await sleep(500);
         await isiRadioSurveyJS('tajam pendengaran', 'normal'); await sleep(500);
 
-        if ((data.mata || '').toLowerCase() === 'ya') {
+        // Usia di atas 60 tahun otomatis dianggap gangguan penglihatan ringan
+        const umurPasien = hitungUmur(data.tglLahir);
+        if ((data.mata || '').toLowerCase() === 'ya' || umurPasien > 60) {
             await isiRadioSurveyJS('tajam penglihatan', 'curiga gangguan penglihatan'); await sleep(1500);
             await isiRadioSurveyJS('hasil pemeriksaan visus', 'gangguan penglihatan ringan');
         } else {
@@ -713,7 +744,7 @@ async function autoContinueForm() {
         BOT_RUNNING = true;
         updateStatus('MENUNGGU FORM DIMUAT...');
 
-        for (let i = 0; i < 25; i++) {
+        for (let i = 0; i < 45; i++) {
             if (!BOT_RUNNING) return;
             if (document.querySelector('.sd-question, .sv-question, input')) break;
             await sleep(800);
@@ -724,8 +755,28 @@ async function autoContinueForm() {
         const title = document.body.innerText.toLowerCase();
         let currentId = null;
 
+        // TAHAP 0: APCS (dicek paling awal karena form ini memuat kata yang mirip form lain)
+        if (title.includes('apcs')) {
+            currentId = 'apcs'; updateStatus('MENGISI TAHAP: SKRINING APCS');
+            const umurApcs = hitungUmur(data.tglLahir);
+
+            if (data.jenisKelamin) {
+                await isiRadioSurveyJS('jenis kelamin', data.jenisKelamin === 'laki-laki' ? 'laki-laki' : 'perempuan');
+            } else {
+                showToast('Jenis kelamin tidak terbaca dari spreadsheet. Pilih manual.', 'warning');
+                sendBotErrorLog('apcs_jk', 'Jenis kelamin tidak ditemukan untuk NIK ' + String(data.nik).slice(0, 6) + '****');
+            }
+
+            if (umurApcs > 0) {
+                const opsiApcs = umurApcs > 65 ? '>65 tahun' : (umurApcs >= 45 ? '45-65 thn' : '<45 thn');
+                await isiRadioSurveyJS('usia - skor apcs', opsiApcs);
+            } else {
+                showToast('Umur pasien tidak terbaca. Pilih usia APCS manual.', 'warning');
+                sendBotErrorLog('apcs_umur', 'Umur tidak terbaca (tglLahir: ' + data.tglLahir + ')');
+            }
+        }
         // TAHAP 1: GIZI
-        if (title.includes('gizi (bb') || title.includes('gizi') || title.includes('lingkar perut')) {
+        else if (title.includes('gizi (bb') || title.includes('gizi') || title.includes('lingkar perut')) {
             currentId = 'gizi'; updateStatus('MENGISI TAHAP: GIZI');
             await isiInputBySoal(['berat badan', 'satuan kg'], data.bb);
             await isiInputBySoal(['tinggi badan', 'satuan cm'], data.tb);
@@ -1209,7 +1260,7 @@ function startBotEngine() {
                 BOT_RUNNING = false;
                 sendBotErrorLog("Interval_Supervisor", e.message || e);
             }
-        }, 2000);
+        }, 1500);
     }, 1500); // Tunggu 1.5 detik setelah window.load agar sidebar SATUSEHAT selesai render
 }
 
