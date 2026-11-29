@@ -1,20 +1,55 @@
+/* =========================================================
+   INPUT CKG PADASUKA - DEWASA & LANSIA
+   Versi 2.0 (struktur sama dengan versi sebelumnya)
+   Dimuat oleh CKG Launcher lewat eval(), jadi GM_* tersedia.
+========================================================= */
 (function (GM_xmlhttpRequest) {
 'use strict';
     const request = typeof GM_xmlhttpRequest !== "undefined" ? GM_xmlhttpRequest : null;
 
 /* =========================================================
+   PENYIMPANAN (GM_* dengan fallback localStorage)
+========================================================= */
+const Store = {
+    get(key) {
+        try { if (typeof GM_getValue !== 'undefined') return GM_getValue(key); } catch (e) { }
+        try { return localStorage.getItem(key); } catch (e) { return null; }
+    },
+    set(key, value) {
+        try { if (typeof GM_setValue !== 'undefined') { GM_setValue(key, value); return; } } catch (e) { }
+        try { localStorage.setItem(key, value); } catch (e) { }
+    },
+    del(key) {
+        try { if (typeof GM_deleteValue !== 'undefined') { GM_deleteValue(key); return; } } catch (e) { }
+        try { localStorage.removeItem(key); } catch (e) { }
+    }
+};
+
+/* =========================================================
    [EXPERT FEATURE] 1. SISTEM TELEMETRI & ERROR LOGGING
 ========================================================= */
+const ERROR_LOG_LAST = {};
+const ERROR_LOG_INTERVAL = 60 * 1000; // error yang sama dikirim maksimal 1x per menit
+
+function getDeviceId() {
+    return Store.get("CKG_DEVICE_ID") || "Unknown_Device";
+}
+
 function sendBotErrorLog(context, errorMessage) {
     try {
-        const deviceId = localStorage.getItem("CKG_DEVICE_ID") || "Unknown_Device";
+        const message = String((errorMessage && errorMessage.message) || errorMessage);
+        const key = context + '|' + message.slice(0, 80);
+        const now = Date.now();
+        if (ERROR_LOG_LAST[key] && now - ERROR_LOG_LAST[key] < ERROR_LOG_INTERVAL) return;
+        ERROR_LOG_LAST[key] = now;
+
         const payload = {
             fields: {
                 timestamp: { stringValue: new Date().toISOString() },
-                device: { stringValue: deviceId },
+                device: { stringValue: String(getDeviceId()) },
                 module: { stringValue: "INPUT_DEWASA_BOT_SMART" },
                 context: { stringValue: context },
-                message: { stringValue: String(errorMessage) }
+                message: { stringValue: message }
             }
         };
         if (request) {
@@ -25,7 +60,7 @@ function sendBotErrorLog(context, errorMessage) {
                 data: JSON.stringify(payload)
             });
         }
-    } catch(e) { /* Fallback diam agar tidak mengganggu UI */ }
+    } catch (e) { /* Fallback diam agar tidak mengganggu UI */ }
 }
 
 /* =========================================================
@@ -41,15 +76,15 @@ function showToast(message, type = 'info') {
         container.style = "position:fixed; top:20px; right:20px; z-index:999999; display:flex; flex-direction:column; gap:10px; pointer-events:none;";
         document.body.appendChild(container);
     }
-    
+
     const toast = document.createElement('div');
     const bgColors = { info: '#3b82f6', success: '#10b981', error: '#ef4444', warning: '#f59e0b' };
     toast.style = `background:${bgColors[type] || bgColors.info}; color:#fff; padding:12px 20px; border-radius:8px; box-shadow:0 4px 15px rgba(0,0,0,0.3); font-family:sans-serif; font-size:14px; font-weight:bold; opacity:0; transform:translateX(50px); transition:all 0.3s ease;`;
-    toast.innerHTML = message;
-    
+    toast.textContent = message;
+
     container.appendChild(toast);
     requestAnimationFrame(() => { toast.style.opacity = '1'; toast.style.transform = 'translateX(0)'; });
-    
+
     setTimeout(() => {
         toast.style.opacity = '0'; toast.style.transform = 'translateX(50px)';
         setTimeout(() => toast.remove(), 300);
@@ -59,28 +94,32 @@ function showToast(message, type = 'info') {
 /* =========================================================
    MODUL ESTAFET, AUDIO & HUMANIZED DELAY
 ========================================================= */
-function randomJeda(min, max) { 
-    if(!max) max = min + 300; 
-    return new Promise(r => setTimeout(r, Math.random() * (max - min) + min)); 
+function randomJeda(min, max) {
+    if (!max) max = min + 300;
+    return new Promise(r => setTimeout(r, Math.random() * (max - min) + min));
 }
+
+let audioCtx = null; // satu AudioContext dipakai ulang
 
 function playSound(type) {
     try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const ctx = audioCtx;
         const osc = ctx.createOscillator(); const gain = ctx.createGain();
         osc.connect(gain); gain.connect(ctx.destination);
-        if (type === 'sukses') { 
+        if (type === 'sukses') {
             osc.type = 'sine'; osc.frequency.setValueAtTime(880, ctx.currentTime);
             gain.gain.setValueAtTime(0.5, ctx.currentTime); gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.5);
             osc.start(); osc.stop(ctx.currentTime + 0.5);
-        } else if (type === 'selesai') { 
-            osc.type = 'triangle'; osc.frequency.setValueAtTime(523.25, ctx.currentTime); 
-            osc.frequency.setValueAtTime(659.25, ctx.currentTime + 0.2); 
-            osc.frequency.setValueAtTime(783.99, ctx.currentTime + 0.4); 
+        } else if (type === 'selesai') {
+            osc.type = 'triangle'; osc.frequency.setValueAtTime(523.25, ctx.currentTime);
+            osc.frequency.setValueAtTime(659.25, ctx.currentTime + 0.2);
+            osc.frequency.setValueAtTime(783.99, ctx.currentTime + 0.4);
             gain.gain.setValueAtTime(0.5, ctx.currentTime); gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 1);
             osc.start(); osc.stop(ctx.currentTime + 1);
         }
-    } catch(e) {}
+    } catch (e) { }
 }
 
 /* =========================================================
@@ -89,6 +128,10 @@ function playSound(type) {
 const SHEET_ID = '1-We9wNftLhF2Ttd0ukfKpuK2IhM_YTg-mAeScMeDQNI';
 const GIDS = ['1783755807', '1121908280'];
 let BOT_RUNNING = false;
+let LAST_ACTIVITY = Date.now();      // dipakai watchdog
+let LAST_SUBMIT = 0;                 // jeda setelah kirim form
+const WATCHDOG_MS = 90 * 1000;       // reset otomatis kalau bot diam terlalu lama
+const SUBMIT_COOLDOWN_MS = 15 * 1000;
 
 const TARGETS = [
     { id: 'gizi', txt: 'gizi' },
@@ -100,7 +143,7 @@ const TARGETS = [
     { id: 'telinga_mata', txt: 'telinga dan mata' },
     { id: 'karies', txt: 'karies' },
     { id: 'periodontal', txt: 'periodontal' },
-    { id: 'puma', txt: 'puma' }, 
+    { id: 'puma', txt: 'puma' },
     { id: 'kanker_paru', txt: 'skrining kanker paru' },
     { id: 'skilas_kog', txt: 'penurunan kognitif' },
     { id: 'skilas_mob', txt: 'mobilisasi' },
@@ -110,21 +153,34 @@ const TARGETS = [
     { id: 'skilas_dep_alt', txt: 'emosional' }
 ];
 
-const sleep = ms => new Promise(r => setTimeout(r,ms));
-function normalizeNIK(v) { return String(v || '').replace(/\D/g,''); }
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function normalizeNIK(v) { return String(v || '').replace(/\D/g, ''); }
 
-// Hitung umur hanya selisih tahun & mendeteksi angka tahun dengan pintar
+// Hitung umur. Kalau tanggal lengkap terbaca, ulang tahun ikut diperhitungkan.
+// Kalau hanya tahun yang terbaca, dipakai selisih tahun seperti sebelumnya.
 function hitungUmur(tglLahirStr) {
     if (!tglLahirStr) return 0;
     try {
-        let match = String(tglLahirStr).match(/(19\d{2}|20\d{2})/);
-        if (match && match[1]) {
-            let tahunLahir = parseInt(match[1]);
-            let tahunSekarang = new Date().getFullYear();
-            return tahunSekarang - tahunLahir;
+        const s = String(tglLahirStr).trim();
+        const now = new Date();
+        let y, m, d;
+
+        const isoMatch = s.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/);
+        const dmyMatch = s.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})/);
+        if (isoMatch) { y = +isoMatch[1]; m = +isoMatch[2]; d = +isoMatch[3]; }
+        else if (dmyMatch) { d = +dmyMatch[1]; m = +dmyMatch[2]; y = +dmyMatch[3]; }
+
+        if (y && m >= 1 && m <= 12 && d >= 1 && d <= 31) {
+            let umur = now.getFullYear() - y;
+            const bulanIni = now.getMonth() + 1;
+            if (bulanIni < m || (bulanIni === m && now.getDate() < d)) umur--;
+            return umur;
         }
+
+        const match = s.match(/(19\d{2}|20\d{2})/);
+        if (match && match[1]) return now.getFullYear() - parseInt(match[1]);
         return 0;
-    } catch(e) {
+    } catch (e) {
         return 0;
     }
 }
@@ -132,22 +188,16 @@ function hitungUmur(tglLahirStr) {
 /* =========================================================
    SESSION & DYNAMIC TRACKER
 ========================================================= */
-const WAKTU_KEDALUWARSA = 60 * 60 * 1000; 
+const WAKTU_KEDALUWARSA = 60 * 60 * 1000;
 
-function saveBOT(data) { 
+function saveBOT(data) {
     const payload = { waktuSimpan: Date.now(), dataPasien: data };
-    try { 
-        GM_setValue('AUTO_CKG_DATA', JSON.stringify(payload)); 
-        GM_setValue('LAST_USED_NIK', data.nik); 
-    } catch(e) { 
-        localStorage.setItem('AUTO_CKG_DATA', JSON.stringify(payload)); 
-        localStorage.setItem('LAST_USED_NIK', data.nik); 
-    }
+    Store.set('AUTO_CKG_DATA', JSON.stringify(payload));
+    Store.set('LAST_USED_NIK', data.nik);
 }
 
-function loadBOT() { 
-    let raw;
-    try { raw = GM_getValue('AUTO_CKG_DATA'); } catch(e) { raw = localStorage.getItem('AUTO_CKG_DATA'); }
+function loadBOT() {
+    const raw = Store.get('AUTO_CKG_DATA');
     if (!raw) return null;
     try {
         const payload = JSON.parse(raw);
@@ -156,48 +206,64 @@ function loadBOT() {
             if (umurData > WAKTU_KEDALUWARSA) { clearBOT(); return null; }
             return payload.dataPasien;
         }
-        return payload; 
-    } catch(e) { return null; }
+        return payload;
+    } catch (e) { return null; }
 }
 
-function clearBOT() { 
-    try { GM_deleteValue('AUTO_CKG_DATA'); } catch(e) { localStorage.removeItem('AUTO_CKG_DATA'); }
+function clearBOT() {
+    Store.del('AUTO_CKG_DATA');
 }
 
-function getCompleted() { 
-    try { return JSON.parse(GM_getValue('AUTO_CKG_COMPLETED') || '[]'); } catch(e) { return JSON.parse(localStorage.getItem('AUTO_CKG_COMPLETED') || '[]'); }
+function getCompleted() {
+    try { return JSON.parse(Store.get('AUTO_CKG_COMPLETED') || '[]'); } catch (e) { return []; }
 }
 function addCompleted(id) {
     const arr = getCompleted();
-    if(!arr.includes(id)) arr.push(id);
-    try { GM_setValue('AUTO_CKG_COMPLETED', JSON.stringify(arr)); } catch(e) { localStorage.setItem('AUTO_CKG_COMPLETED', JSON.stringify(arr)); }
+    if (!arr.includes(id)) arr.push(id);
+    Store.set('AUTO_CKG_COMPLETED', JSON.stringify(arr));
 }
-function clearCompleted() { 
-    try { GM_deleteValue('AUTO_CKG_COMPLETED'); } catch(e) { localStorage.removeItem('AUTO_CKG_COMPLETED'); }
+function removeCompleted(id) {
+    const arr = getCompleted().filter(x => x !== id);
+    Store.set('AUTO_CKG_COMPLETED', JSON.stringify(arr));
+}
+function clearCompleted() {
+    Store.del('AUTO_CKG_COMPLETED');
 }
 
 /* =========================================================
    INDEXEDDB CACHE HELPER
+   Nama database & store HARUS sama dengan launcher
+   (CKG_CACHE_DB / SheetDataStore), supaya hasil "UNDUH & UPDATE DATA" terbaca.
 ========================================================= */
-const DB_NAME = 'CKG_CACHE_DB_DEWASA';
+const DB_NAME = 'CKG_CACHE_DB';
 const STORE_NAME = 'SheetDataStore';
+const CACHE_TTL = 12 * 60 * 60 * 1000; // 12 jam; refresh manual lewat tombol launcher
+
+let dbPromise = null; // satu koneksi dipakai ulang
 
 function openDB() {
-    return new Promise((resolve, reject) => {
+    if (dbPromise) return dbPromise;
+    dbPromise = new Promise((resolve, reject) => {
         const req = indexedDB.open(DB_NAME, 1);
         req.onupgradeneeded = (e) => {
             const db = e.target.result;
             if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME);
         };
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error);
+        req.onsuccess = () => {
+            const db = req.result;
+            db.onversionchange = () => { db.close(); dbPromise = null; };
+            resolve(db);
+        };
+        req.onerror = () => { dbPromise = null; reject(req.error); };
+        req.onblocked = () => { dbPromise = null; reject(new Error('IndexedDB blocked')); };
     });
+    return dbPromise;
 }
 
 async function getCacheDB(key) {
     try {
         const db = await openDB();
-        return new Promise((resolve, reject) => {
+        return await new Promise((resolve, reject) => {
             const req = db.transaction(STORE_NAME, 'readonly').objectStore(STORE_NAME).get(key);
             req.onsuccess = () => resolve(req.result);
             req.onerror = () => reject(req.error);
@@ -208,7 +274,7 @@ async function getCacheDB(key) {
 async function setCacheDB(key, value) {
     try {
         const db = await openDB();
-        return new Promise((resolve, reject) => {
+        return await new Promise((resolve, reject) => {
             const req = db.transaction(STORE_NAME, 'readwrite').objectStore(STORE_NAME).put(value, key);
             req.onsuccess = () => resolve(true);
             req.onerror = () => reject(req.error);
@@ -235,102 +301,169 @@ function parseCSV(text) {
     if (current || row.length) { row.push(current); rows.push(row); }
     return rows;
 }
-        
+
 let cachedSheetData = null;
+let sheetLoadPromise = null; // mencegah dua unduhan berjalan bersamaan
+
+// Unduh via GM_xmlhttpRequest (sudah ada di @connect), fetch() biasa rawan CORS
+function gmGet(url) {
+    return new Promise((resolve, reject) => {
+        if (!request) { fetch(url).then(r => r.text()).then(resolve, reject); return; }
+        request({
+            method: 'GET', url, timeout: 90000,
+            onload: r => r.status === 200 ? resolve(r.responseText) : reject(new Error('HTTP ' + r.status)),
+            onerror: () => reject(new Error('Koneksi gagal')),
+            ontimeout: () => reject(new Error('Timeout'))
+        });
+    });
+}
+
+async function downloadSheetData() {
+    updateStatus('MENGUNDUH DATA SPREADSHEET...');
+    let all = [];
+    for (const gid of GIDS) {
+        const csv = await gmGet(`https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=${gid}&t=${Date.now()}`);
+        if (!csv) continue;
+        if (/<!doctype html|<html/i.test(csv)) {
+            throw new Error("Spreadsheet belum publik. Set 'Anyone with the link can view'.");
+        }
+        const rows = parseCSV(csv);
+        if (rows.length > 1) {
+            if (all.length === 0) all = rows;
+            else for (let i = 1; i < rows.length; i++) all.push(rows[i]);
+        }
+    }
+    if (all.length > 1) {
+        cachedSheetData = all;
+        await setCacheDB('CKG_SHEET_DATA', all);
+        await setCacheDB('CKG_SHEET_TIME', Date.now());
+        refreshCacheInfo();
+    }
+    return all;
+}
+
+async function ensureSheetData(forceRefresh = false) {
+    if (!forceRefresh && cachedSheetData && cachedSheetData.length > 1) return cachedSheetData;
+
+    if (sheetLoadPromise) return sheetLoadPromise;
+
+    sheetLoadPromise = (async () => {
+        const saved = await getCacheDB('CKG_SHEET_DATA');
+        const savedTime = (await getCacheDB('CKG_SHEET_TIME')) || 0;
+        const savedValid = Array.isArray(saved) && saved.length > 1;
+
+        if (!forceRefresh && savedValid && (Date.now() - savedTime < CACHE_TTL)) {
+            cachedSheetData = saved;
+            return saved;
+        }
+
+        try {
+            const fresh = await downloadSheetData();
+            if (fresh.length > 1) return fresh;
+            throw new Error('Data spreadsheet kosong');
+        } catch (err) {
+            // Unduh gagal tapi masih ada data lama: pakai data lama daripada berhenti
+            if (savedValid) {
+                cachedSheetData = saved;
+                showToast('Unduh gagal, memakai data tersimpan sebelumnya', 'warning');
+                sendBotErrorLog('ensureSheetData_fallback', err);
+                return saved;
+            }
+            throw err;
+        }
+    })();
+
+    try { return await sheetLoadPromise; }
+    finally { sheetLoadPromise = null; }
+}
+
+function findRow(rows, target) {
+    for (let i = 1; i < rows.length; i++) {
+        const row = rows[i];
+        if (!row || row.length < 5) continue;
+        const cells = row.map(c => String(c || '').trim());
+        if (cells.some(c => normalizeNIK(c) === target)) return cells;
+    }
+    return null;
+}
+
+function buildPasien(cells, target) {
+    // Tanggal lahir: kolom 4-9 yang berisi tahun masuk akal (bukan tahun pendaftaran)
+    const tahunMaks = new Date().getFullYear() - 15;
+    let extractedTglLahir = '';
+    for (let colIdx = 4; colIdx <= 9; colIdx++) {
+        const m = cells[colIdx] && String(cells[colIdx]).match(/(19\d{2}|20\d{2})/);
+        if (m && parseInt(m[1]) <= tahunMaks) {
+            extractedTglLahir = cells[colIdx];
+            break;
+        }
+    }
+
+    // Catat kolom pemeriksaan utama yang kosong (memakai nilai default)
+    const dataDefault = [];
+    const vital = (idx, def, label) => {
+        const v = (cells[idx] || '').trim();
+        if (v) return v;
+        dataDefault.push(label);
+        return def;
+    };
+
+    return {
+        nik: target,
+        nama: cells[7] || '',
+        tglLahir: extractedTglLahir,
+        sistole: vital(37, '120', 'sistole'), diastole: vital(38, '80', 'diastole'),
+        bb: vital(40, '60', 'BB'), tb: vital(41, '165', 'TB'), lp: vital(43, '80', 'lingkar perut'), gula: vital(58, '110', 'gula darah'),
+        mata: cells[70] || 'Tidak', merokok: cells[71] || '', skilasKog1: (cells[78] || 'Ya').trim(),
+        skilasKog2: (cells[79] || 'Benar semua').trim(), skilasKog3: (cells[80] || 'Ya').trim(),
+        skilasMob: (cells[81] || 'Ya').trim(), skilasMal1: (cells[82] || 'Tidak').trim(),
+        skilasMal2: (cells[83] || 'Tidak').trim(), skilasMal3: (cells[84] || 'Tidak').trim(),
+        skilasDep1: (cells[88] || 'Tidak').trim(), skilasDep2: (cells[89] || 'Tidak').trim(),
+        dataDefault: dataDefault
+    };
+}
 
 async function cariData(nikInput) {
     try {
         const target = normalizeNIK(nikInput);
-        if (!cachedSheetData || cachedSheetData.length === 0) {
-            let savedCache = null; let cacheTime = 0;
-            const EXPIRATION_TIME = 2 * 60 * 1000; 
-            const now = Date.now();
+        if (target.length !== 16) { showToast('NIK harus 16 digit', 'warning'); return null; }
 
-            try { savedCache = await getCacheDB('CKG_SHEET_DATA'); cacheTime = await getCacheDB('CKG_SHEET_TIME') || 0; } catch(e) { }
+        let rows = await ensureSheetData(false);
+        let cells = rows && findRow(rows, target);
 
-            if (savedCache && savedCache.length > 0 && (now - cacheTime < EXPIRATION_TIME)) {
-                cachedSheetData = savedCache;
-            } else {
-                updateStatus("MENGUNDUH DATA SPREADSHEET...");
-                cachedSheetData = [];
-                for (const gid of GIDS) {
-                    const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=${gid}&t=${Date.now()}`;
-                    const res = await fetch(url);
-                    if (!res.ok) continue;
-                    const csvText = await res.text();
-                    if (!csvText) continue;
-                    
-                    if (csvText.toLowerCase().includes('<!doctype html>') || csvText.toLowerCase().includes('<html')) {
-                        alert("🔴 ERROR AKSES GOOGLE SHEET!\n\nBot mendownload halaman HTML, bukan data.\nPastikan Google Sheet Anda di set 'Anyone with the link can view'.");
-                        return null;
-                    }
-
-                    const rows = parseCSV(csvText);
-                    if (rows && rows.length > 1) {
-                        if (cachedSheetData.length === 0) cachedSheetData = rows;
-                        else for (let i = 1; i < rows.length; i++) cachedSheetData.push(rows[i]);
-                    }
-                }
-                
-                if (cachedSheetData.length > 0) {
-                    try { await setCacheDB('CKG_SHEET_DATA', cachedSheetData); await setCacheDB('CKG_SHEET_TIME', now); } catch(e) {}
-                }
+        // Tidak ketemu: unduh ulang sekali saja (jika cache lebih tua dari 1 menit), lalu cari lagi
+        if (!cells) {
+            const umur = Date.now() - ((await getCacheDB('CKG_SHEET_TIME')) || 0);
+            if (umur > 60 * 1000) {
+                rows = await ensureSheetData(true);
+                cells = rows && findRow(rows, target);
             }
         }
+        if (!cells) return null;
 
-        const rows = cachedSheetData;
-        if (!rows || rows.length < 2) return null;
-        for (let i = 1; i < rows.length; i++) {
-            const row = rows[i];
-            if (!row || row.length < 5) continue; 
-            const cells = row.map(col => String(col || '').trim());
-            const rawNik = (cells.length > 2) ? (cells[0] || cells[1] || cells[2]) : '';
-            
-            if (normalizeNIK(rawNik) === target || cells.some(col => normalizeNIK(col) === target)) {
-                
-                let extractedTglLahir = '';
-                for (let colIdx = 4; colIdx <= 9; colIdx++) {
-                    if (cells[colIdx] && /(19\d{2}|20\d{2})/.test(cells[colIdx])) {
-                        extractedTglLahir = cells[colIdx];
-                        break;
-                    }
-                }
-
-                return {
-                    nik: target, 
-                    nama: cells[7] || '', 
-                    tglLahir: extractedTglLahir,
-                    sistole: cells[37] || '120', diastole: cells[38] || '80',
-                    bb: cells[40] || '60', tb: cells[41] || '165', lp: cells[43] || '80', gula: cells[58] || '110',
-                    mata: cells[70] || 'Tidak', merokok: cells[71] || '', skilasKog1: (cells[78] || 'Ya').trim(),
-                    skilasKog2: (cells[79] || 'Benar semua').trim(), skilasKog3: (cells[80] || 'Ya').trim(),
-                    skilasMob:  (cells[81] || 'Ya').trim(), skilasMal1: (cells[82] || 'Tidak').trim(),
-                    skilasMal2: (cells[83] || 'Tidak').trim(), skilasMal3: (cells[84] || 'Tidak').trim(),
-                    skilasDep1: (cells[88] || 'Tidak').trim(), skilasDep2: (cells[89] || 'Tidak').trim()
-                };
-            }
+        const pasien = buildPasien(cells, target);
+        if (pasien.dataDefault.length > 0) {
+            showToast('Data kosong di spreadsheet, memakai nilai default: ' + pasien.dataDefault.join(', '), 'warning');
+            sendBotErrorLog('cariData_default', 'NIK ' + target.slice(0, 6) + '****: ' + pasien.dataDefault.join(', '));
         }
-        
-        await setCacheDB('CKG_SHEET_TIME', 0);
-        cachedSheetData = null;
-
-        return null; 
+        return pasien;
     } catch (error) {
-        sendBotErrorLog("cariData", error.message || error);
-        updateStatus("ERROR JARINGAN: Cek Koneksi");
-        return null; 
+        sendBotErrorLog('cariData', error.message || error);
+        updateStatus('ERROR: ' + (error.message || 'Cek koneksi'));
+        showToast('Gagal memuat data: ' + (error.message || 'Cek koneksi'), 'error');
+        return null;
     }
 }
 
 /* =========================================================
    DOM INTERACTOR CORE
 ========================================================= */
-function triggerClick(el){
-    if(!el) return;
-    el.scrollIntoView({ behavior:'smooth', block:'center' });
+function triggerClick(el) {
+    if (!el) return;
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
     const rect = el.getBoundingClientRect();
-    ['pointerdown','mousedown','pointerup','mouseup','click'].forEach(type=>{
-        el.dispatchEvent(new MouseEvent(type,{ bubbles:true, cancelable:true, clientX: rect.left + 5, clientY: rect.top + 5 }));
+    ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click'].forEach(type => {
+        el.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, clientX: rect.left + 5, clientY: rect.top + 5 }));
     });
     el.click();
 }
@@ -347,21 +480,21 @@ function forceInject(element, value) {
 
         const nativeSetter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value").set;
         nativeSetter.call(element, finalValue);
-        
+
         if (element._valueTracker) { element._valueTracker.setValue(''); }
         element.dispatchEvent(new Event('input', { bubbles: true }));
         element.dispatchEvent(new Event('change', { bubbles: true }));
         element.dispatchEvent(new Event('blur', { bubbles: true }));
         element.blur();
-    } catch(e) {}
+    } catch (e) { }
 }
 
 /* =========================================================
    SURVEYJS DROPDOWN & RADIO & SMART SEARCH ENGINE
 ========================================================= */
 async function isiInputBySoal(keywords, value) {
-    if(!BOT_RUNNING || !value) return false;
-    
+    if (!BOT_RUNNING || !value) return false;
+
     const keywordArr = Array.isArray(keywords) ? keywords : [keywords];
     const questions = [...document.querySelectorAll('.sd-question, .sv-question, .ant-form-item, .form-group')];
     const inputs = [...document.querySelectorAll('input:not([type="radio"]):not([type="checkbox"])')];
@@ -379,7 +512,7 @@ async function isiInputBySoal(keywords, value) {
         if (targetInput) { forceInject(targetInput, value); await sleep(500); return true; }
 
         for (let input of inputs) {
-            const parentText = (input.parentElement.innerText || '').toLowerCase();
+            const parentText = ((input.parentElement && input.parentElement.innerText) || '').toLowerCase();
             if (parentText.includes(lowerKw)) {
                 forceInject(input, value); await sleep(500); return true;
             }
@@ -389,7 +522,7 @@ async function isiInputBySoal(keywords, value) {
 }
 
 async function selectDropdownContext(soalText, optionText) {
-    if(!BOT_RUNNING) return false;
+    if (!BOT_RUNNING) return false;
 
     let targetQ = null;
     if (soalText) {
@@ -414,29 +547,29 @@ async function selectDropdownContext(soalText, optionText) {
     const listId = dropdown.getAttribute('aria-controls');
     let listElement = listId ? document.getElementById(listId) : null;
     if (!listElement) listElement = document.querySelector('.sv-popup--show, .sd-popup--show, .sv-list, .sd-list');
-    
+
     if (!listElement) { triggerClick(dropdown); return false; }
-    
+
     const searchInput = document.querySelector('input[type="text"][role="combobox"], input[aria-expanded="true"]');
     if (searchInput) { forceInject(searchInput, optionText.charAt(0)); await sleep(500); }
 
     const options = [...listElement.querySelectorAll('.sv-list__item-body, .sd-list__item-body')];
     const targetOpt = options.find(el => (el.innerText || '').trim().toLowerCase().includes(optionText.toLowerCase()));
 
-    if (targetOpt) { triggerClick(targetOpt); await sleep(500); return true; } 
+    if (targetOpt) { triggerClick(targetOpt); await sleep(500); return true; }
     else { triggerClick(dropdown); return false; }
 }
 
 async function pilihSemuaRadioLimit(text, limit = 99, exact = false) {
     let clicked = 0;
     const items = [...document.querySelectorAll('label, .ant-radio-wrapper, .sd-item, .sv-item')];
-    
+
     for (const el of items) {
         if (!BOT_RUNNING || clicked >= limit) break;
         const txt = (el.innerText || '').trim().toLowerCase();
         const target = text.toLowerCase();
         const isMatch = exact ? (txt === target) : txt.includes(target);
-        
+
         if (isMatch) {
             const radio = el.querySelector('input[type="radio"]');
             const questionContainer = el.closest('.sd-question, .sv-question, [role="radiogroup"]');
@@ -458,12 +591,12 @@ async function pilihSemuaRadioLimit(text, limit = 99, exact = false) {
 }
 
 async function isiRadioSurveyJS(soalSelector, teksJawaban) {
-    if(!BOT_RUNNING) return false;
+    if (!BOT_RUNNING) return false;
     const questions = [...document.querySelectorAll('.sd-question, .sv-question')];
     const targetQ = questions.find(q => q.innerText.toLowerCase().includes(soalSelector.toLowerCase()));
     if (!targetQ) return false;
     const labels = [...targetQ.querySelectorAll('label')];
-    const targetLabel = labels.find(l => l.innerText.toLowerCase().includes(teksJawaban.toLowerCase()));
+    const targetLabel = labels.find(l => l.innerText.toLowerCase().includes(String(teksJawaban).toLowerCase()));
     if (targetLabel) {
         const input = targetLabel.querySelector('input[type="radio"]');
         if (input && !input.checked) {
@@ -494,7 +627,7 @@ async function handleTelingaMata(data) {
         }
         await sleep(500);
         await isiRadioSurveyJS('pupil', 'normal');
-    } catch(e) { sendBotErrorLog("handleTelingaMata", e); }
+    } catch (e) { sendBotErrorLog("handleTelingaMata", e); }
 }
 
 /* =========================================================
@@ -519,18 +652,18 @@ function isFormValid() {
 
 async function klikKirim() {
     try {
-        if(!BOT_RUNNING) return false;
+        if (!BOT_RUNNING) return false;
         updateStatus('Validasi form...');
         await sleep(2000);
-        
+
         let check = isFormValid();
         let loopSafety = 0;
-        
+
         while (!check.valid && BOT_RUNNING && loopSafety < 10) {
             loopSafety++;
             updateStatus('Mengisi soal kosong otomatis...');
             const labels = check.container.querySelectorAll('label');
-            let foundDefaultAnswer = false; 
+            let foundDefaultAnswer = false;
 
             for (let l of labels) {
                 let labelText = l.innerText.toLowerCase();
@@ -538,7 +671,7 @@ async function klikKirim() {
                     const input = l.querySelector('input[type="radio"]');
                     if (input && !input.checked) {
                         input.click(); input.dispatchEvent(new Event('change', { bubbles: true }));
-                        await sleep(800); foundDefaultAnswer = true; break; 
+                        await sleep(800); foundDefaultAnswer = true; break;
                     }
                 }
             }
@@ -548,12 +681,12 @@ async function klikKirim() {
                 sendBotErrorLog("klikKirim_Validasi", "Gagal auto-fill opsi Normal/Tidak pada soal spesifik.");
                 return false;
             }
-            await sleep(1000); check = isFormValid(); 
+            await sleep(1000); check = isFormValid();
         }
 
-        if(!BOT_RUNNING) return false;
-        const btn = document.querySelector('.sd-navigation__complete-btn') || [...document.querySelectorAll('button')].find(b => (b.innerText||'').toLowerCase().includes('kirim'));
-        
+        if (!BOT_RUNNING) return false;
+        const btn = document.querySelector('.sd-navigation__complete-btn') || [...document.querySelectorAll('button')].find(b => (b.innerText || '').toLowerCase().includes('kirim'));
+
         if (btn) {
             updateStatus('Mengirim data...');
             btn.click();
@@ -563,7 +696,7 @@ async function klikKirim() {
             updateStatus('Tombol kirim tidak ketemu!');
             return false;
         }
-    } catch(e) {
+    } catch (e) {
         sendBotErrorLog("klikKirim_Error", e);
         return false;
     }
@@ -579,48 +712,48 @@ async function autoContinueForm() {
 
         BOT_RUNNING = true;
         updateStatus('MENUNGGU FORM DIMUAT...');
-        
-        for(let i = 0; i < 25; i++) {
-            if(!BOT_RUNNING) return;
-            if(document.querySelector('.sd-question, .sv-question, input')) break;
+
+        for (let i = 0; i < 25; i++) {
+            if (!BOT_RUNNING) return;
+            if (document.querySelector('.sd-question, .sv-question, input')) break;
             await sleep(800);
         }
-        await sleep(1000); 
-        if(!BOT_RUNNING) return;
+        await sleep(1000);
+        if (!BOT_RUNNING) return;
 
         const title = document.body.innerText.toLowerCase();
         let currentId = null;
 
         // TAHAP 1: GIZI
-        if(title.includes('gizi (bb') || title.includes('gizi') || title.includes('lingkar perut')){
+        if (title.includes('gizi (bb') || title.includes('gizi') || title.includes('lingkar perut')) {
             currentId = 'gizi'; updateStatus('MENGISI TAHAP: GIZI');
             await isiInputBySoal(['berat badan', 'satuan kg'], data.bb);
             await isiInputBySoal(['tinggi badan', 'satuan cm'], data.tb);
             await isiInputBySoal(['lingkar perut', 'hasil pengukuran'], data.lp);
         }
         // TAHAP 2: GULA
-        else if(title.includes('gula darah')){
+        else if (title.includes('gula darah')) {
             currentId = 'gula'; updateStatus('MENGISI TAHAP: GULA DARAH');
             await pilihSemuaRadioLimit('tidak', 99, true); await sleep(800);
             await isiInputBySoal(['sewaktu', 'gula darah', 'mg/dl'], data.gula);
         }
         // TAHAP 3: TENSI
-        else if(title.includes('tekanan darah')){
+        else if (title.includes('tekanan darah')) {
             currentId = 'tensi'; updateStatus('MENGISI TAHAP: TEKANAN DARAH');
             await pilihSemuaRadioLimit('tidak', 99, true); await sleep(800);
             await isiInputBySoal(['sistol', 'sistolik'], data.sistole);
             await isiInputBySoal(['diastol', 'diastolik'], data.diastole);
         }
         // TAHAP 4: PTM LAINNYA
-        else if(title.includes('frambusia')){ currentId = 'frambusia'; updateStatus('MENGISI TAHAP: FRAMBUSIA'); await pilihSemuaRadioLimit('tidak ada', 99, false); await selectDropdownContext('', 'tidak ada'); }
-        else if(title.includes('kusta')){ currentId = 'kusta'; updateStatus('MENGISI TAHAP: KUSTA'); await selectDropdownContext('', 'tidak ada'); }
-        else if(title.includes('skabies')){ currentId = 'skabies'; updateStatus('MENGISI TAHAP: SKABIES'); await selectDropdownContext('', 'tidak ada'); }
-        else if(title.includes('telinga dan mata')){ currentId = 'telinga_mata'; await handleTelingaMata(data); }
-        else if(title.includes('karies')){ currentId = 'karies'; updateStatus('MENGISI TAHAP: KARIES'); await pilihSemuaRadioLimit('tidak', 1, true); await selectDropdownContext('', 'tidak'); }
-        else if(title.includes('periodontal')){ currentId = 'periodontal'; updateStatus('MENGISI TAHAP: PERIODONTAL'); await pilihSemuaRadioLimit('tidak', 2, true); await selectDropdownContext('', 'tidak'); }
-        
+        else if (title.includes('frambusia')) { currentId = 'frambusia'; updateStatus('MENGISI TAHAP: FRAMBUSIA'); await pilihSemuaRadioLimit('tidak ada', 99, false); await selectDropdownContext('', 'tidak ada'); }
+        else if (title.includes('kusta')) { currentId = 'kusta'; updateStatus('MENGISI TAHAP: KUSTA'); await selectDropdownContext('', 'tidak ada'); }
+        else if (title.includes('skabies')) { currentId = 'skabies'; updateStatus('MENGISI TAHAP: SKABIES'); await selectDropdownContext('', 'tidak ada'); }
+        else if (title.includes('telinga dan mata')) { currentId = 'telinga_mata'; await handleTelingaMata(data); }
+        else if (title.includes('karies')) { currentId = 'karies'; updateStatus('MENGISI TAHAP: KARIES'); await pilihSemuaRadioLimit('tidak', 1, true); await selectDropdownContext('', 'tidak'); }
+        else if (title.includes('periodontal')) { currentId = 'periodontal'; updateStatus('MENGISI TAHAP: PERIODONTAL'); await pilihSemuaRadioLimit('tidak', 2, true); await selectDropdownContext('', 'tidak'); }
+
         // TAHAP 5: KANKER PARU
-        else if(title.includes('skrining kanker paru') && (title.includes('riwayat merokok') || title.includes('skrining kanker paru'))) {
+        else if (title.includes('skrining kanker paru') && (title.includes('riwayat merokok') || title.includes('skrining kanker paru'))) {
             currentId = 'kanker_paru'; updateStatus('MENGISI TAHAP: KANKER PARU'); await sleep(2000);
             let isPerokok = (data.merokok || '').toLowerCase().includes('ya') || (data.merokok || '').toLowerCase().includes('rokok');
             await isiRadioSurveyJS('didiagnosis atau menderita kanker', 'tidak pernah didiagnosis');
@@ -633,18 +766,21 @@ async function autoContinueForm() {
             await sleep(500);
         }
         // TAHAP 6: PUMA
-        else if(title.includes('puma') || title.includes('ppok')){
+        else if (title.includes('puma') || title.includes('ppok')) {
             currentId = 'puma'; updateStatus('MENGISI TAHAP: PPOK (PUMA)');
-            
+
             let umur = hitungUmur(data.tglLahir);
             let opsiUmur = '';
-            
+
             if (umur >= 40 && umur <= 49) {
                 opsiUmur = '40-49';
             } else if (umur >= 50 && umur <= 59) {
                 opsiUmur = '50-59';
             } else if (umur >= 60) {
                 opsiUmur = '=>60';
+            } else {
+                sendBotErrorLog('puma_umur', 'Umur tidak terbaca/di luar rentang: ' + umur + ' (tglLahir: ' + data.tglLahir + ')');
+                showToast('Umur pasien tidak terbaca (' + umur + '). Cek skor usia PUMA manual.', 'warning');
             }
 
             if (opsiUmur !== '') {
@@ -673,7 +809,7 @@ async function autoContinueForm() {
         else if (title.includes('penurunan kognitif')) {
             currentId = 'skilas_kog'; updateStatus('MENGISI TAHAP: PENURUNAN KOGNITIF');
             await isiRadioSurveyJS('mengingat tiga kata: bunga', data.skilasKog1);
-            let opsiKog2 = (data.skilasKog2 || '').toLowerCase().includes('ya') ? 'benar semua' : 'salah';
+            let opsiKog2 = /ya|benar/i.test(data.skilasKog2 || '') ? 'benar semua' : 'salah';
             await isiRadioSurveyJS('tanggal berapakah hari ini', opsiKog2);
             await isiRadioSurveyJS('mengingat tiga kata sebelumnya', data.skilasKog3);
         }
@@ -693,12 +829,27 @@ async function autoContinueForm() {
             await selectDropdownContext('sedikit minat atau kesenangan', (data.skilasDep2 || 'tidak').trim());
         }
 
-        if(!BOT_RUNNING) return;
-        if(currentId) addCompleted(currentId);
-        await klikKirim();
+        if (!BOT_RUNNING) return;
+
+        // Form tidak dikenali: jangan kirim form kosong
+        if (!currentId) {
+            updateStatus('FORM TIDAK DIKENALI\nIsi manual atau klik BATAL.');
+            sendBotErrorLog('autoContinueForm_unknown', 'Judul form tidak cocok dengan target mana pun.');
+            return;
+        }
+
+        // Ditandai selesai SEBELUM kirim, karena halaman bisa pindah sebelum script sempat lanjut.
+        // Kalau pengiriman gagal, tanda dicabut supaya tahap ini diulang.
+        addCompleted(currentId);
+        const terkirim = await klikKirim();
+        if (!terkirim) {
+            removeCompleted(currentId);
+            return;
+        }
+        LAST_SUBMIT = Date.now();
         updateStatus('Menunggu sistem pindah halaman...');
-        
-    } catch(e) {
+
+    } catch (e) {
         sendBotErrorLog("autoContinueForm_GiantSwitch", e.message || e);
         updateStatus("Melewati error, mencoba antrean lain...");
     }
@@ -711,7 +862,7 @@ function getNextTarget() {
     try {
         const completed = getCompleted();
         const formRows = [...document.querySelectorAll('div[id^="rowfrm"]')];
-        
+
         for (let row of formRows) {
             const allElements = [...row.querySelectorAll('*')];
             let actionBtn = allElements.find(el => {
@@ -725,13 +876,13 @@ function getNextTarget() {
 
             if (!actionBtn) continue;
 
-            let rowContainer = row.closest('.grid') || row.closest('.border-y-solid') || row.parentElement.parentElement;
-            
+            let rowContainer = row.closest('.grid') || row.closest('.border-y-solid') || (row.parentElement && row.parentElement.parentElement);
+
             if (rowContainer) {
                 const titleCol = rowContainer.querySelector('.col-span-2') || rowContainer;
                 const txt = (titleCol.innerText || '').replace(/\s+/g, ' ').trim().toLowerCase();
                 const found = TARGETS.find(t => txt.includes(t.txt));
-                
+
                 if (found && !completed.includes(found.id)) {
                     return { btn: actionBtn, id: found.id, title: found.txt };
                 }
@@ -744,35 +895,35 @@ function getNextTarget() {
     }
 }
 
-async function mainLoopCKG(data){
+async function mainLoopCKG(data) {
     try {
         updateStatus('MENCARI ANTRIAN...');
-        await sleep(2000); 
-        
+        await sleep(2000);
+
         let nextItem = getNextTarget();
-        if(!nextItem) {
+        if (!nextItem) {
             await sleep(2000);
             nextItem = getNextTarget();
         }
 
-        if(!BOT_RUNNING) return;
+        if (!BOT_RUNNING) return;
 
-        if(!nextItem){
+        if (!nextItem) {
             clearBOT(); clearCompleted(); BOT_RUNNING = false;
-            try { GM_deleteValue('PASIEN_AKTIF'); } catch(e) { localStorage.removeItem('PASIEN_AKTIF'); }
-            playSound('selesai'); 
-            
-            updateStatus('SELESAI SEMUA PEMERIKSAAN\nSilakan pilih menu selanjutnya.'); 
-            syncUI(); 
+            Store.del('PASIEN_AKTIF');
+            playSound('selesai');
+
+            updateStatus('SELESAI SEMUA PEMERIKSAAN\nSilakan pilih menu selanjutnya.');
+            syncUI();
 
             showToast("BOT SUKSES INPUT SEMUA PEMERIKSAAN!", "success");
             return;
         }
-        
+
         updateStatus('MEMBUKA TARGET:\n' + nextItem.title.toUpperCase());
         await sleep(1000);
         triggerClick(nextItem.btn);
-    } catch(e) {
+    } catch (e) {
         sendBotErrorLog("mainLoopCKG", e.message || e);
         await sleep(2000);
     }
@@ -781,13 +932,31 @@ async function mainLoopCKG(data){
 /* =========================================================
    UI MODERN & DRAGGABLE
 ========================================================= */
-function updateStatus(text){ const el = document.getElementById('bot-status'); if(el) el.innerText = text; }
+function updateStatus(text) {
+    LAST_ACTIVITY = Date.now();
+    const el = document.getElementById('bot-status');
+    if (el) el.innerText = text;
+}
 
-function stopBOT(){ 
-    BOT_RUNNING = false; 
-    clearBOT(); clearCompleted(); 
-    try { GM_deleteValue('LAST_USED_NIK'); } catch(e) { localStorage.removeItem('LAST_USED_NIK'); }
-    updateStatus('BOT DIHENTIKAN. DATA DIRESET.'); 
+async function refreshCacheInfo() {
+    const el = document.getElementById('cache-info');
+    if (!el) return;
+    try {
+        const t = await getCacheDB('CKG_SHEET_TIME');
+        if (!t) { el.textContent = 'Data: belum ada (diunduh saat START)'; return; }
+        const menit = Math.floor((Date.now() - t) / 60000);
+        let teks = 'baru saja';
+        if (menit >= 60) teks = Math.floor(menit / 60) + ' jam lalu';
+        else if (menit >= 1) teks = menit + ' menit lalu';
+        el.textContent = 'Data: ' + teks;
+    } catch (e) { }
+}
+
+function stopBOT() {
+    BOT_RUNNING = false;
+    clearBOT(); clearCompleted();
+    Store.del('LAST_USED_NIK');
+    updateStatus('BOT DIHENTIKAN. DATA DIRESET.');
     showToast("Proses bot dihentikan secara paksa.", "warning");
     syncUI();
 }
@@ -802,50 +971,48 @@ function syncUI() {
     if (!btnStart || !inputNik || !estafetWrap) return;
 
     if (data) {
-        btnStart.style.display = 'none'; 
-        estafetWrap.style.display = 'none'; 
-        inputNik.value = data.nik || ''; 
+        btnStart.style.display = 'none';
+        estafetWrap.style.display = 'none';
+        inputNik.value = data.nik || '';
         inputNik.disabled = true;
     } else {
-        btnStart.style.display = 'block'; 
-        
-        let estafetRaw = null;
-        try { estafetRaw = GM_getValue('PASIEN_AKTIF'); } catch(e) { estafetRaw = localStorage.getItem('PASIEN_AKTIF'); }
+        btnStart.style.display = 'block';
+
+        const estafetRaw = Store.get('PASIEN_AKTIF');
         let estafetNik = '';
         if (estafetRaw) {
-            try { estafetNik = JSON.parse(estafetRaw).nik; } catch(e){}
+            try { estafetNik = JSON.parse(estafetRaw).nik; } catch (e) { }
         }
 
-        let lastNik = null;
-        try { lastNik = GM_getValue('LAST_USED_NIK'); } catch(e) { lastNik = localStorage.getItem('LAST_USED_NIK'); }
-        
+        const lastNik = Store.get('LAST_USED_NIK');
         let activeNik = estafetNik || lastNik;
 
         if (activeNik) {
             estafetWrap.style.display = 'flex';
-            if (inputNik.value === '') inputNik.value = activeNik; 
+            if (inputNik.value === '') inputNik.value = activeNik;
             inputNik.disabled = false;
         } else {
-            estafetWrap.style.display = 'none'; 
-            inputNik.value = ''; 
-            inputNik.disabled = false; 
-            if(statusEl && !statusEl.innerText.includes('DIHENTIKAN')) {
+            estafetWrap.style.display = 'none';
+            inputNik.value = '';
+            inputNik.disabled = false;
+            if (statusEl && !statusEl.innerText.includes('DIHENTIKAN')) {
                 updateStatus('Siap Digunakan. Masukkan NIK.');
             }
         }
     }
 }
 
-function createUI(){
+function createUI() {
     if (!document.body || !document.head) return;
     if (document.getElementById('auto-ckg-ui')) return;
 
-    const box = document.createElement('div'); 
+    const box = document.createElement('div');
     box.id = 'auto-ckg-ui';
     box.innerHTML = `
         <div id="drag-handle">INPUT CKG PADASUKA</div>
         <div id="bot-status">Menyiapkan Database, Klik Start !...</div>
-        <input id="nik-bot" placeholder="Masukkan NIK">
+        <div id="cache-info">Data: memeriksa...</div>
+        <input id="nik-bot" placeholder="Masukkan NIK" maxlength="16" inputmode="numeric">
         <div id="btn-wrap">
             <button id="run-bot">START</button><button id="stop-bot">BATAL</button>
         </div>
@@ -872,8 +1039,11 @@ function createUI(){
             }
             #bot-status {
                 background: rgba(0,0,0,0.4); border-radius: 8px; padding: 10px;
-                min-height: 50px; margin-bottom: 10px; color: #00ff88; font-weight:bold;
+                min-height: 50px; margin-bottom: 6px; color: #00ff88; font-weight:bold;
                 font-size: 13px; text-align: center; white-space: pre-wrap; display:flex; align-items:center; justify-content:center;
+            }
+            #cache-info {
+                font-size: 11px; color: #9ca3af; text-align: center; margin-bottom: 8px;
             }
             #nik-bot {
                 width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid #00ff88; font-weight:bold; text-align:center; outline:none;
@@ -918,78 +1088,64 @@ function createUI(){
         });
     }
 
-    document.getElementById('run-bot').onclick = async ()=>{
-        if(BOT_RUNNING) { showToast("Bot masih berjalan!", "warning"); return; }
+    document.getElementById('run-bot').onclick = async () => {
+        if (BOT_RUNNING) { showToast("Bot masih berjalan!", "warning"); return; }
         const nik = document.getElementById('nik-bot').value;
-        if(!nik) { showToast("Masukkan NIK pasien!", "warning"); return; }
+        if (!nik) { showToast("Masukkan NIK pasien!", "warning"); return; }
 
         updateStatus('MENGAMBIL DATA SPREADSHEET...');
         const data = await cariData(nik);
-        if(!data) { 
-            showToast("Data Pasien tidak ditemukan di Spreadsheet", "error"); 
-            return updateStatus('DATA TIDAK DITEMUKAN'); 
+        if (!data) {
+            showToast("Data Pasien tidak ditemukan di Spreadsheet", "error");
+            return updateStatus('DATA TIDAK DITEMUKAN');
         }
 
         BOT_RUNNING = true; saveBOT(data); clearCompleted();
-        syncUI(); 
-        
+        syncUI();
+
         updateStatus('MEMULAI BOT...');
         showToast("Memulai Injeksi Form Input...", "info");
         await sleep(500); await mainLoopCKG(data);
     };
-    
+
     document.getElementById('stop-bot').onclick = stopBOT;
 
     const btnSkrining = document.getElementById('btn-to-skrining');
     if (btnSkrining) {
         btnSkrining.onclick = () => {
             const nik = document.getElementById('nik-bot').value;
-            if(!confirm('Anda yakin ingin kembali ke Modul SKRINING?')) return;
-            
-            clearBOT(); clearCompleted(); 
-            try { GM_deleteValue('LAST_USED_NIK'); } catch(e) { localStorage.removeItem('LAST_USED_NIK'); }
-            
-            try { 
-                if (typeof GM_setValue !== "undefined") {
-                    GM_setValue('PASIEN_AKTIF', JSON.stringify({ nik: nik, kategori: 'skrining' })); 
-                    GM_setValue('CKG_MODE', 'skrining'); 
-                } else {
-                    localStorage.setItem('PASIEN_AKTIF', JSON.stringify({ nik: nik, kategori: 'skrining' })); 
-                    localStorage.setItem('CKG_MODE', 'skrining'); 
-                }
-            } catch(e) {}
-            
-            updateStatus('Beralih ke Skrining...'); 
+            if (!confirm('Anda yakin ingin kembali ke Modul SKRINING?')) return;
+
+            clearBOT(); clearCompleted();
+            Store.del('LAST_USED_NIK');
+
+            Store.set('PASIEN_AKTIF', JSON.stringify({ nik: nik, kategori: 'skrining' }));
+            Store.set('CKG_MODE', 'skrining');
+
+            updateStatus('Beralih ke Skrining...');
             showToast("Beralih ke Modul Skrining...", "success");
-            setTimeout(() => location.reload(), 500); 
+            setTimeout(() => location.reload(), 500);
         };
     }
-    
+
     const btnDaftar = document.getElementById('btn-to-daftar');
     if (btnDaftar) {
         btnDaftar.onclick = () => {
-            if(!confirm('Anda yakin ingin mereset memori dan kembali ke daftar awal?')) return;
-            
-            clearBOT(); clearCompleted(); 
-            try { 
-                if (typeof GM_setValue !== "undefined") {
-                    GM_deleteValue('LAST_USED_NIK'); 
-                    GM_deleteValue('PASIEN_AKTIF'); 
-                    GM_setValue('CKG_MODE', 'daftar');
-                } else {
-                    localStorage.removeItem('LAST_USED_NIK'); 
-                    localStorage.removeItem('PASIEN_AKTIF'); 
-                    localStorage.setItem('CKG_MODE', 'daftar');
-                }
-            } catch(e) { }
-            
-            updateStatus('Membersihkan data & memuat ulang...'); 
+            if (!confirm('Anda yakin ingin mereset memori dan kembali ke daftar awal?')) return;
+
+            clearBOT(); clearCompleted();
+            Store.del('LAST_USED_NIK');
+            Store.del('PASIEN_AKTIF');
+            Store.set('CKG_MODE', 'daftar');
+
+            updateStatus('Membersihkan data & memuat ulang...');
             showToast("Beralih ke Modul Pendaftaran...", "success");
-            setTimeout(() => location.reload(), 500); 
+            setTimeout(() => location.reload(), 500);
         };
     }
-    
+
     syncUI();
+    refreshCacheInfo();
 }
 
 /* =========================================================
@@ -999,46 +1155,58 @@ function startBotEngine() {
     setTimeout(() => {
         createUI();
         setInterval(createUI, 1500);
+        setInterval(refreshCacheInfo, 30 * 1000);
 
         setInterval(async () => {
             try {
                 const currentUrl = window.location.href;
-                const isFormPage = currentUrl.includes('form.kemkes.go.id') || document.querySelector('.sd-root-modern, .sv-root-modern, .sd-page'); 
-                const isMainPage = currentUrl.includes('sehatindonesiaku.kemkes.go.id'); 
+                const isFormPage = currentUrl.includes('form.kemkes.go.id') || document.querySelector('.sd-root-modern, .sv-root-modern, .sd-page');
+                const isMainPage = currentUrl.includes('sehatindonesiaku.kemkes.go.id');
 
-                if (BOT_RUNNING) return;
+                if (BOT_RUNNING) {
+                    // Watchdog: bot dianggap macet kalau tidak ada aktivitas terlalu lama
+                    if (Date.now() - LAST_ACTIVITY > WATCHDOG_MS) {
+                        BOT_RUNNING = false;
+                        LAST_ACTIVITY = Date.now();
+                        updateStatus('Bot macet terlalu lama.\nMencoba melanjutkan ulang...');
+                        sendBotErrorLog('Watchdog', 'BOT_RUNNING direset karena tidak ada aktivitas ' + (WATCHDOG_MS / 1000) + ' detik.');
+                    }
+                    return;
+                }
 
                 if (isFormPage) {
+                    // Beri waktu halaman berpindah setelah kirim, jangan isi/kirim ulang
+                    if (Date.now() - LAST_SUBMIT < SUBMIT_COOLDOWN_MS) return;
                     BOT_RUNNING = true;
                     await autoContinueForm();
                     BOT_RUNNING = false;
                 } else if (isMainPage) {
                     let data = loadBOT();
-                    let estafetRaw = null;
-                    try { estafetRaw = GM_getValue('PASIEN_AKTIF'); } catch(e) { estafetRaw = localStorage.getItem('PASIEN_AKTIF'); }
+                    const estafetRaw = Store.get('PASIEN_AKTIF');
 
                     if (estafetRaw && !data) {
                         const estafet = JSON.parse(estafetRaw);
                         if (estafet.kategori === 'dewasa') {
                             updateStatus('Estafet Dewasa Diterima. Mengunduh data...');
-                            data = await cariData(estafet.nik); 
+                            data = await cariData(estafet.nik);
                             if (data) {
                                 saveBOT(data);
                                 playSound('sukses');
                             } else {
-                                try { GM_deleteValue('PASIEN_AKTIF'); } catch(e) { localStorage.removeItem('PASIEN_AKTIF'); }
+                                Store.del('PASIEN_AKTIF');
                                 updateStatus('Data estafet tidak ditemukan.');
                             }
                         }
                     }
 
-                    if(data){
+                    if (data) {
                         BOT_RUNNING = true;
                         updateStatus('MELANJUTKAN OTOMATIS...\nMencari Form Berikutnya');
-                        await mainLoopCKG(data); 
+                        await mainLoopCKG(data);
                     }
                 }
-            } catch(e) {
+            } catch (e) {
+                BOT_RUNNING = false;
                 sendBotErrorLog("Interval_Supervisor", e.message || e);
             }
         }, 2000);
