@@ -38,7 +38,7 @@
         STORE_NAME: 'SheetDataStore',
         CACHE_KEY_DATA: 'CKG_SHEET_DATA',
         CACHE_KEY_TIME: 'CKG_SHEET_TIME',
-        CACHE_EXPIRY_MS: 2 * 60 * 1000, // 2 minutes
+        CACHE_EXPIRY_MS: 60 * 60 * 1000, // 1 hour (was 2 minutes)
 
         // Firestore Logging
         FIRESTORE_URL: "https://firestore.googleapis.com/v1/projects/jadwal-daily-pkm-padasuka/databases/(default)/documents/Customer/Padasuka/error_logs",
@@ -58,6 +58,8 @@
     // ============================================================
     let BOT_RUNNING = false;
     let cachedSheetData = null;
+    let dbPromise = null; // Cache IndexedDB connection
+    let sheetLoadPromise = null; // Prevent concurrent downloads
 
     // ============================================================
     // UTILITY FUNCTIONS
@@ -241,10 +243,11 @@
     function clearCompleted() { gmDelete(CONFIG.STORAGE.COMPLETED); }
 
     // ============================================================
-    // INDEXEDDB CACHE LAYER
+    // INDEXEDDB CACHE LAYER (FIXED: tx.oncomplete, connection caching)
     // ============================================================
     function openDB() {
-        return new Promise((resolve, reject) => {
+        if (dbPromise) return dbPromise;
+        dbPromise = new Promise((resolve, reject) => {
             const req = indexedDB.open(CONFIG.DB_NAME, 1);
             req.onupgradeneeded = (e) => {
                 const db = e.target.result;
@@ -252,35 +255,49 @@
                     db.createObjectStore(CONFIG.STORE_NAME);
                 }
             };
-            req.onsuccess = () => resolve(req.result);
-            req.onerror = () => reject(req.error);
+            req.onsuccess = () => {
+                const db = req.result;
+                db.onversionchange = () => { db.close(); dbPromise = null; };
+                resolve(db);
+            };
+            req.onerror = () => { dbPromise = null; reject(req.error); };
+            req.onblocked = () => { dbPromise = null; reject(new Error('IndexedDB blocked')); };
         });
+        return dbPromise;
     }
 
     async function getCacheDB(key) {
         try {
             const db = await openDB();
-            return new Promise((resolve, reject) => {
-                const req = db.transaction(CONFIG.STORE_NAME, 'readonly').objectStore(CONFIG.STORE_NAME).get(key);
+            return await new Promise((resolve, reject) => {
+                const tx = db.transaction(CONFIG.STORE_NAME, 'readonly');
+                const req = tx.objectStore(CONFIG.STORE_NAME).get(key);
                 req.onsuccess = () => resolve(req.result);
-                req.onerror = () => reject(req.error);
+                req.onerror = () => reject(tx.error);
             });
-        } catch (e) { return null; }
+        } catch (e) {
+            sendBotErrorLog("getCacheDB_Anak", e.message || e);
+            return null;
+        }
     }
 
     async function setCacheDB(key, value) {
         try {
             const db = await openDB();
-            return new Promise((resolve, reject) => {
-                const req = db.transaction(CONFIG.STORE_NAME, 'readwrite').objectStore(CONFIG.STORE_NAME).put(value, key);
-                req.onsuccess = () => resolve(true);
-                req.onerror = () => reject(req.error);
+            return await new Promise((resolve, reject) => {
+                const tx = db.transaction(CONFIG.STORE_NAME, 'readwrite');
+                tx.objectStore(CONFIG.STORE_NAME).put(value, key);
+                tx.oncomplete = () => resolve(true); // FIXED: use tx.oncomplete
+                tx.onerror = () => reject(tx.error);
             });
-        } catch (e) { return false; }
+        } catch (e) {
+            sendBotErrorLog("setCacheDB_Anak", e.message || e);
+            return false;
+        }
     }
 
     // ============================================================
-    // CSV PARSER
+    // CSV PARSER (RFC 4180 compliant)
     // ============================================================
     function parseCSV(text) {
         if (!text) return [];
@@ -310,55 +327,108 @@
     }
 
     // ============================================================
-    // DATA FETCHING FROM GOOGLE SHEETS
+    // DATA FETCHING FROM GOOGLE SHEETS (FIXED: GM_xmlhttpRequest, HTML detection, cache-first)
     // ============================================================
+    function gmGet(url) {
+        return new Promise((resolve, reject) => {
+            if (!request) {
+                reject(new Error('GM_xmlhttpRequest not available'));
+                return;
+            }
+            request({
+                method: 'GET', url, timeout: 90000,
+                onload: r => r.status === 200 ? resolve(r.responseText) : reject(new Error('HTTP ' + r.status)),
+                onerror: () => reject(new Error('Koneksi gagal')),
+                ontimeout: () => reject(new Error('Timeout'))
+            });
+        });
+    }
+
+    async function downloadSheetData() {
+        updateStatus('MENGUNDUH DATA SPREADSHEET...');
+        let all = [];
+        for (const gid of CONFIG.GIDS) {
+            const url = `https://docs.google.com/spreadsheets/d/${CONFIG.SHEET_ID}/export?format=csv&gid=${gid}&t=${Date.now()}`;
+            const csvText = await gmGet(url);
+            if (!csvText) continue;
+
+            // Detect HTML error page (access denied, not published, etc.)
+            if (/<!doctype html|<html/i.test(csvText)) {
+                throw new Error("Spreadsheet belum publik. Set 'Anyone with the link can view'.");
+            }
+
+            const rows = parseCSV(csvText);
+            if (rows && rows.length > 1) {
+                if (all.length === 0) all = rows;
+                else for (let i = 1; i < rows.length; i++) all.push(rows[i]);
+            }
+        }
+
+        if (all.length > 1) {
+            cachedSheetData = all;
+            await setCacheDB(CONFIG.CACHE_KEY_DATA, all);
+            await setCacheDB(CONFIG.CACHE_KEY_TIME, Date.now());
+        }
+        return all;
+    }
+
+    async function ensureSheetData(forceRefresh = false) {
+        // 1. Check in-memory cache first
+        if (!forceRefresh && cachedSheetData && cachedSheetData.length > 1) {
+            return cachedSheetData;
+        }
+
+        // 2. Prevent concurrent downloads
+        if (sheetLoadPromise) return sheetLoadPromise;
+
+        sheetLoadPromise = (async () => {
+            const now = Date.now();
+
+            // 3. Check IndexedDB cache
+            const savedCache = await getCacheDB(CONFIG.CACHE_KEY_DATA);
+            const cacheTime = await getCacheDB(CONFIG.CACHE_KEY_TIME) || 0;
+            const savedValid = Array.isArray(savedCache) && savedCache.length > 1;
+
+            if (!forceRefresh && savedValid && (now - cacheTime < CONFIG.CACHE_EXPIRY_MS)) {
+                cachedSheetData = savedCache;
+                return savedCache;
+            }
+
+            // 4. Download fresh data
+            try {
+                const fresh = await downloadSheetData();
+                if (fresh.length > 1) return fresh;
+                throw new Error('Data spreadsheet kosong');
+            } catch (err) {
+                // Download failed but we have valid old cache: use it instead of failing
+                if (savedValid) {
+                    cachedSheetData = savedCache;
+                    showToast('Unduh gagal, memakai data tersimpan sebelumnya', 'warning');
+                    sendBotErrorLog('ensureSheetData_fallback', err);
+                    return savedCache;
+                }
+                throw err;
+            }
+        })();
+
+        try {
+            return await sheetLoadPromise;
+        } finally {
+            sheetLoadPromise = null;
+        }
+    }
+
     async function cariData(nikInput) {
         try {
             const target = normalizeNIK(nikInput);
 
-            if (!cachedSheetData || cachedSheetData.length === 0) {
-                let savedCache = null, cacheTime = 0;
-                const now = Date.now();
-
-                try {
-                    savedCache = await getCacheDB(CONFIG.CACHE_KEY_DATA);
-                    cacheTime = await getCacheDB(CONFIG.CACHE_KEY_TIME) || 0;
-                } catch (e) {}
-
-                if (savedCache && savedCache.length > 0 && (now - cacheTime < CONFIG.CACHE_EXPIRY_MS)) {
-                    cachedSheetData = savedCache;
-                } else {
-                    updateStatus("MENGUNDUH DATA SPREADSHEET...");
-                    cachedSheetData = [];
-                    for (const gid of CONFIG.GIDS) {
-                        const url = `https://docs.google.com/spreadsheets/d/${CONFIG.SHEET_ID}/export?format=csv&gid=${gid}&t=${Date.now()}`;
-                        const res = await fetch(url);
-                        if (!res.ok) continue;
-                        const csvText = await res.text();
-                        if (!csvText) continue;
-
-                        if (csvText.toLowerCase().includes('<!doctype html>') || csvText.toLowerCase().includes('<html')) {
-                            alert("🔴 ERROR AKSES GOOGLE SHEET!\n\nBot mendownload halaman HTML, bukan data.\nPastikan Google Sheet Anda di set 'Anyone with the link can view'.");
-                            return null;
-                        }
-
-                        const rows = parseCSV(csvText);
-                        if (rows && rows.length > 1) {
-                            if (cachedSheetData.length === 0) cachedSheetData = rows;
-                            else for (let i = 1; i < rows.length; i++) cachedSheetData.push(rows[i]);
-                        }
-                    }
-
-                    if (cachedSheetData.length > 0) {
-                        try {
-                            await setCacheDB(CONFIG.CACHE_KEY_DATA, cachedSheetData);
-                            await setCacheDB(CONFIG.CACHE_KEY_TIME, now);
-                        } catch (e) {}
-                    }
-                }
+            if (target.length !== 16) {
+                showToast('NIK harus 16 digit', 'warning');
+                return null;
             }
 
-            const rows = cachedSheetData;
+            // Ensure sheet data is loaded (checks cache first, downloads only if needed)
+            const rows = await ensureSheetData(false);
             if (!rows || rows.length < 2) return null;
 
             for (let i = 1; i < rows.length; i++) {
@@ -383,9 +453,8 @@
                 }
             }
 
-            // Cache miss - invalidate and retry next time
-            await setCacheDB(CONFIG.CACHE_KEY_TIME, 0);
-            cachedSheetData = null;
+            // NIK not found in spreadsheet - do NOT invalidate cache
+            // The cache TTL (1 hour) is the only valid refresh trigger
             return null;
         } catch (error) {
             sendBotErrorLog("cariData_Anak", error.message || error);
