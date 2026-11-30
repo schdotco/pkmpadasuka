@@ -188,7 +188,7 @@
         return {};
     }
 
-    function saveWinStoreObj(obj) {
+    function saveWinStoreObj(winObj) {
         try {
             window.name = WIN_NAME_PREFIX + JSON.stringify(obj);
         } catch (e) { }
