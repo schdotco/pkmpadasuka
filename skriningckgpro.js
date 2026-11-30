@@ -222,7 +222,7 @@
 
         const winObj = getWinStoreObj();
         winObj[key] = value;
-        saveWinStoreObj(obj);
+        saveWinStoreObj(winObj);
 
         try {
             localStorage.setItem(key, value);
