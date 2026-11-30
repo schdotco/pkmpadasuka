@@ -1,6 +1,6 @@
 /* =========================================================
    SKRINING MANDIRI CKG PADASUKA
-   Versi 2.0 (struktur sama dengan versi sebelumnya)
+   Versi 2.1 (Fixed caching & network issues - aligned with input-ckg-anak v2.2.0)
    Dimuat oleh CKG Launcher lewat eval(), jadi GM_* tersedia.
 ========================================================= */
 (function (GM_xmlhttpRequest) {
@@ -222,7 +222,7 @@
 
         const winObj = getWinStoreObj();
         winObj[key] = value;
-        saveWinStoreObj(winObj);
+        saveWinStoreObj(obj);
 
         try {
             localStorage.setItem(key, value);
@@ -416,7 +416,7 @@
     // supaya hasil "UNDUH & UPDATE DATA" di launcher terbaca oleh bot ini.
     const DB_NAME = 'CKG_Database';
     const STORE_NAME = 'SheetCache';
-    const CACHE_TTL = 12 * 60 * 60 * 1000; // 12 jam; refresh manual lewat tombol launcher
+    const CACHE_TTL = 60 * 60 * 1000; // 1 jam (disederhanakan dari 12 jam agar konsisten dengan input-ckg-anak); refresh manual lewat tombol launcher
 
     let dbPromise = null; // satu koneksi dipakai ulang
 
@@ -449,7 +449,10 @@
                 tx.oncomplete = () => resolve(true);
                 tx.onerror = () => reject(tx.error);
             });
-        } catch (e) { return false; }
+        } catch (e) {
+            sendBotErrorLog('setCacheDB', e.message || e);
+            return false;
+        }
     }
 
     async function getCacheDB(key) {
@@ -461,13 +464,16 @@
                 req.onsuccess = () => resolve(req.result);
                 req.onerror = () => reject(tx.error);
             });
-        } catch (e) { return null; }
+        } catch (e) {
+            sendBotErrorLog('getCacheDB', e.message || e);
+            return null;
+        }
     }
 
-    // Unduh via GM_xmlhttpRequest (sudah ada di @connect), fetch() biasa rawan CORS
+    // Unduh via GM_xmlhttpRequest (sudah ada di @connect), TIDAK pakai fetch() karena rawan CORS
     function gmGet(url) {
         return new Promise((resolve, reject) => {
-            if (!request) { fetch(url).then(r => r.text()).then(resolve, reject); return; }
+            if (!request) { reject(new Error('GM_xmlhttpRequest tidak tersedia')); return; }
             request({
                 method: 'GET', url, timeout: 90000,
                 onload: r => r.status === 200 ? resolve(r.responseText) : reject(new Error('HTTP ' + r.status)),
@@ -494,8 +500,12 @@
         }
         if (all.length > 1) {
             cachedSheetData = all;
-            await setCacheDB('CKG_SHEET_DATA', all);
-            await setCacheDB('CKG_SHEET_TIME', Date.now());
+            const okData = await setCacheDB('CKG_SHEET_DATA', all);
+            const okTime = await setCacheDB('CKG_SHEET_TIME', Date.now());
+            if (!okData || !okTime) {
+                sendBotErrorLog('downloadSheetData', 'Gagal menyimpan cache ke IndexedDB');
+                showToast('Peringatan: Cache tidak tersimpan (IndexedDB error)', 'warning');
+            }
             refreshCacheInfo();
         }
         return all;
@@ -557,17 +567,10 @@
             const target = normalizeNIK(nikInput);
             if (target.length !== 16) { showToast('NIK harus 16 digit', 'warning'); return null; }
 
-            let rows = await ensureSheetData(false);
-            let row = rows && findRow(rows, target);
+            const rows = await ensureSheetData(false);
+            if (!rows) return null;
 
-            // Tidak ketemu: unduh ulang sekali saja (jika cache lebih tua dari 1 menit), lalu cari lagi
-            if (!row) {
-                const umur = Date.now() - ((await getCacheDB('CKG_SHEET_TIME')) || 0);
-                if (umur > 60 * 1000) {
-                    rows = await ensureSheetData(true);
-                    row = rows && findRow(rows, target);
-                }
-            }
+            const row = findRow(rows, target);
             if (!row) return null;
 
             return {
@@ -896,7 +899,7 @@
             await sleep(800);
 
             if (!BOT_RUNNING) return false;
-            const btnKirim = document.querySelector('.sd-navigation__complete-btn') || [...document.querySelectorAll('button,input[type="button"]')].find(b => (b.innerText || '').toLowerCase().match(/lanjut|kirim/));
+            const btnKirim = document.queryquerySelector('.sd-navigation__complete-btn') || [...document.querySelectorAll('button,input[type="button"]')].find(b => (b.innerText || '').toLowerCase().match(/lanjut|kirim/));
             if (btnKirim) {
                 if ((btnKirim.innerText || btnKirim.value || '').toLowerCase().includes('kirim')) delStore('CKG_FORM_LOCK');
                 btnKirim.click();
