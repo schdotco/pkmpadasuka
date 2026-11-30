@@ -498,17 +498,8 @@ async function cariData(nikInput) {
         const target = normalizeNIK(nikInput);
         if (target.length !== 16) { showToast('NIK harus 16 digit', 'warning'); return null; }
 
-        let rows = await ensureSheetData(false);
-        let cells = rows && findRow(rows, target);
-
-        // Tidak ketemu: unduh ulang sekali saja (jika cache lebih tua dari 1 menit), lalu cari lagi
-        if (!cells) {
-            const umur = Date.now() - ((await getCacheDB('CKG_SHEET_TIME')) || 0);
-            if (umur > 60 * 1000) {
-                rows = await ensureSheetData(true);
-                cells = rows && findRow(rows, target);
-            }
-        }
+        const rows = await ensureSheetData(false);
+        const cells = rows && findRow(rows, target);
         if (!cells) return null;
 
         const pasien = buildPasien(cells, target);
