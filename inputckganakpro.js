@@ -372,7 +372,7 @@ function parseCSV(text) {
 // ============================================================
 // DATA FETCHING FROM GOOGLE SHEETS (FIXED: GM_xmlhttpRequest, HTML detection, cache-first)
 // ============================================================
-function gmGet(url) {
+function httpGet(url) {
     return new Promise((resolve, reject) => {
         if (!request) {
             reject(new Error('GM_xmlhttpRequest not available'));
@@ -392,7 +392,7 @@ async function downloadSheetData() {
     let all = [];
     for (const gid of CONFIG.GIDS) {
         const url = `https://docs.google.com/spreadsheets/d/${CONFIG.SHEET_ID}/export?format=csv&gid=${gid}&t=${Date.now()}`;
-        const csvText = await gmGet(url);
+        const csvText = await httpGet(url);
         if (!csvText) continue;
 
         // Detect HTML error page (access denied, not published, etc.)
