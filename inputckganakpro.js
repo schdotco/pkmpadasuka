@@ -117,7 +117,10 @@ function sendBotErrorLog(context, errorMessage) {
                 method: "POST",
                 url: CONFIG.FIRESTORE_URL,
                 headers: { "Content-Type": "application/json" },
-                data: JSON.stringify(payload)
+                data: JSON.stringify(payload),
+                onerror: () => {}, // suppress network errors
+                ontimeout: () => {},
+                onload: r => { if (r.status !== 200 && r.status !== 201) {} } // ignore 404, etc.
             });
         }
     } catch (e) { /* fail silently */ }
