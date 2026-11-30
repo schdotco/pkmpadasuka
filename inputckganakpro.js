@@ -1,20 +1,3 @@
-// ==UserScript==
-// @name         Input CKG Anak & Remaja - UPTD Puskesmas Padasuka
-// @namespace    https://github.com/ckg-padasuka
-// @version      2.2.0
-// @description  Automasi skrining anak/remaja SurveyJS (Gizi, TB, Tensi, Gula, THT, Gigi, Kebugaran, dll) - Fixed caching
-// @author       CKG Team
-// @match        *://form.kemkes.go.id/*
-// @match        *://sehatindonesiaku.kemkes.go.id/*
-// @grant        GM_xmlhttpRequest
-// @grant        GM_setValue
-// @grant        GM_getValue
-// @grant        GM_deleteValue
-// @connect      docs.google.com
-// @connect      firestore.googleapis.com
-// @run-at       document-idle
-// ==/UserScript==
-
 (function (GM_xmlhttpRequest) {
     'use strict';
 
