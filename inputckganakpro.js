@@ -340,6 +340,31 @@ async function setCacheDB(key, value) {
 }
 
 // ============================================================
+// CACHE MANAGEMENT - Force clear to re-download fresh data
+// ============================================================
+async function clearSheetCache() {
+    try {
+        const db = await openDB();
+        await new Promise((resolve, reject) => {
+            const tx = db.transaction(CONFIG.STORE_NAME, 'readwrite');
+            tx.objectStore(CONFIG.STORE_NAME).delete(CONFIG.CACHE_KEY_DATA);
+            tx.objectStore(CONFIG.STORE_NAME).delete(CONFIG.CACHE_KEY_TIME);
+            tx.oncomplete = () => resolve(true);
+            tx.onerror = () => reject(tx.error);
+        });
+        cachedSheetData = null;
+        sheetLoadPromise = null;
+        console.log('[clearSheetCache] Cache cleared successfully');
+        showToast('Cache dihapus - data akan diunduh ulang', 'success');
+        return true;
+    } catch (e) {
+        console.error('[clearSheetCache] Error:', e);
+        showToast('Gagal hapus cache', 'error');
+        return false;
+    }
+}
+
+// ============================================================
 // CSV PARSER (RFC 4180 compliant)
 // ============================================================
 function parseCSV(text) {
@@ -727,7 +752,20 @@ async function cariData(nikInput) {
 
         // Ensure sheet data is loaded (checks cache first, downloads only if needed)
         const rows = await ensureSheetData(false);
-        if (!rows || rows.length < 2) return null;
+        if (!rows || rows.length < 2) {
+            console.log('[cariData] No data rows loaded:', rows ? rows.length : 'null');
+            return null;
+        }
+
+        // DEBUG: Log first few rows to diagnose NIK column position
+        console.log('[cariData] Total rows:', rows.length);
+        console.log('[cariData] Target NIK:', target);
+        for (let i = 1; i < Math.min(rows.length, 5); i++) {
+            const row = rows[i];
+            if (!row) continue;
+            const cells = row.map(col => String(col || '').trim());
+            console.log(`[cariData] Row ${i}:`, cells.slice(0, 10).map((c, idx) => `${idx}:${c}`).join(' | '));
+        }
 
         for (let i = 1; i < rows.length; i++) {
             const row = rows[i];
@@ -736,8 +774,16 @@ async function cariData(nikInput) {
             const rawNik = (cells.length > 2) ? (cells[0] || cells[1] || cells[2]) : '';
 
             if (normalizeNIK(rawNik) === target || cells.some(col => normalizeNIK(col) === target)) {
-                // Extract date of birth
-                const tglLahir = extractTglLahir(cells);
+                // Extract date of birth - Column V (index 21) per user specification
+                let tglLahir = null;
+                if (cells.length > 21 && cells[21]) {
+                    tglLahir = parseDateFlexible(cells[21]);
+                    console.log('[cariData] Found tglLahir at column V (index 21):', cells[21], '->', tglLahir);
+                }
+                // Fallback to extractTglLahir if column V is empty or invalid
+                if (!tglLahir) {
+                    tglLahir = extractTglLahir(cells);
+                }
 
                 // Try to get jenis kelamin from spreadsheet (search first 30 columns)
                 let jenisKelamin = '';
@@ -780,6 +826,14 @@ async function cariData(nikInput) {
 
         // NIK not found in spreadsheet - do NOT invalidate cache
         // The cache TTL (1 hour) is the only valid refresh trigger
+        console.log('[cariData] NIK not found in spreadsheet after checking all', rows.length, 'rows');
+        console.log('[cariData] First 3 column values from first 5 data rows for debugging:');
+        for (let i = 1; i < Math.min(rows.length, 6); i++) {
+            const row = rows[i];
+            if (!row) continue;
+            const cells = row.map(col => String(col || '').trim());
+            console.log(`[cariData] Row ${i} cols 0-3:`, cells.slice(0, 4).map((c, idx) => `${idx}:${c}`).join(' | '));
+        }
         return null;
     } catch (error) {
         sendBotErrorLog("cariData_Anak", error.message || error);
@@ -1328,6 +1382,10 @@ function createUI() {
         <input id="nik-bot" placeholder="Masukkan NIK">
         <div id="btn-wrap">
             <button id="run-bot">START</button><button id="stop-bot">BATAL</button>
+        </div>
+        <div id="cache-wrap" style="display:flex; gap:8px; margin-top:8px;">
+            <button id="btn-refresh-cache" style="flex:1; background:#f59e0b; color:#fff; border:none; padding:8px; border-radius:8px; cursor:pointer; font-weight:bold; transition:0.2s; box-shadow:0 2px 5px rgba(0,0,0,0.5);">🔄 REFRESH DATA</button>
+            <button id="btn-clear-cache" style="flex:1; background:#ef4444; color:#fff; border:none; padding:8px; border-radius:8px; cursor:pointer; font-weight:bold; transition:0.2s; box-shadow:0 2px 5px rgba(0,0,0,0.5);">🗑️ CLEAR CACHE</button>
         </div>
         <div id="estafet-wrap" style="display:none; gap:8px; margin-top:8px;">
             <button id="btn-to-skrining" style="flex:1; background:#3b82f6; color:#fff; border:none; padding:8px; border-radius:8px; cursor:pointer; font-weight:bold; transition:0.2s; box-shadow:0 2px 5px rgba(0,0,0,0.5);">⏮️ SKRINING</button>
