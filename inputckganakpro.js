@@ -461,6 +461,261 @@ async function ensureSheetData(forceRefresh = false) {
     }
 }
 
+// ============================================================
+// HELPER: Parse date from various formats (DD/MM/YYYY, YYYY-MM-DD, etc.)
+// ============================================================
+function parseDateFlexible(dateStr) {
+    if (!dateStr) return null;
+    const s = String(dateStr).trim();
+    // Try DD/MM/YYYY or DD-MM-YYYY
+    let m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+    if (m) return new Date(parseInt(m[3]), parseInt(m[2]) - 1, parseInt(m[1]));
+    // Try YYYY-MM-DD
+    m = s.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})$/);
+    if (m) return new Date(parseInt(m[1]), parseInt(m[2]) - 1, parseInt(m[3]));
+    // Try parsing with Date constructor
+    const d = new Date(s);
+    return isNaN(d.getTime()) ? null : d;
+}
+
+// ============================================================
+// HELPER: Extract date of birth from spreadsheet cells
+// ============================================================
+function extractTglLahir(cells) {
+    // Strategy 1: Look in columns 4-9 for valid birth date (year <= currentYear - 5)
+    const tahunMaks = new Date().getFullYear() - 5;
+    for (let colIdx = 4; colIdx <= Math.min(15, cells.length - 1); colIdx++) {
+        const val = cells[colIdx];
+        if (!val) continue;
+        const d = parseDateFlexible(val);
+        if (d && d.getFullYear() <= tahunMaks && d.getFullYear() >= 2005) {
+            return d;
+        }
+    }
+    // Strategy 2: Parse from NIK (first 6 digits: DDMMYY)
+    // Note: NIK parsing is done separately in parseInfoDariNIK
+    return null;
+}
+
+// ============================================================
+// HELPER: Parse NIK to extract date of birth, sex, and age
+// ============================================================
+function parseInfoDariNIK(nik) {
+    const clean = normalizeNIK(nik);
+    if (clean.length !== 16) return null;
+
+    let tgl = parseInt(clean.substring(6, 8), 10);
+    const bln = parseInt(clean.substring(8, 10), 10);
+    const thn2 = parseInt(clean.substring(10, 12), 10);
+    if (isNaN(tgl) || isNaN(bln) || isNaN(thn2)) return null;
+
+    let jenisKelamin = 'laki-laki';
+    if (tgl > 40) { jenisKelamin = 'perempuan'; tgl -= 40; }
+    if (bln < 1 || bln > 12 || tgl < 1 || tgl > 31) return null;
+
+    const tahunLahir = (thn2 > new Date().getFullYear() % 100) ? 1900 + thn2 : 2000 + thn2;
+    const tglLahir = tahunLahir + '-' + String(bln).padStart(2, '0') + '-' + String(tgl).padStart(2, '0');
+    return { tglLahir: tglLahir, jenisKelamin: jenisKelamin, umur: hitungUmur(tglLahir) };
+}
+
+// ============================================================
+// HELPER: Calculate age in years from date string
+// ============================================================
+function hitungUmur(tglLahirStr) {
+    if (!tglLahirStr) return 0;
+    try {
+        const s = String(tglLahirStr).trim();
+        const now = new Date();
+        let y, m, d;
+
+        const BULAN = { jan: 1, feb: 2, mar: 3, apr: 4, mei: 5, may: 5, jun: 6, jul: 7, agu: 8, aug: 8, ags: 8, sep: 9, okt: 10, oct: 10, nov: 11, des: 12, dec: 12 };
+        const isoMatch = s.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/);
+        const dmyMatch = s.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})/);
+        const namaMatch = s.match(/(\d{1,2})[\s-]+([A-Za-z]{3,})[a-z]*[\s-,]+(\d{4})/);
+        if (isoMatch) { y = +isoMatch[1]; m = +isoMatch[2]; d = +isoMatch[3]; }
+        else if (dmyMatch) {
+            d = +dmyMatch[1]; m = +dmyMatch[2]; y = +dmyMatch[3];
+            if (m > 12 && d <= 12) { const t = d; d = m; m = t; }
+        }
+        else if (namaMatch) { d = +namaMatch[1]; m = BULAN[namaMatch[2].toLowerCase().substring(0,3)] || 1; y = +namaMatch[3]; }
+        else return 0;
+        if (!y || !m || !d) return 0;
+        const birth = new Date(y, m - 1, d);
+        let umur = now.getFullYear() - birth.getFullYear();
+        const mDiff = now.getMonth() - birth.getMonth();
+        if (mDiff < 0 || (mDiff === 0 && now.getDate() < birth.getDate())) umur--;
+        return Math.max(0, umur);
+    } catch (e) {
+        return 0;
+    }
+}
+
+// ============================================================
+// HELPER: Calculate age in months from birth date
+// ============================================================
+function getAgeMonths(birthDate) {
+    if (!birthDate) return null;
+    const today = new Date();
+    let months = (today.getFullYear() - birthDate.getFullYear()) * 12 + (today.getMonth() - birthDate.getMonth());
+    // Adjust for day of month
+    if (today.getDate() < birthDate.getDate()) months--;
+    return Math.max(0, months);
+}
+
+// ============================================================
+// WHO BMI-for-age LMS parameters (simplified)
+// LMS method: z = ((BMI/M)^L - 1) / (L*S) for L != 0
+// For children 5-19 years (60-228 months)
+// Source: WHO Growth Reference 2007 (BMI-for-age)
+// ============================================================
+const WHO_BMI_LMS = {
+    // Male: age in months -> {L, M, S}
+    'male': {
+        60: {L: -0.8875, M: 15.2919, S: 0.1025},   // 5 years
+        72: {L: -0.9888, M: 15.2033, S: 0.1015},   // 6 years
+        84: {L: -1.0623, M: 15.1752, S: 0.1008},   // 7 years
+        96: {L: -1.1134, M: 15.2082, S: 0.1004},   // 8 years
+        108: {L: -1.1465, M: 15.3156, S: 0.1002},  // 9 years
+        120: {L: -1.1653, M: 15.4967, S: 0.1003},  // 10 years
+        132: {L: -1.1725, M: 15.7433, S: 0.1006},  // 11 years
+        144: {L: -1.1702, M: 16.0452, S: 0.1012},  // 12 years
+        156: {L: -1.1600, M: 16.3882, S: 0.1020},  // 13 years
+        168: {L: -1.1444, M: 16.7532, S: 0.1030},  // 14 years
+        180: {L: -1.1259, M: 17.1132, S: 0.1040},  // 15 years
+        192: {L: -1.1063, M: 17.4463, S: 0.1048},  // 16 years
+        204: {L: -1.0872, M: 17.7357, S: 0.1053},  // 17 years
+        216: {L: -1.0693, M: 17.9750, S: 0.1054},  // 18 years
+        228: {L: -1.0531, M: 18.1605, S: 0.1051}   // 19 years
+    },
+    // Female: age in months -> {L, M, S}
+    'female': {
+        60: {L: -1.1820, M: 15.0552, S: 0.1116},
+        72: {L: -1.2067, M: 14.9821, S: 0.1110},
+        84: {L: -1.2124, M: 15.0187, S: 0.1105},
+        96: {L: -1.2028, M: 15.1631, S: 0.1101},
+        108: {L: -1.1800, M: 15.3995, S: 0.1098},
+        120: {L: -1.1475, M: 15.7136, S: 0.1096},
+        132: {L: -1.1092, M: 16.0856, S: 0.1095},
+        144: {L: -1.0685, M: 16.4877, S: 0.1095},
+        156: {L: -1.0281, M: 16.8933, S: 0.1095},
+        168: {L: -0.9896, M: 17.2775, S: 0.1095},
+        180: {L: -0.9543, M: 17.6218, S: 0.1094},
+        192: {L: -0.9231, M: 17.9123, S: 0.1092},
+        204: {L: -0.8962, M: 18.1414, S: 0.1089},
+        216: {L: -0.8738, M: 18.3095, S: 0.1086},
+        228: {L: -0.8562, M: 18.4200, S: 0.1082}
+    }
+};
+
+// Interpolate LMS values for exact age
+function getLMS(sex, ageMonths) {
+    const table = WHO_BMI_LMS[sex] || WHO_BMI_LMS['male'];
+    const ages = Object.keys(table).map(Number).sort((a,b) => a-b);
+
+    // Clamp to table range
+    if (ageMonths <= ages[0]) return table[ages[0]];
+    if (ageMonths >= ages[ages.length-1]) return table[ages[ages.length-1]];
+
+    // Find surrounding ages
+    let lower = ages[0], upper = ages[ages.length-1];
+    for (let i = 0; i < ages.length - 1; i++) {
+        if (ageMonths >= ages[i] && ageMonths <= ages[i+1]) {
+            lower = ages[i];
+            upper = ages[i+1];
+            break;
+        }
+    }
+
+    if (lower === upper) return table[lower];
+
+    // Linear interpolation
+    const t = (ageMonths - lower) / (upper - lower);
+    const L = table[lower].L + t * (table[upper].L - table[lower].L);
+    const M = table[lower].M + t * (table[upper].M - table[lower].M);
+    const S = table[lower].S + t * (table[upper].S - table[lower].S);
+    return {L, M, S};
+}
+
+// Calculate BMI-for-age Z-score using LMS method
+function calcBMIZScore(bmi, sex, ageMonths) {
+    const lms = getLMS(sex, ageMonths);
+    const {L, M, S} = lms;
+    if (L === 0) return (Math.log(bmi / M)) / S;
+    return (Math.pow(bmi / M, L) - 1) / (L * S);
+}
+
+// Convert Z-score to percentile (using standard normal CDF approximation)
+function zScoreToPercentile(z) {
+    // Abramowitz & Stegun approximation
+    const t = 1 / (1 + 0.2316419 * Math.abs(z));
+    const d = 0.3989423 * Math.exp(-z * z / 2);
+    const prob = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))));
+    return z >= 0 ? 1 - prob : prob;
+}
+
+// Map BMI-for-age percentile to 5-level Indonesian fitness categories
+function mapBMIPercentileToFitness(percentile, sex, ageMonths) {
+    // WHO BMI-for-age categories (5-19 years):
+    // Severe thinness: < 3rd percentile
+    // Thinness: 3rd to < 15th percentile
+    // Normal: 15th to < 85th percentile
+    // Overweight: 85th to < 97th percentile
+    // Obese: ≥ 97th percentile
+
+    // Map to 5 Indonesian categories:
+    // "Baik sekali" - Optimal normal (25th-75th percentile)
+    // "Baik" - Normal (15th-85th percentile)
+    // "Cukup" - Overweight (85th-97th) or Thinness (3rd-15th)
+    // "Kurang" - Obese (≥97th) or Severe thinness (<3rd)
+    // "Kurang sekali" - Extreme values
+
+    if (percentile >= 0.97) return 'Kurang sekali';       // Obese
+    if (percentile >= 0.85) return 'Kurang';              // Overweight
+    if (percentile >= 0.25) return 'Baik sekali';         // Optimal normal
+    if (percentile >= 0.15) return 'Baik';                // Normal
+    if (percentile >= 0.03) return 'Cukup';               // Thinness
+    return 'Kurang sekali';                               // Severe thinness
+}
+
+// ============================================================
+// MAIN: Calculate kebugaran jasmani from BB, TB, tglLahir, jenisKelamin
+// ============================================================
+function hitungKebugaranJasmani(bb, tb, tglLahir, jenisKelamin) {
+    // bb in kg, tb in cm
+    const berat = parseFloat(bb) || 0;
+    const tinggi = parseFloat(tb) || 0;
+
+    if (berat <= 0 || tinggi <= 0) return 'Baik'; // Default if no data
+
+    // Calculate BMI
+    const tinggiM = tinggi / 100;
+    const imt = berat / (tinggiM * tinggiM);
+
+    // Get birth date
+    const birthDate = tglLahir instanceof Date ? tglLahir : parseDateFlexible(tglLahir);
+    if (!birthDate) return 'Baik'; // Default if no birth date
+
+    // Calculate age in months
+    const ageMonths = getAgeMonths(birthDate);
+    if (ageMonths < 60 || ageMonths > 228) {
+        // Outside WHO reference range (5-19 years), use adult cutoffs as fallback
+        if (imt >= 18.5 && imt <= 22.9) return 'Baik';
+        if ((imt >= 17.0 && imt < 18.5) || (imt > 22.9 && imt <= 24.9)) return 'Cukup';
+        if ((imt >= 16.0 && imt < 17.0) || (imt > 24.9 && imt <= 29.9)) return 'Kurang';
+        return 'Kurang sekali';
+    }
+
+    // Determine sex for LMS table
+    const sex = (jenisKelamin || '').toLowerCase().includes('perempuan') ? 'female' : 'male';
+
+    // Calculate Z-score and percentile
+    const zScore = calcBMIZScore(imt, sex, ageMonths);
+    const percentile = zScoreToPercentile(zScore);
+
+    // Map to fitness category
+    return mapBMIPercentileToFitness(percentile, sex, ageMonths);
+}
+
 async function cariData(nikInput) {
     try {
         const target = normalizeNIK(nikInput);
@@ -481,9 +736,36 @@ async function cariData(nikInput) {
             const rawNik = (cells.length > 2) ? (cells[0] || cells[1] || cells[2]) : '';
 
             if (normalizeNIK(rawNik) === target || cells.some(col => normalizeNIK(col) === target)) {
+                // Extract date of birth
+                const tglLahir = extractTglLahir(cells);
+
+                // Try to get jenis kelamin from spreadsheet (search first 30 columns)
+                let jenisKelamin = '';
+                for (let c = 0; c < Math.min(cells.length, 30); c++) {
+                    const v = String(cells[c] || '').trim().toLowerCase();
+                    if (/^(laki[\s-]?laki|pria|male)$/.test(v)) { jenisKelamin = 'laki-laki'; break; }
+                    if (/^(perempuan|wanita|female)$/.test(v)) { jenisKelamin = 'perempuan'; break; }
+                }
+                if (!jenisKelamin) {
+                    for (let c = 0; c < Math.min(cells.length, 15); c++) {
+                        const v = String(cells[c] || '').trim().toLowerCase();
+                        if (v === 'l') { jenisKelamin = 'laki-laki'; break; }
+                        if (v === 'p') { jenisKelamin = 'perempuan'; break; }
+                    }
+                }
+
+                // Also parse from NIK as fallback
+                const infoNik = parseInfoDariNIK(target);
+                if (infoNik) {
+                    if (!tglLahir) tglLahir = parseDateFlexible(infoNik.tglLahir);
+                    if (!jenisKelamin) jenisKelamin = infoNik.jenisKelamin;
+                }
+
                 return {
                     nik: target,
                     nama: cells[7] || '',
+                    tglLahir: tglLahir ? tglLahir.toISOString().split('T')[0] : '',
+                    jenisKelamin: jenisKelamin,
                     sistole: cells[37] || '',
                     diastole: cells[38] || '',
                     bb: cells[40] || '',
@@ -877,14 +1159,8 @@ async function autoContinueForm() {
             updateStatus('MENGISI TAHAP: KEBUGARAN JASMANI');
             let bb = parseFloat(data.bb) || 0;
             let tb = parseFloat(data.tb) || 0;
-            let hasilKebugaran = 'Baik';
-            if (bb > 0 && tb > 0) {
-                let imt = bb / ((tb / 100) * (tb / 100));
-                if (imt >= 18.5 && imt <= 22.9) hasilKebugaran = 'Baik';
-                else if ((imt >= 17.0 && imt < 18.5) || (imt > 22.9 && imt <= 24.9)) hasilKebugaran = 'Cukup';
-                else if ((imt >= 16.0 && imt < 17.0) || (imt > 24.9 && imt <= 29.9)) hasilKebugaran = 'Kurang';
-                else if (imt < 16.0 || imt > 29.9) hasilKebugaran = 'Kurang';
-            }
+            // Use new pediatric BMI-for-age calculation with tglLahir and jenisKelamin
+            const hasilKebugaran = hitungKebugaranJasmani(bb, tb, data.tglLahir, data.jenisKelamin);
             await isiDropdownSurveyJS('kebugaran jasmani', hasilKebugaran); await sleep(800);
         }
 
