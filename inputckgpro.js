@@ -2,7 +2,7 @@
    INPUT CKG PADASUKA - DEWASA & LANSIA
    Versi 2.0 (struktur sama dengan versi sebelumnya)
    Dimuat oleh CKG Launcher lewat eval(), jadi GM_* tersedia.
-   Updated with Antapani features: TB Risk, Kanker Usus, Kanker Payudara
+   Updated features: TB Risk, Kanker Usus, Kanker Payudara
 ========================================================= */
 (function (GM_xmlhttpRequest) {
 'use strict';
@@ -844,7 +844,7 @@ async function handleTB(data) {
     } catch (e) { sendBotErrorLog("handleTB", e); }
 }
 
-// Pemeriksaan Lanjutan Kanker Usus - Only Q1 "Menolak"
+// Pemeriksaan Lanjutan Kanker Usus - Only Q1 "Menolak", lalu submit segera
 async function handleKankerUsus(data) {
     try {
         updateStatus('MENGISI: PEMERIKSAAN LANJUTAN KANKER USUS...');
@@ -865,7 +865,8 @@ async function handleKankerUsus(data) {
                 radios[0].dispatchEvent(new Event('change', { bubbles: true }));
                 radios[0].dispatchEvent(new Event('input', { bubbles: true }));
                 await sleep(800);
-                updateStatus('SELESAI: PEMERIKSAAN LANJUTAN KANKER USUS - Q1 diisi "Menolak"');
+                updateStatus('SELESAI: PEMERIKSAAN LANJUTAN KANKER USUS - Q1 diisi "Menolak", submit segera...');
+                await submitKankerUsusNow();
                 return;
             }
 
@@ -879,7 +880,8 @@ async function handleKankerUsus(data) {
                     input.dispatchEvent(new Event('change', { bubbles: true }));
                     input.dispatchEvent(new Event('input', { bubbles: true }));
                     await sleep(800);
-                    updateStatus('SELESAI: PEMERIKSAAN LANJUTAN KANKER USUS - Q1 diisi "Menolak"');
+                    updateStatus('SELESAI: PEMERIKSAAN LANJUTAN KANKER USUS - Q1 diisi "Menolak", submit segera...');
+                    await submitKankerUsusNow();
                     return;
                 }
             }
@@ -899,7 +901,8 @@ async function handleKankerUsus(data) {
                         input.dispatchEvent(new Event('change', { bubbles: true }));
                         input.dispatchEvent(new Event('input', { bubbles: true }));
                         await sleep(800);
-                        updateStatus('SELESAI: PEMERIKSAAN LANJUTAN KANKER USUS - Q1 diisi "Menolak"');
+                        updateStatus('SELESAI: PEMERIKSAAN LANJUTAN KANKER USUS - Q1 diisi "Menolak", submit segera...');
+                        await submitKankerUsusNow();
                         return; // IMPORTANT: Return immediately after filling Q1, don't continue to Q2
                     }
                 }
@@ -1060,6 +1063,28 @@ function isFormValid() {
         }
     }
     return { valid: true };
+}
+
+// Submit segera untuk Kanker Usus - bypass validasi 2 detik agar Q2 tidak terisi
+async function submitKankerUsusNow() {
+    try {
+        if (!BOT_RUNNING) return false;
+        updateStatus('Mengirim Kanker Usus segera...');
+
+        const btn = document.querySelector('.sd-navigation__complete-btn') || [...document.querySelectorAll('button')].find(b => (b.innerText || '').toLowerCase().includes('kirim'));
+
+        if (btn) {
+            btn.click();
+            await sleep(4000);
+            return true;
+        } else {
+            updateStatus('Tombol kirim tidak ketemu!');
+            return false;
+        }
+    } catch (e) {
+        sendBotErrorLog("submitKankerUsusNow_Error", e);
+        return false;
+    }
 }
 
 async function klikKirim() {
