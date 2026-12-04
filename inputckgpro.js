@@ -488,7 +488,7 @@ function buildPasien(cells, target) {
         nama: cells[7] || '',
         tglLahir: extractedTglLahir,
         jenisKelamin: jenisKelamin,
-        sistole: vital(37, '120', 'sistole'), diastole: vital(38, '80', 'diastole'),
+        sistole: vital(37, '120', 'sistole'), diastole: vital(38, '79', 'diastole'),
         bb: vital(40, '60', 'BB'), tb: vital(41, '165', 'TB'), lp: vital(43, '80', 'lingkar perut'), gula: vital(58, '110', 'gula darah'),
         mata: cells[70] || 'Tidak', merokok: cells[71] || '', skilasKog1: (cells[78] || 'Ya').trim(),
         skilasKog2: (cells[79] || 'Benar semua').trim(), skilasKog3: (cells[80] || 'Ya').trim(),
