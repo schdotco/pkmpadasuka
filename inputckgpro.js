@@ -488,7 +488,7 @@ function buildPasien(cells, target) {
         nama: cells[7] || '',
         tglLahir: extractedTglLahir,
         jenisKelamin: jenisKelamin,
-        sistole: vital(37, '120', 'sistole'), diastole: vital(38, '79', 'diastole'),
+        sistole: vital(37, '120', 'sistole'), diastole: vital(38, '80', 'diastole'),
         bb: vital(40, '60', 'BB'), tb: vital(41, '165', 'TB'), lp: vital(43, '80', 'lingkar perut'), gula: vital(58, '110', 'gula darah'),
         mata: cells[70] || 'Tidak', merokok: cells[71] || '', skilasKog1: (cells[78] || 'Ya').trim(),
         skilasKog2: (cells[79] || 'Benar semua').trim(), skilasKog3: (cells[80] || 'Ya').trim(),
@@ -534,7 +534,7 @@ async function cariData(nikInput) {
                 tglLahir: tglLahir,
                 jenisKelamin: jk,
                 // Vital signs - pakai default
-                sistole: '120', diastole: '80',
+                sistole: '120', diastole: '79',
                 // GIZI - KOSONGKAN (jangan diisi)
                 bb: '', tb: '', lp: '',
                 // GULA DARAH - KOSONGKAN (jangan diisi)
@@ -885,7 +885,7 @@ async function handleKankerUsus(data) {
             }
         }
 
-        // Fallback: Search by question text
+        // Fallback: Search by question text - ONLY fill the FIRST matching question (Q1)
         const questions = [...document.querySelectorAll('.sd-question, .sv-question')];
         for (const q of questions) {
             const questionText = (q.innerText || '').toLowerCase();
@@ -900,9 +900,11 @@ async function handleKankerUsus(data) {
                         input.dispatchEvent(new Event('input', { bubbles: true }));
                         await sleep(800);
                         updateStatus('SELESAI: PEMERIKSAAN LANJUTAN KANKER USUS - Q1 diisi "Menolak"');
-                        return;
+                        return; // IMPORTANT: Return immediately after filling Q1, don't continue to Q2
                     }
                 }
+                // Found the question but couldn't fill - still return to avoid checking other questions
+                return;
             }
         }
 
