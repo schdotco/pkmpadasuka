@@ -845,6 +845,7 @@ async function handleTB(data) {
 }
 
 // Pemeriksaan Lanjutan Kanker Usus - Only Q1 "Menolak", lalu submit segera
+// Return true jika sudah submit sendiri (supaya autoContinueForm tidak memanggil klikKirim lagi)
 async function handleKankerUsus(data) {
     try {
         updateStatus('MENGISI: PEMERIKSAAN LANJUTAN KANKER USUS...');
@@ -867,7 +868,7 @@ async function handleKankerUsus(data) {
                 await sleep(800);
                 updateStatus('SELESAI: PEMERIKSAAN LANJUTAN KANKER USUS - Q1 diisi "Menolak", submit segera...');
                 await submitKankerUsusNow();
-                return;
+                return true; // Sudah submit sendiri
             }
 
             // Fallback: find by label text
@@ -882,7 +883,7 @@ async function handleKankerUsus(data) {
                     await sleep(800);
                     updateStatus('SELESAI: PEMERIKSAAN LANJUTAN KANKER USUS - Q1 diisi "Menolak", submit segera...');
                     await submitKankerUsusNow();
-                    return;
+                    return true; // Sudah submit sendiri
                 }
             }
         }
@@ -903,17 +904,18 @@ async function handleKankerUsus(data) {
                         await sleep(800);
                         updateStatus('SELESAI: PEMERIKSAAN LANJUTAN KANKER USUS - Q1 diisi "Menolak", submit segera...');
                         await submitKankerUsusNow();
-                        return; // IMPORTANT: Return immediately after filling Q1, don't continue to Q2
+                        return true; // Sudah submit sendiri
                     }
                 }
                 // Found the question but couldn't fill - still return to avoid checking other questions
-                return;
+                return false;
             }
         }
 
         sendBotErrorLog("handleKankerUsus", "Tidak menemukan soal Q1 (PPM00000076) atau opsi Menolak (PPV00000106)");
         updateStatus('GAGAL: Tidak menemukan soal Kanker Usus');
-    } catch (e) { sendBotErrorLog("handleKankerUsus", e); }
+        return false;
+    } catch (e) { sendBotErrorLog("handleKankerUsus", e); return false; }
 }
 
 // Skrining Kanker Payudara - Q1 "SADANIS", Q2 "Normal"
@@ -1190,18 +1192,27 @@ async function autoContinueForm() {
         }
         // TAHAP 1: GIZI
         else if (title.includes('gizi (bb') || title.includes('gizi') || title.includes('lingkar perut')) {
+            // Skip Gizi form entirely jika data tidak ditemukan di spreadsheet (minimal BB atau TB)
+            if (!data.bb && !data.tb && !data.lp) {
+                updateStatus('LEWATI GIZI: Data BB/TB/LP tidak ditemukan di database');
+                return;
+            }
             currentId = 'gizi'; updateStatus('MENGISI TAHAP: GIZI');
-            // Skip Gizi fields (BB, TB, Lingkar Perut) jika data tidak ditemukan di spreadsheet
+            // Fill Gizi fields (BB, TB, Lingkar Perut) - data sudah pasti ada minimal satu
             if (data.bb) await isiInputBySoal(['berat badan', 'satuan kg'], data.bb);
             if (data.tb) await isiInputBySoal(['tinggi badan', 'satuan cm'], data.tb);
             if (data.lp) await isiInputBySoal(['lingkar perut', 'hasil pengukuran'], data.lp);
         }
         // TAHAP 2: GULA
         else if (title.includes('gula darah')) {
+            // Skip Gula Darah form entirely jika data tidak ditemukan di spreadsheet
+            if (!data.gula) {
+                updateStatus('LEWATI GULA DARAH: Data gula tidak ditemukan di database');
+                return;
+            }
             currentId = 'gula'; updateStatus('MENGISI TAHAP: GULA DARAH');
             await pilihSemuaRadioLimit('tidak', 99, true); await sleep(800);
-            // Skip Gula Darah jika data tidak ditemukan di spreadsheet
-            if (data.gula) await isiInputBySoal(['sewaktu', 'gula darah', 'mg/dl'], data.gula);
+            await isiInputBySoal(['sewaktu', 'gula darah', 'mg/dl'], data.gula);
         }
         // TAHAP 3: TENSI
         else if (title.includes('tekanan darah')) {
@@ -1294,7 +1305,12 @@ async function autoContinueForm() {
         }
         else if (title.includes('pemeriksaan lanjutan') && title.includes('kanker usus')) {
             currentId = 'kanker_usus'; updateStatus('MENGISI TAHAP: PEMERIKSAAN LANJUTAN KANKER USUS');
-            await handleKankerUsus(data);
+            const sudahSubmit = await handleKankerUsus(data);
+            if (sudahSubmit) {
+                // handleKankerUsus sudah submit sendiri, skip klikKirim
+                updateStatus('Menunggu sistem pindah halaman...');
+                return;
+            }
         }
         else if (title.includes('skrining kanker payudara')) {
             currentId = 'kanker_payudara'; updateStatus('MENGISI TAHAP: SKRINING KANKER PAYUDARA');
