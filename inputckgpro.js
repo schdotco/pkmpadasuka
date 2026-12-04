@@ -2,7 +2,7 @@
    INPUT CKG PADASUKA - DEWASA & LANSIA
    Versi 2.0 (struktur sama dengan versi sebelumnya)
    Dimuat oleh CKG Launcher lewat eval(), jadi GM_* tersedia.
-   Updated features: TB Risk, Kanker Usus, Kanker Payudara
+   Updated with Antapani features: TB Risk, Kanker Usus, Kanker Payudara
 ========================================================= */
 (function (GM_xmlhttpRequest) {
 'use strict';
@@ -1192,27 +1192,18 @@ async function autoContinueForm() {
         }
         // TAHAP 1: GIZI
         else if (title.includes('gizi (bb') || title.includes('gizi') || title.includes('lingkar perut')) {
-            // Skip Gizi form entirely jika data tidak ditemukan di spreadsheet (minimal BB atau TB)
-            if (!data.bb && !data.tb && !data.lp) {
-                updateStatus('LEWATI GIZI: Data BB/TB/LP tidak ditemukan di database');
-                return;
-            }
             currentId = 'gizi'; updateStatus('MENGISI TAHAP: GIZI');
-            // Fill Gizi fields (BB, TB, Lingkar Perut) - data sudah pasti ada minimal satu
+            // Skip Gizi fields (BB, TB, Lingkar Perut) jika data tidak ditemukan di spreadsheet
             if (data.bb) await isiInputBySoal(['berat badan', 'satuan kg'], data.bb);
             if (data.tb) await isiInputBySoal(['tinggi badan', 'satuan cm'], data.tb);
             if (data.lp) await isiInputBySoal(['lingkar perut', 'hasil pengukuran'], data.lp);
         }
         // TAHAP 2: GULA
         else if (title.includes('gula darah')) {
-            // Skip Gula Darah form entirely jika data tidak ditemukan di spreadsheet
-            if (!data.gula) {
-                updateStatus('LEWATI GULA DARAH: Data gula tidak ditemukan di database');
-                return;
-            }
             currentId = 'gula'; updateStatus('MENGISI TAHAP: GULA DARAH');
             await pilihSemuaRadioLimit('tidak', 99, true); await sleep(800);
-            await isiInputBySoal(['sewaktu', 'gula darah', 'mg/dl'], data.gula);
+            // Skip Gula Darah jika data tidak ditemukan di spreadsheet
+            if (data.gula) await isiInputBySoal(['sewaktu', 'gula darah', 'mg/dl'], data.gula);
         }
         // TAHAP 3: TENSI
         else if (title.includes('tekanan darah')) {
@@ -1350,6 +1341,7 @@ async function autoContinueForm() {
 function getNextTarget() {
     try {
         const completed = getCompleted();
+        const data = loadBOT(); // Load data to check if Gizi/Gula data exists
         const formRows = [...document.querySelectorAll('div[id^="rowfrm"]')];
 
         for (let row of formRows) {
@@ -1373,6 +1365,14 @@ function getNextTarget() {
                 const found = TARGETS.find(t => txt.includes(t.txt));
 
                 if (found && !completed.includes(found.id)) {
+                    // Skip Gizi if no BB, TB, or LP data in database
+                    if (found.id === 'gizi' && (!data || (!data.bb && !data.tb && !data.lp))) {
+                        continue; // Skip this row, check next
+                    }
+                    // Skip Gula Darah if no gula data in database
+                    if (found.id === 'gula' && (!data || !data.gula)) {
+                        continue; // Skip this row, check next
+                    }
                     return { btn: actionBtn, id: found.id, title: found.txt };
                 }
             }
