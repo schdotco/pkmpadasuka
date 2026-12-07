@@ -1,0 +1,3213 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Exam Browser PBJ Level 1 LKPP — Author: ShuhudCH</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            navy: {
+              800: '#162447',
+              900: '#0f172a',
+              950: '#090e1a',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    @keyframes pulseRed {
+      0%, 100% { background-color: rgb(220 38 38); }
+      50% { background-color: rgb(153 27 27); }
+    }
+    .timer-critical {
+      animation: pulseRed 1.2s infinite;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans antialiased min-h-screen flex flex-col selection:bg-blue-600 selection:text-white">
+
+  <!-- =====================================================================
+       TOP BAR EXAM BROWSER (SELALU TAMPIL)
+  ====================================================================== -->
+  <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-40 shadow-md">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <!-- Kiri: Identitas Aplikasi & Badge Author ShuhudCH -->
+      <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shrink-0 shadow-inner border border-blue-400/30">
+          <svg class="w-5 h-5 sm:w-6 sm:h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-sm sm:text-base font-bold tracking-tight text-white truncate">
+              Exam Browser PBJP Level 1 LKPP
+            </h1>
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-400/15 text-amber-300 border border-amber-400/30 shrink-0">
+              <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+              Author: ShuhudCH
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-400 hidden sm:block truncate">
+            Komposisi Resmi 6 Modul LKPP (100 Soal • 120 Menit • PG 65) • Perpres 16/2018 jo. Perpres 46/2025
+          </p>
+        </div>
+      </div>
+
+      <!-- Kanan: Status Mode, Timer & Tombol Aksi saat Ujian -->
+      <div id="examHeaderControls" class="hidden items-center gap-2 sm:gap-3 shrink-0">
+        <button type="button" id="headerCheatSheetBtn" onclick="openCheatSheetModal()" class="hidden px-2.5 py-1.5 rounded-lg text-xs font-bold bg-amber-400/20 text-amber-300 border border-amber-400/40 hover:bg-amber-400/30 transition items-center gap-1">
+          <span>Contekan Cepat</span>
+        </button>
+        <span id="headerModeBadge" class="hidden md:inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-blue-300 border border-slate-700">
+          Mode Simulasi CBT
+        </span>
+        <div id="timerBox" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-700 font-mono text-sm sm:text-base font-bold text-emerald-400">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span id="timerDisplay">02:00:00</span>
+        </div>
+        <button onclick="openSubmitModal()" class="px-3 sm:px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+          <span>Selesai<span class="hidden sm:inline"> & Kumpulkan</span></span>
+        </button>
+      </div>
+
+      <!-- Kanan saat Beranda / Hasil -->
+      <div id="homeHeaderControls" class="flex items-center gap-2 shrink-0">
+        <button type="button" onclick="openCheatSheetModal()" class="px-3 py-1.5 rounded-lg bg-amber-400/15 hover:bg-amber-400/25 text-amber-300 border border-amber-400/35 text-xs font-bold transition flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+          </svg>
+          <span>Contekan & Trik Cepat</span>
+        </button>
+        <span class="hidden sm:inline-flex px-2.5 py-1.5 rounded-lg bg-blue-500/15 text-blue-300 border border-blue-500/30 text-xs font-semibold">
+          Bank Soal: <span id="totalBankBadge" class="ml-1 font-bold">100</span>
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       TOAST / MESSAGE BOX NOTIFIKASI (PENGGANTI ALERT)
+  ====================================================================== -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- =====================================================================
+       VIEW 1: BERANDA & KONFIGURASI SESI UJIAN
+  ====================================================================== -->
+  <main id="homeView" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+    <!-- Hero Banner -->
+    <section class="bg-gradient-to-r from-slate-900 via-blue-950 to-slate-900 rounded-2xl p-6 sm:p-8 text-white shadow-lg border border-slate-800 relative overflow-hidden">
+      <div class="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+        <div class="space-y-3 max-w-3xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/20 border border-blue-400/30 text-blue-200 text-xs font-semibold">
+            <span>SKEMA KOMPOSISI RESMI SERTIFIKASI KOMPETENSI PBJ LEVEL 1 LKPP</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight">
+            Exam Browser PBJP Level 1 LKPP — Bank 100 Soal Try Out & Trik Cepat
+          </h2>
+          <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+            Terstruktur berdasarkan <strong>6 Unit Kompetensi & Indikator Kompetensi (IK) Resmi LKPP</strong>: Manajemen Rantai Pasok (3%), Pengantar PBJ (18%), Perencanaan PBJ (22%), Pemilihan Penyedia (25%), Pengelolaan Kontrak (19%), dan Swakelola (11%).
+          </p>
+          <div class="pt-1 flex flex-wrap items-center gap-2.5 text-xs text-slate-300">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 font-semibold text-amber-300">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"/></svg>
+              Author: ShuhudCH
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/5 border border-white/10">
+              Standar Ujian: <strong class="text-blue-300">100 Soal • 120 Menit</strong>
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/5 border border-white/10">
+              Nilai Kelulusan: <strong class="text-emerald-400">Minimal 65 / 100</strong>
+            </span>
+          </div>
+        </div>
+
+        <!-- Ringkasan Statistik Pengguna -->
+        <div class="grid grid-cols-3 gap-2.5 sm:gap-3 bg-white/5 backdrop-blur-sm p-4 rounded-2xl border border-white/10 shrink-0">
+          <div class="text-center px-2 sm:px-3">
+            <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Percobaan</div>
+            <div id="statAttempts" class="text-xl sm:text-2xl font-extrabold text-white mt-1">0</div>
+          </div>
+          <div class="text-center px-2 sm:px-3 border-x border-white/10">
+            <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Tertinggi</div>
+            <div id="statHighest" class="text-xl sm:text-2xl font-extrabold text-emerald-400 mt-1">-</div>
+          </div>
+          <div class="text-center px-2 sm:px-3">
+            <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Rata-rata</div>
+            <div id="statAverage" class="text-xl sm:text-2xl font-extrabold text-amber-300 mt-1">-</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Grid Konfigurasi & Skema Komposisi -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Kolom Kiri (7 kolom): Konfigurasi Ujian -->
+      <section class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-6">
+        <div class="border-b border-slate-100 pb-4 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-lg font-bold text-slate-900">Konfigurasi Sesi Ujian</h3>
+            <p class="text-xs sm:text-sm text-slate-500">Pilih mode simulasi CBT resmi 100 soal / 120 menit atau latihan per modul.</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">
+            Tersedia: <span id="filteredCountLabel" class="text-blue-600 font-bold">100</span> soal
+          </span>
+        </div>
+
+        <!-- 1. Pilih Mode Ujian -->
+        <div class="space-y-2.5">
+          <label class="block text-sm font-bold text-slate-800">1. Pilih Mode Ujian</label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button type="button" id="modeBtnCbt" onclick="selectMode('cbt')" class="text-left p-4 rounded-xl border-2 border-blue-600 bg-blue-50/70 transition relative">
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-bold text-sm text-blue-900">Mode Simulasi CBT</span>
+                <span class="w-4 h-4 rounded-full bg-blue-600 flex items-center justify-center">
+                  <span class="w-1.5 h-1.5 rounded-full bg-white"></span>
+                </span>
+              </div>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                Menyerupai Exam Browser asli LKPP (100 soal = 120 menit). Kunci, contekan, & pembahasan dikunci hingga ujian selesai.
+              </p>
+            </button>
+
+            <button type="button" id="modeBtnPractice" onclick="selectMode('practice')" class="text-left p-4 rounded-xl border-2 border-slate-200 hover:border-slate-300 bg-white transition relative">
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-bold text-sm text-slate-900">Mode Latihan & Contekan</span>
+                <span id="practiceRadioDot" class="w-4 h-4 rounded-full border-2 border-slate-300 flex items-center justify-center"></span>
+              </div>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                Belajar interaktif. Kunci jawaban, <strong>Trik Cepat</strong>, dan dasar regulasi langsung muncul seketika setelah memilih opsi.
+              </p>
+            </button>
+          </div>
+        </div>
+
+        <!-- 2. Filter Modul & Indikator Kompetensi -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="space-y-1.5">
+            <label for="topicFilter" class="block text-sm font-bold text-slate-800">2. Filter Modul (Skema 1–6)</label>
+            <select id="topicFilter" onchange="updateFilteredCount()" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+              <option value="ALL">Semua Modul (Komposisi Lengkap 100 Soal)</option>
+              <option value="Modul 1: Pengantar Manajemen Rantai Pasok">1. Manajemen Rantai Pasok (Bobot 3%)</option>
+              <option value="Modul 2: Pengantar Pengadaan Barang/Jasa Pemerintah">2. Pengantar PBJ Pemerintah (Bobot 18%)</option>
+              <option value="Modul 3: Melakukan Perencanaan PBJ Pemerintah">3. Perencanaan PBJ Pemerintah (Bobot 22%)</option>
+              <option value="Modul 4: Melakukan Pemilihan Penyedia PBJ Pemerintah">4. Pemilihan Penyedia PBJ (Bobot 25%)</option>
+              <option value="Modul 5: Mengelola Kontrak PBJ Pemerintah">5. Mengelola Kontrak PBJ (Bobot 19%)</option>
+              <option value="Modul 6: Mengelola Pengadaan Secara Swakelola">6. Pengadaan Secara Swakelola (Bobot 11%)</option>
+            </select>
+          </div>
+
+          <!-- 3. Filter Status Latihan -->
+          <div class="space-y-1.5">
+            <label for="sourceFilter" class="block text-sm font-bold text-slate-800">3. Filter Fokus Latihan</label>
+            <select id="sourceFilter" onchange="updateFilteredCount()" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+              <option value="ALL">Seluruh Paket Try Out (100 Soal)</option>
+              <option value="EVAL_SALAH">Drill 34 Soal Rawan Salah (Prioritas)</option>
+              <option value="PERPRES_46">Fokus Aturan Terbaru & Angka Kunci</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 4. Jumlah Soal -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <label class="block text-sm font-bold text-slate-800">4. Pilih Jumlah Soal & Durasi</label>
+            <button type="button" onclick="applyOfficialPreset()" class="text-xs font-bold text-blue-600 hover:text-blue-700 hover:underline">
+              Set Standar Ujian (100 Soal • 120 Menit)
+            </button>
+          </div>
+          <div class="grid grid-cols-3 sm:grid-cols-6 gap-2" id="questionCountGroup">
+            <button type="button" data-count="10" onclick="selectCount(10)" class="count-btn py-2.5 px-2 rounded-xl border border-slate-200 text-xs sm:text-sm font-bold text-slate-700 hover:bg-slate-50 transition">
+              10 Soal
+            </button>
+            <button type="button" data-count="25" onclick="selectCount(25)" class="count-btn py-2.5 px-2 rounded-xl border border-slate-200 text-xs sm:text-sm font-bold text-slate-700 hover:bg-slate-50 transition">
+              25 Soal
+            </button>
+            <button type="button" data-count="50" onclick="selectCount(50)" class="count-btn py-2.5 px-2 rounded-xl border border-slate-200 text-xs sm:text-sm font-bold text-slate-700 hover:bg-slate-50 transition">
+              50 Soal
+            </button>
+            <button type="button" data-count="75" onclick="selectCount(75)" class="count-btn py-2.5 px-2 rounded-xl border border-slate-200 text-xs sm:text-sm font-bold text-slate-700 hover:bg-slate-50 transition">
+              75 Soal
+            </button>
+            <button type="button" data-count="100" onclick="selectCount(100)" class="count-btn py-2.5 px-2 rounded-xl border-2 border-blue-600 bg-blue-50 text-xs sm:text-sm font-bold text-blue-700 transition">
+              100 Soal
+            </button>
+            <button type="button" data-count="ALL" onclick="selectCount('ALL')" class="count-btn py-2.5 px-2 rounded-xl border border-slate-200 text-xs sm:text-sm font-bold text-slate-700 hover:bg-slate-50 transition">
+              Semua
+            </button>
+          </div>
+          <p id="durationPreview" class="text-xs text-slate-500">
+            Durasi resmi: <strong class="text-slate-700">120 menit</strong> (100 soal × 1,2 menit) • Urutan soal & opsi A–D diacak otomatis (Fisher-Yates).
+          </p>
+        </div>
+
+        <!-- Tombol Mulai Ujian -->
+        <div class="pt-2 flex flex-col sm:flex-row gap-3">
+          <button type="button" onclick="startExam()" class="flex-1 py-3.5 px-6 rounded-xl bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-bold text-base shadow-md hover:shadow-lg transition flex items-center justify-center gap-2">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.348a1.125 1.125 0 010 1.971l-11.54 6.347a1.125 1.125 0 01-1.667-.985V5.653z" />
+            </svg>
+            <span>Mulai Sesi Exam Browser</span>
+          </button>
+          <button type="button" onclick="openCheatSheetModal()" class="py-3.5 px-5 rounded-xl border-2 border-amber-400 bg-amber-50 hover:bg-amber-100 text-amber-950 font-bold text-sm transition flex items-center justify-center gap-2 shrink-0">
+            <svg class="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+            </svg>
+            <span>Buka Contekan</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Kolom Kanan (5 kolom): Skema Komposisi Ujian & Riwayat -->
+      <aside class="lg:col-span-5 space-y-6">
+        <!-- Kartu Komposisi Soal Ujian (Sesuai Infografis) -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-base font-bold text-slate-900">Komposisi Soal Ujian PBJ Level 1</h3>
+            <span class="px-2 py-0.5 rounded-md bg-slate-900 text-white text-[11px] font-bold">Total 100</span>
+          </div>
+          <div id="topicDistributionList" class="space-y-2.5 text-xs">
+            <!-- Diisi otomatis via JS sesuai skema infografis -->
+          </div>
+        </div>
+
+        <!-- Kartu Riwayat Ujian (localStorage) -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-base font-bold text-slate-900">Riwayat Ujian Terakhir</h3>
+            <button type="button" onclick="openClearHistoryModal()" class="text-xs font-semibold text-rose-600 hover:text-rose-700 hover:underline">
+              Hapus Riwayat
+            </button>
+          </div>
+          <div id="historyList" class="space-y-2.5 max-h-60 overflow-y-auto pr-1">
+            <!-- Diisi otomatis via JS -->
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- =====================================================================
+       VIEW 2: ANTARMUKA EXAM BROWSER (SAAT UJIAN BERLANGSUNG)
+  ====================================================================== -->
+  <section id="examView" class="hidden flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <!-- Area Utama Soal (8 Kolom) -->
+      <div class="lg:col-span-8 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+        <!-- Sub-header Kartu Soal -->
+        <div class="bg-slate-50 border-b border-slate-200 px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="px-3 py-1 rounded-lg bg-slate-900 text-white text-xs sm:text-sm font-bold">
+              Soal No. <span id="currentQuestionNum">1</span> / <span id="totalSessionQuestions">100</span>
+            </span>
+            <span id="questionTopicBadge" class="px-2.5 py-1 rounded-lg bg-blue-100 text-blue-800 text-xs font-semibold">
+              Modul
+            </span>
+          </div>
+          <span id="questionSourceBadge" class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-800 border border-indigo-200 text-[11px] font-semibold">
+            IK: Indikator Kompetensi
+          </span>
+        </div>
+
+        <!-- Teks Pertanyaan -->
+        <div class="p-5 sm:p-7 space-y-6">
+          <div id="questionPrompt" class="text-base sm:text-[17px] font-medium text-slate-900 leading-relaxed">
+            Memuat pertanyaan...
+          </div>
+
+          <!-- Daftar Pilihan Jawaban A, B, C, D -->
+          <div id="optionsContainer" class="space-y-3">
+            <!-- Opsi dirender dinamis -->
+          </div>
+
+          <!-- Kotak Pembahasan & Trik Cepat Instan (Khusus Mode Latihan Langsung) -->
+          <div id="instantExplanationBox" class="hidden rounded-xl border p-4 sm:p-5 space-y-3 transition-all">
+            <div class="flex items-center gap-2 font-bold text-sm" id="instantFeedbackTitle"></div>
+            <div id="instantTrikBox" class="rounded-lg bg-amber-100/80 border border-amber-300 px-3.5 py-2.5 text-xs sm:text-sm text-amber-950">
+              <strong class="font-extrabold text-amber-900">⚡ Trik Cepat:</strong> <span id="instantTrikText"></span>
+            </div>
+            <p class="text-xs sm:text-sm leading-relaxed text-slate-700" id="instantFeedbackBody"></p>
+          </div>
+        </div>
+
+        <!-- Footer Navigasi Soal -->
+        <div class="bg-slate-50 border-t border-slate-200 px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+          <button type="button" id="btnPrev" onclick="prevQuestion()" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 disabled:opacity-40 disabled:pointer-events-none text-slate-800 text-xs sm:text-sm font-bold transition flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+            <span>Sebelumnya</span>
+          </button>
+
+          <div class="flex items-center gap-2">
+            <button type="button" id="btnFlag" onclick="toggleFlagCurrent()" class="px-3.5 py-2.5 rounded-xl border border-amber-400 bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs sm:text-sm font-bold transition flex items-center gap-1.5">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M3 6a3 3 0 013-3h10a1 1 0 01.8 1.6L14.25 8l2.55 3.4A1 1 0 0116 13H6a1 1 0 00-1 1v3a1 1 0 11-2 0V6z" />
+              </svg>
+              <span id="btnFlagText">Ragu-ragu</span>
+            </button>
+
+            <button type="button" onclick="clearCurrentAnswer()" class="px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-rose-50 hover:text-rose-700 hover:border-rose-300 text-slate-600 text-xs sm:text-sm font-semibold transition">
+              Hapus Pilihan
+            </button>
+          </div>
+
+          <button type="button" id="btnNext" onclick="nextQuestion()" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center gap-1.5">
+            <span id="btnNextText">Selanjutnya</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Panel Navigasi Nomor Soal (4 Kolom) -->
+      <aside class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-4 lg:sticky lg:top-20">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <h3 class="text-sm font-bold text-slate-900">Navigasi Nomor Soal</h3>
+          <span class="text-xs font-semibold text-slate-500">
+            Terjawab: <strong id="answeredCounter" class="text-emerald-600">0</strong>/<span id="totalCounterNav">100</span>
+          </span>
+        </div>
+
+        <!-- Filter Cepat Grid -->
+        <div class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-xl text-xs font-semibold">
+          <button type="button" onclick="setNavFilter('ALL')" id="navFilterAll" class="py-1.5 px-2 rounded-lg bg-white text-slate-900 shadow-sm transition">
+            Semua
+          </button>
+          <button type="button" onclick="setNavFilter('UNANSWERED')" id="navFilterUnanswered" class="py-1.5 px-2 rounded-lg text-slate-600 hover:text-slate-900 transition">
+            Belum (<span id="unansweredCountBadge">0</span>)
+          </button>
+          <button type="button" onclick="setNavFilter('FLAGGED')" id="navFilterFlagged" class="py-1.5 px-2 rounded-lg text-slate-600 hover:text-slate-900 transition">
+            Ragu (<span id="flaggedCountBadge">0</span>)
+          </button>
+        </div>
+
+        <!-- Grid Nomor -->
+        <div id="questionNumberGrid" class="grid grid-cols-5 sm:grid-cols-8 lg:grid-cols-5 gap-2 max-h-72 overflow-y-auto pr-1">
+          <!-- Tombol nomor dirender dinamis -->
+        </div>
+
+        <!-- Legenda Warna -->
+        <div class="pt-3 border-t border-slate-100 grid grid-cols-2 gap-2 text-[11px] text-slate-600 font-medium">
+          <div class="flex items-center gap-1.5">
+            <span class="w-3.5 h-3.5 rounded bg-blue-600 inline-block"></span> Sedang Aktif
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-3.5 h-3.5 rounded bg-emerald-500 inline-block"></span> Sudah Dijawab
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-3.5 h-3.5 rounded bg-amber-400 inline-block"></span> Ragu-ragu
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-3.5 h-3.5 rounded bg-slate-200 inline-block"></span> Belum Dijawab
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       VIEW 3: HALAMAN HASIL, ANALISIS KOMPETENSI & REVIEW PEMBAHASAN
+  ====================================================================== -->
+  <section id="resultView" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+    <!-- Ringkasan Skor Utama -->
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div class="space-y-2">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="resultStatusBadge" class="px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-emerald-100 text-emerald-800">
+              LULUS PASSING GRADE (≥ 65)
+            </span>
+            <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold">
+              Author: ShuhudCH
+            </span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Laporan Hasil Simulasi Ujian PBJP Level 1</h2>
+          <p id="resultMetaInfo" class="text-sm text-slate-500">
+            Selesai dikerjakan dalam 00 menit 00 detik • Passing Grade Standar LKPP: 65
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-4">
+          <div class="bg-slate-900 text-white rounded-2xl px-6 py-4 text-center min-w-[140px]">
+            <div class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Skor Akhir</div>
+            <div id="finalScoreValue" class="text-4xl font-extrabold text-emerald-400 mt-0.5">0</div>
+            <div class="text-[11px] text-slate-400">Skala 0 – 100</div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2.5 text-center">
+            <div class="bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-3">
+              <div class="text-xs font-semibold text-emerald-700">Benar</div>
+              <div id="resCorrectCount" class="text-xl font-extrabold text-emerald-800">0</div>
+            </div>
+            <div class="bg-rose-50 border border-rose-200 rounded-xl px-4 py-3">
+              <div class="text-xs font-semibold text-rose-700">Salah</div>
+              <div id="resWrongCount" class="text-xl font-extrabold text-rose-800">0</div>
+            </div>
+            <div class="bg-slate-100 border border-slate-200 rounded-xl px-4 py-3">
+              <div class="text-xs font-semibold text-slate-600">Kosong</div>
+              <div id="resEmptyCount" class="text-xl font-extrabold text-slate-800">0</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tombol Aksi Ulang -->
+      <div class="mt-6 pt-5 border-t border-slate-100 flex flex-wrap items-center gap-3">
+        <button type="button" onclick="returnToHome()" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold transition">
+          Kembali ke Konfigurasi Beranda
+        </button>
+        <button type="button" onclick="restartSameConfig()" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold transition">
+          Ulangi Sesi Baru (Acak Ulang)
+        </button>
+        <button type="button" onclick="openCheatSheetModal()" class="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-900 text-sm font-bold transition">
+          Buka Contekan & Trik Cepat
+        </button>
+      </div>
+    </div>
+
+    <!-- Analisis Kompetensi per Modul -->
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+      <h3 class="text-lg font-bold text-slate-900 mb-4">Analisis Penguasaan Kompetensi per Modul (Skema 1–6 LKPP)</h3>
+      <div id="moduleBreakdownGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Diisi otomatis via JS -->
+      </div>
+    </div>
+
+    <!-- Review Pembahasan Lengkap -->
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900">Review Kunci Jawaban, Trik Cepat & Pembahasan Regulasi</h3>
+          <p class="text-xs sm:text-sm text-slate-500">Pelajari pola soal dan kata kunci penentu jawaban pada setiap indikator kompetensi.</p>
+        </div>
+
+        <!-- Filter Review -->
+        <div class="flex flex-wrap gap-1.5 bg-slate-100 p-1 rounded-xl text-xs font-bold">
+          <button type="button" onclick="setReviewFilter('ALL')" id="revFilterAll" class="px-3 py-1.5 rounded-lg bg-white text-slate-900 shadow-sm">
+            Semua Soal
+          </button>
+          <button type="button" onclick="setReviewFilter('WRONG')" id="revFilterWrong" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900">
+            Jawaban Salah
+          </button>
+          <button type="button" onclick="setReviewFilter('CORRECT')" id="revFilterCorrect" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900">
+            Jawaban Benar
+          </button>
+          <button type="button" onclick="setReviewFilter('FLAGGED')" id="revFilterFlagged" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900">
+            Ragu-ragu
+          </button>
+        </div>
+      </div>
+
+      <div id="reviewListContainer" class="space-y-4">
+        <!-- Daftar review soal dirender dinamis -->
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       MODAL CONTEKAN & TRIK CEPAT (6 MODUL)
+  ====================================================================== -->
+  <div id="cheatSheetModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between gap-3">
+        <div>
+          <h4 class="text-base sm:text-lg font-extrabold flex items-center gap-2">
+            <span class="text-amber-400">⚡</span> Contekan & Trik Cepat 100 Soal PBJ Level 1
+          </h4>
+          <p class="text-xs text-slate-400">Rangkuman kata kunci & rumus cepat berdasarkan 6 Modul Resmi LKPP</p>
+        </div>
+        <button type="button" onclick="closeCheatSheetModal()" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-4 sm:p-6 overflow-y-auto space-y-4 text-xs sm:text-sm" id="cheatSheetContent">
+        <!-- Konten contekan diisi via JS -->
+      </div>
+
+      <div class="bg-slate-50 border-t border-slate-200 px-5 py-3 flex justify-end">
+        <button type="button" onclick="closeCheatSheetModal()" class="px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold">
+          Tutup Contekan
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL KONFIRMASI PENGUMPULAN UJIAN
+  ====================================================================== -->
+  <div id="submitModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+          </svg>
+        </div>
+        <div>
+          <h4 class="text-lg font-bold text-slate-900">Selesaikan & Kumpulkan Ujian?</h4>
+          <p class="text-xs text-slate-500">Pastikan seluruh jawaban telah diperiksa sebelum mengakhiri sesi.</p>
+        </div>
+      </div>
+
+      <div id="submitSummaryStats" class="bg-slate-50 rounded-xl p-4 border border-slate-200 text-sm space-y-1.5">
+        <!-- Ringkasan sebelum submit -->
+      </div>
+
+      <div class="flex items-center justify-end gap-2.5 pt-2">
+        <button type="button" onclick="closeSubmitModal()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 text-sm font-bold hover:bg-slate-50 transition">
+          Lanjutkan Mengerjakan
+        </button>
+        <button type="button" onclick="finishExam()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition">
+          Ya, Kumpulkan Sekarang
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL KONFIRMASI HAPUS RIWAYAT
+  ====================================================================== -->
+  <div id="clearHistoryModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <h4 class="text-lg font-bold text-slate-900">Hapus Semua Riwayat Ujian?</h4>
+      <p class="text-sm text-slate-600">Seluruh catatan skor dan statistik percobaan yang tersimpan di browser ini akan dihapus permanen.</p>
+      <div class="flex items-center justify-end gap-2.5 pt-2">
+        <button type="button" onclick="closeClearHistoryModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-sm font-bold hover:bg-slate-50">
+          Batal
+        </button>
+        <button type="button" onclick="confirmClearHistory()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold">
+          Hapus Riwayat
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       FOOTER APLIKASI
+  ====================================================================== -->
+  <footer class="bg-white border-t border-slate-200 py-4 px-4 sm:px-6 mt-auto">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <div class="flex items-center gap-2">
+        <span class="font-bold text-slate-800">Simulasi Exam Browser PBJP Level 1 LKPP</span>
+        <span>•</span>
+        <span class="px-2 py-0.5 rounded-md bg-slate-900 text-amber-300 font-semibold">Author: ShuhudCH</span>
+      </div>
+      <div>
+        Skema Resmi 6 Unit Kompetensi LKPP (100 Soal • 120 Menit • PG 65) • Perpres 16/2018 jo. Perpres 46/2025
+      </div>
+    </div>
+  </footer>
+
+  <!-- =====================================================================
+       JAVASCRIPT: SKEMA KOMPOSISI, CONTEKAN & BANK DATA 100 SOAL TRY OUT
+  ====================================================================== -->
+  <script>
+    /**
+     * SKEMA KOMPOSISI SOAL UJIAN RESMI LKPP (SESUAI INFOGRAFIS)
+     */
+    const MODULE_SCHEMA = [
+      {
+        modulId: 1,
+        topic: "Modul 1: Pengantar Manajemen Rantai Pasok",
+        shortName: "1. Pengantar Manajemen Rantai Pasok",
+        officialWeight: "3%",
+        officialQuota: 3
+      },
+      {
+        modulId: 2,
+        topic: "Modul 2: Pengantar Pengadaan Barang/Jasa Pemerintah",
+        shortName: "2. Pengantar PBJ Pemerintah",
+        officialWeight: "18%",
+        officialQuota: 18
+      },
+      {
+        modulId: 3,
+        topic: "Modul 3: Melakukan Perencanaan PBJ Pemerintah",
+        shortName: "3. Perencanaan PBJ Pemerintah",
+        officialWeight: "22%",
+        officialQuota: 22
+      },
+      {
+        modulId: 4,
+        topic: "Modul 4: Melakukan Pemilihan Penyedia PBJ Pemerintah",
+        shortName: "4. Pemilihan Penyedia PBJ",
+        officialWeight: "25%",
+        officialQuota: 25
+      },
+      {
+        modulId: 5,
+        topic: "Modul 5: Mengelola Kontrak PBJ Pemerintah",
+        shortName: "5. Mengelola Kontrak PBJ",
+        officialWeight: "19%",
+        officialQuota: 19
+      },
+      {
+        modulId: 6,
+        topic: "Modul 6: Mengelola Pengadaan Secara Swakelola",
+        shortName: "6. Pengadaan Secara Swakelola",
+        officialWeight: "11%",
+        officialQuota: 11
+      }
+    ];
+
+    /**
+     * DATA CONTEKAN & TRIK CEPAT PER MODUL
+     */
+    const CHEAT_SHEET_DATA = [
+      {
+        title: "Modul 1: Pengantar Manajemen Rantai Pasok (Bobot 3% — Soal No. 6, 10, 41)",
+        color: "blue",
+        items: [
+          "<strong>Hulu – Internal – Hilir:</strong> Mencari/memilih pemasok = <strong>Hulu</strong> (No. 10); proses operasional di dalam instansi = <strong>Internal</strong>; distribusi ke masyarakat/pengguna akhir = <strong>Hilir</strong>.",
+          "<strong>Sederhana – Panjang – Kompleks:</strong> Pembangunan gedung/Puskesmas yang melibatkan banyak pemasok material, jasa konstruksi, dan konsultan pengawas = <strong>Rantai Pasok Kompleks</strong> (No. 6).",
+          "<strong>Strategis – Taktis – Operasional:</strong> Kebijakan jangka panjang = <em>Strategis</em>; <strong>menyusun regulasi & prosedur operasional (SOP)</strong> = <strong>Taktis</strong> (No. 41); transaksi tender harian = <em>Operasional</em>."
+        ]
+      },
+      {
+        title: "Modul 2: Pengantar PBJ Pemerintah (Bobot 18% — 22 Soal)",
+        color: "emerald",
+        items: [
+          "<strong>Definisi & Ruang Lingkup:</strong> Proses PBJ dimulai sejak <strong>Identifikasi Kebutuhan s.d. Serah Terima Hasil Pekerjaan</strong> (No. 94). Sumber dana mencakup <strong>APBN/APBD/APBDesa + Pinjaman/Hibah Dalam & Luar Negeri</strong> (No. 61).",
+          "<strong>Prinsip & Etika:</strong> Barang dibeli tapi gagal dipakai karena spek tidak sesuai kebutuhan = melanggar prinsip <strong>Efektif</strong> (No. 45). Evaluasi sama rata = <strong>Adil</strong> (No. 70). PA mengarahkan pemenang = melanggar etika <strong>tidak saling mempengaruhi</strong> (No. 9). Ketua koperasi melarang koperasinya ikut tender di dinasnya = mencegah <strong>pertentangan kepentingan</strong> (No. 29).",
+          "<strong>Angka Wajib 40%:</strong> Alokasi minimal belanja produk UMK/Koperasi dalam negeri = <strong>40%</strong> (40% × Rp2 M = <strong>Rp800 Juta</strong>, No. 39), menjadi strategi tujuan <strong>meningkatkan peran pelaku usaha nasional</strong> (No. 99).",
+          "<strong>Pelaku PBJ & UKPBJ:</strong> <strong>PPK</strong> menetapkan Spektek/KAK, HPS, Rancangan Kontrak (No. 42) & melaksanakan <strong>E-purchasing > Rp200 juta</strong> (Rp250 juta = PPK, No. 55). UKPBJ Kabupaten dibentuk <strong>Kepala Daerah</strong> (No. 1). Bidang UKPBJ yang boleh digabung = <strong>3 (Pembinaan SDM) & 4 (Pendampingan/Bimtek)</strong> (No. 75). Sistem informasi dikelola bidang <strong>LPSE</strong> (No. 100).",
+          "<strong>Sanggah Banding & Sanksi Katalog:</strong> Sanggah Banding konstruksi ditujukan ke <strong>KPA</strong> (No. 73). Penghentian e-purchasing alkes impor direkomendasikan <strong>Kemenkes</strong> (No. 17). Pelanggaran pencantuman katalog <strong>BUKAN Sanksi Daftar Hitam</strong> (No. 87)."
+        ]
+      },
+      {
+        title: "Modul 3: Melakukan Perencanaan PBJ Pemerintah (Bobot 22% — 19 Soal)",
+        color: "purple",
+        items: [
+          "<strong>Spektek vs KAK:</strong> Kajian / studi kelayakan memakai <strong>KAK</strong> (No. 43, 96) yang mencantumkan <strong>kompetensi tenaga ahli</strong> (No. 11), bukan remunerasi/HPS. Spektek memuat mutu, jumlah, waktu, dan <strong>pelayanan</strong> (contoh: <strong>garansi purna jual 1 tahun</strong>, No. 25), serta dilarang memuat <strong>spesifikasi penyedia</strong> (No. 12).",
+          "<strong>Spektek Kinerja & Merek:</strong> Spesifikasi fungsi & kinerja fokus pada output kerja alat (<strong>'mampu mengangkat beban sebesar 100 ton'</strong>, No. 76). Penyebutan merek diperbolehkan pada <strong>Katalog Elektronik</strong> (No. 38). Prioritaskan <strong>produk ramah lingkungan</strong> (No. 50).",
+          "<strong>Urutan RAB & Aturan HPS:</strong> Urutan RAB = <strong>Kumpul data → Identifikasi komponen → Tentukan harga satuan → Susun rincian RAB</strong> (No. 15). Biaya langsung personel = <strong>Gaji dasar + biaya sosial + biaya tidak langsung + profit</strong> (No. 48). Pengecualian HPS (Perpres 46/2025): pagu ≤ Rp10 juta, E-purchasing ≤ Rp100 juta, & Pekerjaan Terintegrasi; sehingga yang <strong>pakai HPS</strong> adalah <strong>Tender jasa lainnya Rp201 juta</strong> (No. 8). HPS <strong>tidak dapat menjadi dasar perhitungan kerugian negara</strong> (No. 18).",
+          "<strong>Pemaketan, Konsolidasi & Swakelola:</strong> Pemaketan mempertimbangkan keluaran, volume, ketersediaan B/J, <strong>kemampuan pelaku usaha</strong>, dan anggaran (No. 7). Konsolidasi tahap perencanaan oleh <strong>KPA/PPK</strong> (No. 89). Swakelola dipilih untuk <strong>pemberdayaan masyarakat</strong> (No. 32) atau pekerjaan rahasia seperti <strong>pemeliharaan kendaraan tempur</strong> (No. 82)."
+        ]
+      },
+      {
+        title: "Modul 4: Melakukan Pemilihan Penyedia PBJ (Bobot 25% — 25 Soal)",
+        color: "rose",
+        items: [
+          "<strong>Reviu Dokumen Persiapan (Soal Kembar No. 20 & 91):</strong> Dilakukan Pokja pada tahap <strong>Persiapan Pemilihan</strong> (No. 20). Cek 2 kata kunci: <strong>Rancangan Kontrak</strong> (bukan Kontrak) & <strong>Waktu penggunaan barang/jasa</strong> (bukan waktu pemilihan) (No. 91). Jika perlu perubahan, <strong>Pokja mengusulkan ke PPK</strong> (No. 81).",
+          "<strong>Matriks Metode:</strong> Konstruksi Rp3 M normal = <strong>Tender</strong> (No. 46); konstruksi 1 kesatuan sistem & risiko kegagalan bangunan = <strong>Penunjukan Langsung</strong> (No. 44). Rancang Bangun IKN Rp200 M = evaluasi <strong>Sistem Nilai</strong> (No. 2). Jasa Konsultansi Badan Usaha > Rp100 juta = penyampaian <strong>Dua File</strong> (No. 35), kualifikasi <strong>Prakualifikasi</strong>, evaluasi = <strong>Kualitas dan Biaya</strong> (No. 4, 92). <strong>Evaluasi Kualifikasi</strong> (mengecek <strong>KSWP</strong>, No. 77) <strong>BUKAN</strong> evaluasi penawaran (No. 63).",
+          "<strong>Kategori Daftar Penyedia:</strong> Lolos verifikasi tapi belum dapat kerja = <strong>Approved Supplier</strong> (No. 72); sudah dapat kerja & memuaskan = <strong>Preferred Supplier</strong> (No. 49).",
+          "<strong>Negosiasi, Sanggah & Asing:</strong> Negosiasi berlaku pada Seleksi <strong>DED / Konsultansi</strong> (No. 51) dengan <strong>penerima kuasa yang tercantum dalam akta pendirian</strong> (No. 97). Sanggah dijawab <strong>Pokja Pemilihan</strong> (No. 90); jika benar → <strong>evaluasi ulang / pemasukan ulang / pemilihan ulang</strong> (No. 80). Batas usaha asing: Konstruksi > Rp1 T, Barang/JL > Rp50 M, <strong>Konsultansi > Rp25 M</strong> (perancangan IKN Rp30 M boleh diikuti asing, No. 53). <strong>Air bersih</strong> (PDAM) dikecualikan berdasarkan tarif luas, bukan praktik bisnis mapan (No. 31)."
+        ]
+      },
+      {
+        title: "Modul 5: Mengelola Kontrak PBJ Pemerintah (Bobot 19% — 21 Soal)",
+        color: "teal",
+        items: [
+          "<strong>Jenis & Bentuk Kontrak:</strong> Volume pasti (ATK 1 tahun) = <strong>Kontrak Lumsum</strong> (No. 56), bayar <strong>Sekaligus</strong> (No. 69). Volume belum pasti (APD Covid-19) = <strong>Harga Satuan</strong> (No. 21). Pembelian ≤ Rp10 juta (ATK Rp5 juta) = <strong>Bukti Pembelian</strong> (No. 64). Pada kuitansi, <strong>alamat PPK tidak wajib ada</strong> (No. 3). Semua transaksi <strong>E-purchasing</strong> (termasuk > Rp650 juta) memakai <strong>Surat Pesanan</strong> (No. 67). Urutan: <strong>Rancangan kontrak → SPPBJ → Finalisasi → Penandatanganan</strong> (No. 88).",
+          "<strong>Uang Muka & Jaminan:</strong> Uang muka usaha non-kecil (konstruksi Rp18 M) = maksimal <strong>20% kontrak</strong> (No. 14). Jaminan Pemeliharaan = <strong>5% kontrak</strong> (No. 16). Jaminan pada Pengadaan Barang = <strong>Jaminan Uang Muka (1), Jaminan Pelaksanaan (3), Sertifikat Garansi (6)</strong> (No. 22).",
+          "<strong>Pengendalian & Serah Terima:</strong> Aspek teknis dibantu <strong>Tim Teknis</strong> (No. 60); aspek administrasi/keuangan dibantu <strong>Tim Pendukung</strong> (No. 79). Instrumen jadwal = <strong>Diagram Batang</strong> (No. 52). Gagal uji coba SCM = terbitkan <strong>Surat Peringatan</strong> (No. 66). Adendum <strong>keadaan darurat</strong> boleh menambah nilai <strong>> 10% atas persetujuan PA</strong> (No. 58). Evaluasi kinerja penyedia <strong>belum bisa dilakukan</strong> saat baru <strong>BAST Sementara (PHO)</strong> (No. 30). Lambat merespon konfirmasi masa pemeliharaan dinilai pada aspek <strong>Layanan</strong> (No. 98)."
+        ]
+      },
+      {
+        title: "Modul 6: Mengelola Pengadaan Secara Swakelola (Bobot 11% — 10 Soal)",
+        color: "amber",
+        items: [
+          "<strong>4 Tipe Swakelola:</strong> Tipe II (K/L/PD lain) Tim Pelaksana ditetapkan <strong>Pimpinan OPD pelaksana</strong> (No. 65). Tipe III (Ormas/Perkumpulan/PTS) contohnya kerja sama dengan Perkumpulan Sokola Merenung (No. 19), butuh data daftar <strong>Yayasan, Perkumpulan, PTS</strong> (No. 37), dan tenaga ahli maksimal <strong>50% dari Tim Pelaksana</strong> (50% × 20 = <strong>10 orang</strong>, No. 84). Tipe IV (Pokmas) belanja bahan dilaksanakan <strong>Tim Pelaksana Pokmas</strong> sesuai prinsip & etika (No. 13).",
+          "<strong>Risiko, Pengawasan & Serah Terima:</strong> Salah menetapkan tipe swakelola = risiko tahap <strong>Perencanaan Swakelola</strong> (No. 62). Tim Pengawas mengawasi aspek <strong>teknis, administrasi, dan keuangan</strong> (No. 86), serta melapor ke <strong>Tim Pelaksana dan PPK</strong> bila ada ketidaksesuaian (No. 23). Serah terima: Tim Pelaksana menyerahkan ke <strong>PPK setelah diperiksa Tim Pengawas</strong> (No. 36)."
+        ]
+      }
+    ];
+
+    /**
+     * BANK DATA LENGKAP 100 SOAL TRY OUT PBJP LEVEL 1 LKPP
+     * Terpetakan ke 6 Modul & Indikator Kompetensi (IK) sesuai Infografis Resmi
+     */
+    const QUESTION_BANK = [
+      {
+        id: 1,
+        topic: "Modul 2: Pengantar Pengadaan Barang/Jasa Pemerintah",
+        ik: "Ketentuan SDM dan Kelembagaan",
+        tag: "ALL",
+        prompt: "Pembentukan UKPBJ Kabupaten X secara struktural berdasarkan kebutuhan dan sesuai ketentuan regulasi dilakukan oleh....",
+        options: [
+          "Kuasa Pengguna Anggaran.",
+          "Kepala Daerah.",
+          "Pengguna Anggaran.",
+          "Pejabat Pembuat Komitmen."
+        ],
+        correctIndex: 1,
+        trikCepat: "UKPBJ Kab/Kota dibentuk secara struktural oleh Kepala Daerah (Bupati/Wali Kota).",
+        explanation: "Berdasarkan Pasal 75 Perpres No. 16 Tahun 2018 jo. Perpres No. 12 Tahun 2021, Menteri/Kepala Lembaga/Kepala Daerah membentuk UKPBJ yang berbentuk struktural dan ditetapkan sesuai ketentuan peraturan perundang-undangan."
+      },
+      {
+        id: 2,
+        topic: "Modul 4: Melakukan Pemilihan Penyedia PBJ Pemerintah",
+        ik: "Penyusunan & Penjelasan Dokumen Pemilihan, Penilaian Kualifikasi, Evaluasi Penawaran, dan Pengelolaan Sanggah",
+        tag: "ALL",
+        prompt: "Metode evaluasi penawaran yang tepat pada pekerjaan rancang bangun pembangunan kompleks perkantoran IKN senilai Rp200 M adalah....",
+        options: [
+          "Kualitas",
+          "Harga terendah sistem gugur",
+          "Sistem nilai",
+          "Kualitas dan biaya"
+        ],
+        correctIndex: 2,
+        trikCepat: "Pekerjaan Terintegrasi / Rancang Bangun (Design & Build) = Evaluasi Sistem Nilai.",
+        explanation: "Pekerjaan rancang bangun (design and build) termasuk Pekerjaan Konstruksi Terintegrasi yang memperhitungkan penilaian teknis dan harga secara proporsional sehingga menggunakan metode evaluasi Sistem Nilai."
+      },
+      {
+        id: 3,
+        topic: "Modul 5: Mengelola Kontrak PBJ Pemerintah",
+        ik: "Pekerjaan perumusan kontrak (kuitansi/bukti bayar/surat pesanan)",
+        tag: "ALL",
+        prompt: "Informasi yang tidak wajib ada di dalam kuitansi adalah....",
+        options: [
+          "Alamat PPK",
+          "uraian barang/jasa yang dibeli/dibayar",
+          "nama penjual",
+          "Jumlah pembayaran"
+        ],
+        correctIndex: 0,
+        trikCepat: "Kuitansi wajib memuat identitas penjual/pembeli, uraian barang, tanggal, dan jumlah bayar—Alamat PPK tidak wajib.",
+        explanation: "Berdasarkan Peraturan LKPP No. 12 Tahun 2021, kuitansi sekurang-kurangnya memuat identitas para pihak (nama penjual dan pembeli/PPK), nilai/jumlah pembayaran, jenis dan spesifikasi/uraian barang/jasa, serta tanda tangan para pihak. Alamat PPK tidak wajib dicantumkan."
+      },
+      {
+        id: 4,
+        topic: "Modul 4: Melakukan Pemilihan Penyedia PBJ Pemerintah",
+        ik: "Penyusunan & Penjelasan Dokumen Pemilihan, Penilaian Kualifikasi, Evaluasi Penawaran, dan Pengelolaan Sanggah",
+        tag: "ALL",
+        prompt: "Pokja Pemilihan Kota XYZ akan melakukan seleksi badan usaha penyusunan dokumen Detail Engineering Design (DED) pembangunan jalan dengan nilai Rp1,6 Miliar. Metode Kualifikasi yang ditetapkan Pokja Pemilihan untuk seleksi tersebut yaitu ....",
+        options: [
+          "Pascakualifikasi Ambang Batas",
+          "Prakualifikasi Sistem Nilai",
+          "Pascakualifikasi Pagu Anggaran",
+          "Prakualifikasi Kualitas dan Biaya"
+        ],
+        correctIndex: 3,
+        trikCepat: "Seleksi Jasa Konsultansi Badan Usaha (> Rp100 juta) = Prakualifikasi + Kualitas dan Biaya.",
+        explanation: "Berdasarkan Pasal 44 ayat (4) Perpres 16/2018, pemilihan Jasa Konsultansi Badan Usaha (nilai di atas Rp100 juta) dilakukan dengan metode Seleksi menggunakan kualifikasi Prakualifikasi, dan untuk DED menggunakan evaluasi Kualitas dan Biaya."
+      },
+      {
+        id: 5,
+        topic: "Modul 5: Mengelola Kontrak PBJ Pemerintah",
+        ik: "Pengendalian Pelaksanaan Kontrak PBJ",
+        tag: "ALL",
+        prompt: "Dalam pekerjaan pembuatan command center pada Pemerintah Kota M, ditemukan bahwa penyedia mempunyai kinerja yang tidak bagus. Setelah ditelusuri, ditemukan bahwa dokumen pemilihan yang dibuat tidak mencerminkan karakteristik pekerjaan yang dibutuhkan dikarenakan adanya kesalahan dalam perencanaannya. Mitigasi yang dapat dilakukan untuk pekerjaan sejenis untuk kedepannya adalah....",
+        options: [
+          "Melakukan optimalisasi pengelolaan kinerja Penyedia",
+          "Memberikan surat peringatan kepada Pokja Pemilihan",
+          "Memberikan training kepada Pokja Pemilihan",
+          "Melakukan analisis pasar dan mendetailkan spesifikasi teknis dengan spesifikasi yang mencerminkan kebutuhan"
+        ],
+        correctIndex: 3,
+        trikCepat: "Akar masalah di perencanaan/spesifikasi → mitigasi dengan analisis pasar & mendetailkan spesifikasi teknis.",
+        explanation: "Ketika kegagalan kualitas bersumber dari perencanaan spesifikasi yang belum mencerminkan karakteristik kebutuhan, mitigasi paling tepat untuk paket sejenis berikutnya adalah melakukan analisis pasar dan menyusun detail spesifikasi teknis secara akurat."
+      },
+      {
+        id: 6,
+        topic: "Modul 1: Pengantar Manajemen Rantai Pasok",
+        ik: "Memahami keterkaitan PBJ dengan manajemen rantai pasok",
+        tag: "ALL",
+        prompt: "Pembangunan Puskesmas pada Kabupaten/Kota merupakan contoh rantai pasok pada Pengadaan Barang/Jasa Pemerintah dengan kategori....",
+        options: [
+          "Rantai pasok panjang",
+          "Rantai pasok pendek",
+          "Rantai pasok kompleks",
+          "Rantai pasok sederhana"
+        ],
+        correctIndex: 2,
+        trikCepat: "Pembangunan gedung/Puskesmas melibatkan banyak material, konstruksi & pengawas = Rantai pasok kompleks.",
+        explanation: "Pembangunan Puskesmas melibatkan banyak rantai pemasok material konstruksi, peralatan medis/penunjang, jasa konstruksi, serta konsultan pengawas hingga siap melayani masyarakat sehingga masuk kategori Rantai Pasok Kompleks."
+      },
+      {
+        id: 7,
+        topic: "Modul 3: Melakukan Perencanaan PBJ Pemerintah",
+        ik: "Strategi Pengadaan, Pemaketan & Cara Pengadaan",
+        tag: "ALL",
+        prompt: "Strategi pengadaan barang/jasa pada tahap proses perencanaan dilakukan melalui strategi pemaketan. Pemaketan barang/jasa dilakukan dengan mempertimbangkan....",
+        options: [
+          "Keluaran barang/jasa, volum barang/jasa, ketersediaan barang/jasa, kemampuan pelaku usaha dan/atau ketersediaan anggaran.",
+          "Keluaran barang/jasa, volum barang/jasa, ketersediaan barang/jasa, dan/atau ketersediaan anggaran.",
+          "Keluaran barang/jasa, volum barang/jasa, ketersediaan barang/jasa, kemampuan pelaku pengadaan dan/atau keterbatasan anggaran.",
+          "Keluaran barang/jasa, volum barang/jasa, ketersedian tenaga ahli, kemampuan pelaksana swakelola dan/atau kecukupan anggaran."
+        ],
+        correctIndex: 0,
+        trikCepat: "5 Pertimbangan Pemaketan (Pasal 20): Keluaran, Volume, Ketersediaan B/J, Kemampuan Pelaku Usaha, Ketersediaan Anggaran.",
+        explanation: "Sesuai Pasal 20 ayat (1) Perpres 16/2018, pemaketan PBJ dilakukan dengan berorientasi pada: keluaran atau hasil, volume barang/jasa, ketersediaan barang/jasa, kemampuan pelaku usaha, dan/atau ketersediaan anggaran belanja."
+      },
+      {
+        id: 8,
+        topic: "Modul 3: Melakukan Perencanaan PBJ Pemerintah",
+        ik: "Penyusunan Perkiraan Harga untuk setiap tahapan PBJ",
+        tag: "EVAL_SALAH,PERPRES_46",
+        prompt: "Berikut ini merupakan pengadaan yang menggunakan HPS yaitu....",
+        options: [
+          "E-purchasing APAR senilai 98 juta.",
+          "Pekerjaan terintegrasi pada pembangunan asrama atlet ASEAN Games senilai 300 Miliar.",
+          "Tender jasa lainnya dengan nilai 201 juta.",
+          "Pengadaan langsung ATK senilai 10 juta."
+        ],
+        correctIndex: 2,
+        trikCepat: "Pengecualian HPS (Perpres 46/2025): pagu ≤ Rp10 juta, E-purchasing ≤ Rp100 juta, & Pekerjaan Terintegrasi. Tender Rp201 juta wajib HPS.",
+        explanation: "Berdasarkan Pasal 26 ayat (7) Perpres 16/2018 jo. Perpres 46/2025, penyusunan HPS dikecualikan untuk pagu paling banyak Rp10 juta, E-purchasing paling banyak Rp100 juta, dan Tender Pekerjaan Terintegrasi. Tender jasa lainnya senilai Rp201 juta wajib menggunakan HPS."
+      },
+      {
+        id: 9,
+        topic: "Modul 2: Pengantar Pengadaan Barang/Jasa Pemerintah",
+        ik: "Etika PBJ",
+        tag: "ALL",
+        prompt: "Pengguna Anggaran pada Dinas Pertanian Kabupaten X menginstruksikan kepada Pokja Pemilihan untuk memenangkan PT KLM dalam tender paket Pengadaan Alat Mesin Pertanian. Hal ini TIDAK sesuai dengan etika pengadaan sebagai berikut....",
+        options: [
+          "Menghindari dan mencegah terjadinya pertentangan kepentingan pihak yang terkait, baik secara langsung maupun tidak langsung yang berakibat persaingan usaha tidak sehat dalam PBJ",
+          "Tidak saling mempengaruhi baik langsung maupun tidak langsung yang berakibat persaingan usaha tidak sehat",
+          "Melaksanakan tugas secara tertib, disertai rasa tanggung jawab untuk mencapai sasaran, kelancaran dan ketepatan tujuan PBJ",
+          "Bekerja secara profesional, mandiri dan menjaga kerahasiaan informasi yang menurut sifatnya harus dirahasiakan untuk mencegah penyimpangan PBJ"
+        ],
+        correctIndex: 1,
+        trikCepat: "Instruksi/intervensi atasan untuk memenangkan rekanan = melanggar etika 'tidak saling mempengaruhi'.",
+        explanation: "Sesuai Pasal 7 ayat (1) huruf c Perpres 16/2018, seluruh pihak yang terlibat dalam PBJ wajib mematuhi etika tidak saling memengaruhi baik langsung maupun tidak langsung yang berakibat persaingan usaha tidak sehat."
+      },
+      {
+        id: 10,
+        topic: "Modul 1: Pengantar Manajemen Rantai Pasok",
+        ik: "Memahami konsep dasar manajemen rantai pasok",
+        tag: "ALL",
+        prompt: "Pencarian pemasok yang dilakukan oleh suatu organisasi korporasi maupun institusi merupakan segmen/komponen rantai pasok pada....",
+        options: [
+          "Rantai Pasok Hilir",
+          "Rantai Pasok Hulu",
+          "Rantai Pasok Internal",
+          "Rantai Pasok eksternal"
+        ],
+        correctIndex: 1,
+        trikCepat: "Pencarian pemasok (supplier sourcing) berada di bagian awal = Rantai Pasok Hulu (Upstream).",
+        explanation: "Rantai Pasok Hulu (Upstream Supply Chain) mencakup aktivitas pencarian pemasok, pemilihan penyedia, hingga pengiriman bahan/barang dari pemasok ke organisasi pembeli."
+      },
+      {
+        id: 11,
+        topic: "Modul 3: Melakukan Perencanaan PBJ Pemerintah",
+        ik: "Penyusunan Spesifikasi Teknis & Kerangka Acuan Kerja (KAK)",
+        tag: "EVAL_SALAH",
+        prompt: "Berikut hal yang harus tercantum dalam kerangka acuan kerja pada pengadaan jasa konsultansi penyusunan kajian kelayakan lingkungan mencakup....",
+        options: [
+          "harga perkiraan sendiri",
+          "spesifikasi peralatan yang digunakan",
+          "kompetensi tenaga ahli",
+          "remunerasi tenaga ahli"
+        ],
+        correctIndex: 2,
+        trikCepat: "KAK Konsultansi wajib memuat kualifikasi & kompetensi tenaga ahli (bukan rincian remunerasi atau HPS).",
+        explanation: "Berdasarkan Peraturan LKPP No. 11 Tahun 2021, KAK Jasa Konsultansi mencantumkan kualifikasi/kompetensi tenaga ahli yang dibutuhkan, sedangkan remunerasi dan HPS disusun dalam dokumen perkiraan biaya (RAB/HPS) secara terpisah."
+      },
+      {
+        id: 12,
+        topic: "Modul 3: Melakukan Perencanaan PBJ Pemerintah",
+        ik: "Penyusunan Spesifikasi Teknis & Kerangka Acuan Kerja (KAK)",
+        tag: "ALL",
+        prompt: "Berikut merupakan hal yang TIDAK menjadi pertimbangan PPK dalam menyusun spesifikasi teknis pengadaan mobil dinas yaitu....",
+        options: [
+          "spesifikasi pelayanan",
+          "spesifikasi kualitas",
+          "spesifikasi penyedia",
+          "spesifikasi mutu"
+        ],
+        correctIndex: 2,
+        trikCepat: "4 Komponen Spesifikasi: Mutu/Kualitas, Jumlah, Waktu, Pelayanan. 'Spesifikasi penyedia' dilarang masuk spektek.",
+        explanation: "Spesifikasi teknis menjelaskan karakteristik barang/jasa (mutu/kualitas, jumlah, waktu, dan pelayanan), bukan persyaratan kualifikasi penyedia yang menjadi ranah Pokja Pemilihan."
+      },
+      {
+        id: 13,
+        topic: "Modul 6: Mengelola Pengadaan Secara Swakelola",
+        ik: "Pelaksanaan Swakelola",
+        tag: "ALL",
+        prompt: "Dinas A memiliki kegiatan swakelola tipe IV senilai Rp 1 miliar, termasuk didalamnya anggaran belanja bahan/material sebesar Rp250 juta. Salah satu cara pengadaan bahan material yang dapat dipilih adalah.....",
+        options: [
+          "Pengadaan Langsung oleh Pejabat Pengadaan melalui Kontrak Terpisah PPK",
+          "Dilaksanakan oleh tim pelaksana dari kelompok masyarakat dengan mengacu prinsip dan etika",
+          "Dilaksanakan oleh tim persiapan dari kelompok masyarakat dengan mengacu prinsip dan etika",
+          "Tender oleh Pokja Pemilihan dalam hal seluruh anggaran diserahkan ke Kelompok Masyarakat"
+        ],
+        correctIndex: 1,
+        trikCepat: "Swakelola Tipe IV: belanja bahan material dilaksanakan oleh Tim Pelaksana Pokmas mengacu prinsip & etika PBJ.",
+        explanation: "Sesuai Peraturan LKPP No. 3 Tahun 2021, pengadaan bahan/material pada Swakelola Tipe IV dilaksanakan oleh Tim Pelaksana Kelompok Masyarakat dengan berpedoman pada prinsip dan etika pengadaan barang/jasa."
+      },
+      {
+        id: 14,
+        topic: "Modul 5: Mengelola Kontrak PBJ Pemerintah",
+        ik: "Perumusan Kontrak PBJ",
+        tag: "PERPRES_46",
+        prompt: "Untuk pengadaan pembangunan kantor dinas wali kota dengan nilai kontrak sebesar Rp18 M maka uang muka yang dapat diberikan sebesar....",
+        options: [
+          "Maksimal diberikan 50% dari nilai kontrak",
+          "Maksimal diberikan 20% dari nilai kontrak tahun jamak",
+          "Maksimal diberikan 30% dari nilai kontrak",
+          "Maksimal diberikan 20% dari nilai kontrak"
+        ],
+        correctIndex: 3,
+        trikCepat: "Kontrak Rp18 Miliar (> Rp15 Miliar = Usaha Non-Kecil) → Uang muka maksimal 20% dari nilai kontrak.",
+        explanation: "Berdasarkan Pasal 29 ayat (2) Perpres 16/2018 jo. Perpres 12/2021, uang muka diberikan maksimal 30% untuk usaha kecil dan maksimal 20% untuk usaha non-kecil (nilai paket > Rp15 Miliar) serta Jasa Konsultansi."
+      },
+      {
+        id: 15,
+        topic: "Modul 3: Melakukan Perencanaan PBJ Pemerintah",
+        ik: "Penyusunan Perkiraan Harga untuk setiap tahapan PBJ",
+        tag: "EVAL_SALAH",
+        prompt: "Berikut ini tahapan penyusunan Rencana Anggaran dan Biaya (RAB) pengadaan barang/jasa, yaitu....",
+        options: [
+          "identifikasi komponen pekerjaan; pengumpulan data/informasi; penyusunan rincian RAB; penentuan biaya dan/atau harga satuan.",
+          "identifikasi komponen pekerjaan; penentuan biaya dan/atau harga satuan; penyusunan rincian RAB; pengumpulan data/informasi.",
+          "penentuan biaya dan/atau harga satuan; penyusunan rincian RAB; pengumpulan data/informasi; identifikasi komponen pekerjaan.",
+          "pengumpulan data/informasi; identifikasi komponen pekerjaan; penentuan biaya dan/atau harga satuan; penyusunan rincian RAB."
+        ],
+        correctIndex: 3,
+        trikCepat: "Urutan RAB: Kumpul data/informasi → Identifikasi komponen → Tentukan harga satuan → Susun rincian RAB.",
+        explanation: "Sesuai Peraturan LKPP No. 11 Tahun 2021, penyusunan RAB berurutan dari pengumpulan data/informasi harga, identifikasi komponen pekerjaan, penentuan biaya/harga satuan, hingga penyusunan rincian RAB."
+      },
+      {
+        id: 16,
+        topic: "Modul 5: Mengelola Kontrak PBJ Pemerintah",
+        ik: "Perumusan Kontrak PBJ",
+        tag: "EVAL_SALAH,PERPRES_46",
+        prompt: "Jaminan pemeliharaan pada pekerjaan konstruksi diberikan sebesar....",
+        options: [
+          "5% dari kontrak",
+          "5% dari HPS",
+          "10% dari kontrak",
+          "10% dari harga penawaran"
+        ],
+        correctIndex: 0,
+        trikCepat: "Jaminan Pemeliharaan = 5% dari nilai Kontrak (bukan dari HPS).",
+        explanation: "Sesuai Pasal 35 ayat (3) Perpres 16/2018, besaran Jaminan Pemeliharaan untuk Pekerjaan Konstruksi atau Jasa Lainnya yang membutuhkan masa pemeliharaan adalah sebesar 5% (lima persen) dari nilai Kontrak."
+      },
+      {
+        id: 17,
+        topic: "Modul 2: Pengantar Pengadaan Barang/Jasa Pemerintah",
+        ik: "Pengadaan Barang/Jasa Secara Elektronik",
+        tag: "ALL",
+        prompt: "Penilaian dan pemberian rekomendasi penghentian dalam sistem transaksi E-purchasing terhadap produk impor untuk alat kesehatan yang memiliki subtitusi Produk Dalam Negeri dapat dilakukan oleh....",
+        options: [
+          "Penyedia",
+          "Kementerian Kesehatan",
+          "Institusi lainnya",
+          "Perangkat Daerah"
+        ],
+        correctIndex: 1,
+        trikCepat: "Substitusi PDN khusus Alat Kesehatan di E-purchasing direkomendasikan oleh Kementerian Kesehatan.",
+        explanation: "Penilaian kelayakan substitusi Produk Dalam Negeri dan rekomendasi penurunan/penghentian produk alat kesehatan impor pada Katalog Elektronik dilaksanakan oleh Kementerian Kesehatan selaku instansi pembina teknis."
+      },
+      {
+        id: 18,
+        topic: "Modul 3: Melakukan Perencanaan PBJ Pemerintah",
+        ik: "Penyusunan Perkiraan Harga untuk setiap tahapan PBJ",
+        tag: "ALL",
+        prompt: "Berikut ini yang merupakan ketentuan dalam penyusunan dan penetapan HPS yaitu....",
+        options: [
+          "nilai HPS beserta rinciannya bersifat rahasia",
+          "memperhitungkan pajak termasuk Pajak Penghasilan [PPh]",
+          "batas tertinggi penawaran pada pengadaan jasa konsultansi",
+          "tidak dapat digunakan sebagai dasar perhitungan kerugian negara"
+        ],
+        correctIndex: 3,
+        trikCepat: "Ketentuan HPS (Pasal 26): nilai total terbuka, tidak hitung PPh, bukan batas tertinggi konsultansi, & tidak bisa jadi dasar kerugian negara.",
+        explanation: "Sesuai Pasal 26 ayat (6) Perpres 16/2018, HPS tidak dapat digunakan sebagai dasar perhitungan kerugian negara. Selain itu, nilai total HPS tidak rahasia (hanya rinciannya yang rahasia) dan tidak memperhitungkan PPh."
+      },
+      {
+        id: 19,
+        topic: "Modul 6: Mengelola Pengadaan Secara Swakelola",
+        ik: "Perencanaan Swakelola",
+        tag: "ALL",
+        prompt: "Salah satu Suku di pedalaman sebuah Provinsi A masih memiliki kendala buta huruf. Dalam benak Suku ini, mereka tidak mau diajari untuk membaca dan berhitung. Namun, terdapat satu Badan Hukum Perkumpulan Sokola Merenung. Jika perkumpulan ini yang akan diajak kerja sama Provinsi A, maka dalam Rencana Umum Pengadaan cara pengadaannya melalui....",
+        options: [
+          "swakelola tipe IV",
+          "swakelola tipe II",
+          "swakelola tipe I",
+          "swakelola tipe III"
+        ],
+        correctIndex: 3,
+        trikCepat: "Badan Hukum Perkumpulan / Yayasan / Ormas / PTS = Swakelola Tipe III.",
+        explanation: "Swakelola Tipe III adalah Swakelola yang direncanakan dan diawasi oleh K/L/PD penanggung jawab anggaran dan dilaksanakan oleh Organisasi Kemasyarakatan (Ormas) berbadan hukum seperti perkumpulan atau yayasan."
+      },
+      {
+        id: 20,
+        topic: "Modul 4: Melakukan Pemilihan Penyedia PBJ Pemerintah",
+        ik: "Reviu terhadap Dokumen Persiapan PBJ",
+        tag: "EVAL_SALAH",
+        prompt: "Reviu Dokumen persiapan pengadaan Barang/Jasa melalui Penyedia merupakan salah satu aktivitas yang dilakukan pokja pada tahap....",
+        options: [
+          "Persiapan Pemilihan",
+          "Pelaksanaan pengadaan",
+          "Perencanaan Pengadaan",
+          "Pemilihan Penyedia"
+        ],
+        correctIndex: 0,
+        trikCepat: "Reviu dokumen persiapan dilakukan Pokja sebelum pengumuman tender = tahap Persiapan Pemilihan.",
+        explanation: "Berdasarkan Peraturan LKPP No. 12 Tahun 2021, setelah menerima dokumen persiapan dari PPK, Pokja Pemilihan melaksanakan reviu dokumen persiapan pada tahap Persiapan Pemilihan sebelum menyusun Dokumen Pemilihan."
+      },
+      {
+        id: 21,
+        topic: "Modul 5: Mengelola Kontrak PBJ Pemerintah",
+        ik: "Perumusan Kontrak PBJ",
+        tag: "ALL",
+        prompt: "Pekerjaan pengadaan penanganan covid-19 tahun 2021 untuk pengadaan masker dan APD paling tepat menggunakan jenis kontrak....",
+        options: [
+          "Biaya plus imbalan",
+          "Kontrak Payung",
+          "Harga Satuan",
+          "Lumsum"
+        ],
+        correctIndex: 2,
+        trikCepat: "Kebutuhan masker & APD yang kuantitas akhirnya bergantung realisasi pemakaian = Kontrak Harga Satuan.",
+        explanation: "Sesuai Pasal 27 ayat (4) Perpres 16/2018, Kontrak Harga Satuan digunakan pada pengadaan barang/jasa yang kuantitas/volumenya masih bersifat perkiraan pada saat kontrak ditandatangani dan dibayar berdasarkan hasil pengukuran riil."
+      },
+      {
+        id: 22,
+        topic: "Modul 5: Mengelola Kontrak PBJ Pemerintah",
+        ik: "Perumusan Kontrak PBJ",
+        tag: "ALL",
+        prompt: "Berikut ini adalah jenis jaminan/sertifikat pada pengadaan barang/jasa:\n1) Jaminan Uang Muka;\n2) Jaminan Penawaran;\n3) Jaminan Pelaksanaan;\n4) Jaminan Pemeliharaan;\n5) Jaminan Sanggah Banding;\n6) Sertifikat Garansi.\n\nJaminan apa yang bisa digunakan untuk pengadaan barang ...",
+        options: [
+          "1, 2, 4",
+          "4, 5, 6",
+          "2, 4, 6",
+          "1, 3, 6"
+        ],
+        correctIndex: 3,
+        trikCepat: "Pengadaan Barang tidak ada Jaminan Penawaran (2), Pemeliharaan (4), & Sanggah Banding (5) → pilih 1, 3, 6.",
+        explanation: "Berdasarkan Pasal 30 Perpres 16/2018, jaminan/sertifikat yang berlaku pada Pengadaan Barang meliputi Jaminan Uang Muka (1), Jaminan Pelaksanaan (3), dan Sertifikat Garansi (6)."
+      },
+      {
+        id: 23,
+        topic: "Modul 6: Mengelola Pengadaan Secara Swakelola",
+        ik: "Pengendalian Swakelola",
+        tag: "EVAL_SALAH",
+        prompt: "Dalam pelaksanaan pembangunan jalan kelurahan sepanjang 100 meter melalui swakelola tipe IV, pada progres 50% terdapat bagian jalan yang spesifikasi ketebalannya kurang dari yang dipersyaratkan. Terhadap kondisi ini maka...",
+        options: [
+          "Tim Pelaksana melaporkan kepada Tim Pengawas",
+          "Tim Pengawas menulis dalam laporan sebagai bahan serah terima 100%",
+          "Tim Pelaksana dan Tim Pengawas melakukan permakluman",
+          "Tim Pengawas menyampaikan ketidaksesuaian kepada Tim Pelaksana dan PPK"
+        ],
+        correctIndex: 3,
+        trikCepat: "Temuan deviasi oleh Tim Pengawas → wajib disampaikan kepada Tim Pelaksana untuk diperbaiki dan dilaporkan ke PPK.",
+        explanation: "Berdasarkan Peraturan LKPP No. 3 Tahun 2021, apabila Tim Pengawas menemukan ketidaksesuaian spesifikasi selama pelaksanaan pekerjaan, Tim Pengawas wajib menyampaikannya kepada Tim Pelaksana dan PPK."
+      },
+      {
+        id: 24,
+        topic: "Modul 2: Pengantar Pengadaan Barang/Jasa Pemerintah",
+        ik: "Ketentuan SDM dan Kelembagaan",
+        tag: "ALL",
+        prompt: "Berikut ini yang termasuk Sumber Daya Pendukung Ekosistem Pengadaan Barang/Jasa adalah ....",
+        options: [
+          "Pengelola PBJ",
+          "Pemberi Keterangan Ahli",
+          "Pengelola LPSE",
+          "Personil Lainnya"
+        ],
+        correctIndex: 1,
+        trikCepat: "Pengelola PBJ, Pengelola LPSE, & Personel Lainnya adalah SDM PBJ; Pemberi Keterangan Ahli adalah Sumber Daya Pendukung.",
+        explanation: "Sesuai Pasal 74 Perpres 16/2018 jo. Perpres 12/2021, SDM PBJ terdiri atas Pengelola Pengadaan Barang/Jasa, Pengelola LPSE, dan Personel Lainnya, sedangkan Pemberi Keterangan Ahli merupakan sumber daya pendukung ekosistem PBJP."
+      },
+      {
+        id: 25,
+        topic: "Modul 3: Melakukan Perencanaan PBJ Pemerintah",
+        ik: "Penyusunan Spesifikasi Teknis & Kerangka Acuan Kerja (KAK)",
+        tag: "ALL",
+        prompt: "PPK dalam menyusun spesifikasi teknis akan mencantumkan spesifikasi pelayanan yang harus dipenuhi penyedia. Contoh penerapan spesifikasi pelayanan tersebut adalah....",
+        options: [
+          "garansi purna jual selama 1 tahun",
+          "ukuran layar 42 inch",
+          "pengiriman laptop sebanyak 10 unit",
+          "ketepatan lokasi pengiriman di kantor dinas kabupaten ABC"
+        ],
+        correctIndex: 0,
+        trikCepat: "Spesifikasi pelayanan = garansi purna jual, pelatihan operator, & ketersediaan suku cadang.",
+        explanation: "Ukuran layar merupakan spesifikasi mutu/kualitas, 10 unit merupakan spesifikasi jumlah, dan lokasi/jadwal pengiriman merupakan spesifikasi waktu, sedangkan garansi purna jual merupakan spesifikasi pelayanan."
+      },
+      {
+        id: 26,
+        topic: "Modul 5: Mengelola Kontrak PBJ Pemerintah",
+        ik: "Perumusan Kontrak PBJ",
+        tag: "EVAL_SALAH",
+        prompt: "Dokumen pendukung yang dibutuhkan dalam tahapan perumusan kontrak yaitu....",
+        options: [
+          "Dokumen Spesifikasi Teknis/KAK, gambar data kuantitas dan harga, RUP",
+          "Dokumen Spesifikasi Teknis/KAK, gambar data kuantitas dan harga, Berita Acara Hasil Pemeriksaaan Pekerjaan",
+          "Dokumen Spesifikasi Teknis/KAK, data kuantitas dan harga, BAST",
+          "Dokumen penawaran dan kualifikasi, Dokumen Spesifikasi Teknis/KAK, gambar data kuantitas dan harga, dokumen penawaran"
+        ],
+        correctIndex: 3,
+        trikCepat: "Perumusan kontrak terjadi sebelum kerja dimulai → butuh dokumen penawaran, kualifikasi, spektek/KAK, gambar, & kuantitas/harga (bukan BAST).",
+        explanation: "Perumusan kontrak dilakukan sebelum penandatanganan kontrak berdasarkan dokumen hasil pemilihan (dokumen penawaran dan kualifikasi) serta dokumen teknis (Spektek/KAK, gambar, dan daftar kuantitas/harga)."
+      },
+      {
+        id: 27,
+        topic: "Modul 2: Pengantar Pengadaan Barang/Jasa Pemerintah",
+        ik: "Tujuan PBJ",
+        tag: "EVAL_SALAH",
+        prompt: "Pokja Pemilihan Kabupaten Y mengumumkan persyaratan pemilihan secara luas agar banyak pelaku usaha di Indonesia yang dapat mengikuti proses pemilihan Penyedia barang/jasa pemerintah. Hal ini selaras dengan tujuan Pengadaan Barang/Jasa sebagai berikut....",
+        options: [
+          "Meningkatkan peran serta usaha mikro, usaha kecil dan koperasi",
+          "Pemerataan ekonomi dan perluasan kesempatan berusaha",
+          "Meningkatkan keikutsertaan industri kreatif",
+          "Meningkatkan peran pelaku usaha nasional"
+        ],
+        correctIndex: 1,
+        trikCepat: "Membuka akses luas bagi pelaku usaha di seluruh Indonesia = pemerataan ekonomi & perluasan kesempatan berusaha.",
+        explanation: "Sesuai Pasal 4 huruf g Perpres 16/2018, memperluas akses partisipasi pelaku usaha di seluruh Indonesia mewujudkan tujuan pemerataan ekonomi dan memberikan perluasan kesempatan berusaha."
+      },
+      {
+        id: 28,
+        topic: "Modul 2: Pengantar Pengadaan Barang/Jasa Pemerintah",
+        ik: "Kebijakan PBJ",
+        tag: "ALL",
+        prompt: "PPK Kabupaten X dalam menyusun spesifikasi teknis untuk pengadaan kertas memasukkan persyaratan ekolabel untuk produk ramah lingkungan dalam rangka mendukung kebijakan Pengadaan Barang/Jasa sebagai berikut....",
+        options: [
+          "Meningkatkan kualitas perencanaan Pengadaan Barang/Jasa",
+          "Melaksanakan Pengadaan Barang/Jasa yang berkelanjutan",
+          "Mendorong penggunaan Barang/Jasa dalam negeri dan Standar Nasional Indonesia (SNI)",
+          "Mendorong pelaksanaan penelitian dan industri kreatif"
+        ],
+        correctIndex: 1,
+        trikCepat: "Persyaratan ekolabel / ramah lingkungan = Pengadaan Barang/Jasa yang berkelanjutan.",
+        explanation: "Sesuai Pasal 5 huruf h dan Pasal 68 Perpres 16/2018, pencantuman label ramah lingkungan (ekolabel) merupakan penerapan kebijakan melaksanakan Pengadaan Barang/Jasa yang berkelanjutan."
+      },
+      {
+        id: 29,
+        topic: "Modul 2: Pengantar Pengadaan Barang/Jasa Pemerintah",
+        ik: "Etika PBJ",
+        tag: "ALL",
+        prompt: "Andi adalah PPK pada Dinas X dan ketua Koperasi Pegawai Dinas X. Pada paket pengadaan makan-minum di Dinas X, Koperasi Pegawai Dinas X tidak berpartisipasi sebagai calon Penyedia Barang/Jasa. Hal ini telah sesuai dengan etika pengadaan sebagai berikut....",
+        options: [
+          "Menghindari dan mencegah pemborosan dan kebocoran keuangan negara",
+          "Menghindari dan mencegah terjadinya pertentangan kepentingan pihak yang terkait, baik secara langsung maupun tidak langsung yang berakibat persaingan usaha tidak sehat dalam PBJ",
+          "Menghindari dan mencegah penyalahgunaan wewenang dan/atau kolusi",
+          "Melaksanakan tugas secara tertib, disertai rasa tanggung jawab untuk mencapai sasaran, kelancaran dan ketepatan tujuan PBJ"
+        ],
+        correctIndex: 1,
+        trikCepat: "Rangkap jabatan PPK & pengurus koperasi yang tidak ikut tender = menghindari pertentangan kepentingan.",
+        explanation: "Sesuai Pasal 7 ayat (1) huruf e dan ayat (2) Perpres 16/2018, PPK dilarang merangkap sebagai pengurus badan usaha penyedia pada paket yang sama untuk menghindari pertentangan kepentingan (conflict of interest)."
+      },
+      {
+        id: 30,
+        topic: "Modul 5: Mengelola Kontrak PBJ Pemerintah",
+        ik: "Evaluasi Kinerja Penyedia PBJ",
+        tag: "ALL",
+        prompt: "Kondisi yang mana belum bisa dilakukan evaluasi kinerja penyedia adalah....",
+        options: [
+          "Penyedia pekerjaan konstruksi melakukan Berita Acara Serah Terima Sementara sebelum memasuki masa pemeliharaan",
+          "PPK melakukan pemutusan kontrak karena kesalahan Penyedia.",
+          "Penyedia melakukan serah terima hasil pekerjaan kepada PPK melalui Berita Acara Serah Terima (BAST) dan/atau Berita Acara Serah Terima Akhir (BAST-A) untuk pekerjaan barang/jasa yang memerlukan masa pemeliharaan/garansi.",
+          "PPK menghentikan kontrak karena keadaan kahar dan pekerjaan tidak dapat dilanjutkan/diselesaikan."
+        ],
+        correctIndex: 0,
+        trikCepat: "Jika masih ada masa pemeliharaan, evaluasi kinerja baru dilakukan setelah BAST Akhir (FHO), belum bisa saat BAST Sementara (PHO).",
+        explanation: "Berdasarkan Peraturan LKPP No. 4 Tahun 2021, untuk pekerjaan yang memerlukan masa pemeliharaan/garansi, evaluasi kinerja penyedia dilakukan setelah serah terima akhir (BAST-A / FHO), bukan saat BAST Sementara (PHO)."
+      },
+      {
+        id: 31,
+        topic: "Modul 4: Melakukan Pemilihan Penyedia PBJ Pemerintah",
+        ik: "PBJ dengan persyaratan khusus dan/atau spesifik",
+        tag: "EVAL_SALAH",
+        prompt: "Berikut ini yang BUKAN merupakan pengadaan barang/jasa yang dilaksanakan sesuai dengan praktik bisnis yang sudah mapan....",
+        options: [
+          "Hotel",
+          "Koran/majalah",
+          "Air bersih",
+          "Tiket transportasi"
+        ],
+        correctIndex: 2,
+        trikCepat: "Air bersih (PDAM), listrik, & telepon = berdasarkan tarif luas, BUKAN praktik bisnis yang sudah mapan.",
+        explanation: "Berdasarkan Peraturan LKPP No. 5 Tahun 2021, hotel, tiket transportasi, dan koran/majalah termasuk praktik bisnis yang sudah mapan, sedangkan air bersih (PDAM) dikecualikan berdasarkan tarif yang dipublikasikan luas kepada masyarakat."
+      },
+      {
+        id: 32,
+        topic: "Modul 3: Melakukan Perencanaan PBJ Pemerintah",
+        ik: "Strategi Pengadaan, Pemaketan & Cara Pengadaan",
+        tag: "EVAL_SALAH",
+        prompt: "PPK Dinas B akan melakukan penyusunan Rencana Umum Pengadaan. Pada saat sampai pada bagian penentuan cara pengadaan, PPK mengalami dilema, apakah akan dikerjakan secara swakelola atau melalui penyedia. Jika dilaksanakan dengan cara swakelola maka salah satu pertimbangannya adalah....",
+        options: [
+          "pemberdayaan masyarakat",
+          "ada penyedia yang mampu dan mau",
+          "kewajiban pelaksanaan swakelola sebanyak 40%",
+          "tidak memiliki sumber daya"
+        ],
+        correctIndex: 0,
+        trikCepat: "Pertimbangan utama memilih Swakelola = pemberdayaan masyarakat (atau tidak diminati penyedia / bersifat rahasia).",
+        explanation: "Sesuai Peraturan LKPP No. 11 Tahun 2021, salah satu pertimbangan menetapkan cara pengadaan secara Swakelola adalah untuk memberdayakan masyarakat atau meningkatkan kemampuan teknis SDM internal."
+      },
+      {
+        id: 33,
+        topic: "Modul 4: Melakukan Pemilihan Penyedia PBJ Pemerintah",
+        ik: "Penyusunan & Penjelasan Dokumen Pemilihan, Penilaian Kualifikasi, Evaluasi Penawaran, dan Pengelolaan Sanggah",
+        tag: "EVAL_SALAH",
+        prompt: "Peserta Pemilihan pada paket pengadaan bahan makanan taruna dengan nilai Rp900 juta dapat mengajukan sanggah melalui aplikasi SPSE apabila menemukan kondisi....",
+        options: [
+          "Pokja Pemilihan melakukan kesalahan pada review kebutuhan Pengadaan Barang/Jasa Pemerintah",
+          "Pokja Pemilihan sudah melakukan evaluasi sesuai dengan ketentuan dalam Dokumen Pemilihan",
+          "Diantara pelaku pengadaan sudah terjadi persaingan usaha yang sehat",
+          "Penyalahgunaan wewenang oleh Pokja Pemilihan dalam proses Pengadaan Barang/Jasa Pemerintah"
+        ],
+        correctIndex: 3,
+        trikCepat: "Alasan sah pengajuan sanggah (Pasal 50): kesalahan evaluasi, penyimpangan prosedur, persekongkolan, atau penyalahgunaan wewenang Pokja.",
+        explanation: "Berdasarkan Pasal 50 ayat (1) Perpres 16/2018, peserta yang memasukkan penawaran dapat mengajukan sanggah apabila menemukan kesalahan evaluasi, penyimpangan prosedur, persekongkolan, atau penyalahgunaan wewenang oleh Pokja Pemilihan."
+      },
+      {
+        id: 34,
+        topic: "Modul 6: Mengelola Pengadaan Secara Swakelola",
+        ik: "Pelaksanaan Swakelola",
+        tag: "ALL",
+        prompt: "Dinas Pertanian Kabupaten A memiliki pekerjaan swakelola dengan kelompok tani untuk melakukan pekerjaan irigasi sederhana. Cara pembayaran prestasi kerja dalam pelaksanaan swakelola tersebut adalah....",
+        options: [
+          "hanya bisa dibayar secara sekaligus",
+          "dibayarkan sesuai dengan kebijakan PPK",
+          "dibayar sesuai dengan prestasi dan sesuai kesepakatan dalam kontrak",
+          "tidak dapat dibayarkan termin"
+        ],
+        correctIndex: 2,
+        trikCepat: "Pembayaran swakelola dibayar sesuai prestasi kemajuan pekerjaan & kesepakatan dalam kontrak swakelola.",
+        explanation: "Sesuai Peraturan LKPP No. 3 Tahun 2021, pembayaran pelaksanaan swakelola dilakukan sesuai dengan prestasi kemajuan pekerjaan dan ketentuan yang disepakati dalam kontrak swakelola."
+      },
+      {
+        id: 35,
+        topic: "Modul 4: Melakukan Pemilihan Penyedia PBJ Pemerintah",
+        ik: "Penyusunan & Penjelasan Dokumen Pemilihan, Penilaian Kualifikasi, Evaluasi Penawaran, dan Pengelolaan Sanggah",
+        tag: "EVAL_SALAH",
+        prompt: "Pokja pemilihan Kabupaten XYZ akan melaksanakan pemilihan jasa konsultan perencanaan pembangunan rumah dinas Bupati senilai Rp180 juta. Metode penyampaian dokumen penawaran yang tepat untuk pengadaan tersebut adalah....",
+        options: [
+          "satu file",
+          "dua tahap",
+          "satu tahap",
+          "dua file"
+        ],
+        correctIndex: 3,
+        trikCepat: "Seleksi Jasa Konsultansi (> Rp100 juta, pada soal Rp180 juta) = penyampaian penawaran Dua File.",
+        explanation: "Berdasarkan Pasal 41 ayat (2) Perpres 16/2018 jo. Perpres 12/2021, metode penyampaian dokumen penawaran pada Seleksi Jasa Konsultansi wajib menggunakan Dua File (File I administrasi & teknis; File II biaya)."
+      },
+      {
+        id: 36,
+        topic: "Modul 6: Mengelola Pengadaan Secara Swakelola",
+        ik: "Serah Terima & Pelaporan Swakelola",
+        tag: "ALL",
+        prompt: "Pembangunan jalan kelurahan oleh karang taruna x telah memasuki tahap serah terima. Tata laksana serah terima pekerjaan tersebut adalah....",
+        options: [
+          "Tim Pelaksana menyampaikan hasil pekerjaan kepada PPK dan Tim PPK melakukan pemeriksaan hasil pekerjaan",
+          "Tim Pelaksana menyampaikan hasil pekerjaan kepada PPK setalah hasil pekerjaan diperiksa Tim Pengawas",
+          "Tim Pelaksana menyampaikan hasil pekerjaan kepada PPK dan PA/KPA setalah hasil pekerjaan diperiksa Tim Pengawas",
+          "Tim Pelaksana menyampaikan hasil pekerjaan kepada Pimpinan K/L/PD setalah hasil pekerjaan diperiksa Tim Pengawas"
+        ],
+        correctIndex: 1,
+        trikCepat: "Alur serah terima Swakelola: Tim Pelaksana → diperiksa Tim Pengawas → diserahkan ke PPK.",
+        explanation: "Sesuai Pasal 48 Perpres 16/2018 dan Peraturan LKPP No. 3 Tahun 2021, Tim Pelaksana menyerahkan hasil pekerjaan swakelola kepada PPK setelah dilakukan pemeriksaan oleh Tim Pengawas."
+      },
+      {
+        id: 37,
+        topic: "Modul 6: Mengelola Pengadaan Secara Swakelola",
+        ik: "Perencanaan Swakelola",
+        tag: "ALL",
+        prompt: "Sesuai hasil identifikasi kebutuhan pada Satker X, ada beberapa pengadaan yang akan dilaksanakan secara swakelola tipe III. Saudara sebagai staf KPA diminta untuk menyusun Rencana Umum Pengadaan (RUP). Data berikut dibutuhkan untuk perencanaan swakelola tipe III....",
+        options: [
+          "Daftar Perguruan Tinggi Negeri",
+          "Daftar penyedia potensial.",
+          "Daftar Yayasan, Perkumpulan dan Perguruan Tinggi Swasta.",
+          "Daftar UKPBJ dengan kematangan minimal Proaktif"
+        ],
+        correctIndex: 2,
+        trikCepat: "Pelaksana Swakelola Tipe III = Ormas berbadan hukum (Yayasan, Perkumpulan, dan Perguruan Tinggi Swasta).",
+        explanation: "Perencanaan Swakelola Tipe III memerlukan data calon pelaksana dari unsur Organisasi Kemasyarakatan berbadan hukum yang meliputi Yayasan, Perkumpulan, dan Perguruan Tinggi Swasta (sedangkan PTN adalah Tipe II)."
+      },
+      {
+        id: 38,
+        topic: "Modul 3: Melakukan Perencanaan PBJ Pemerintah",
+        ik: "Penyusunan Spesifikasi Teknis & Kerangka Acuan Kerja (KAK)",
+        tag: "ALL",
+        prompt: "Berikut merupakan kondisi yang memungkinkan PPK menyebutkan merek dalam Pengadaan Barang/Jasa Pemerintah yaitu....",
+        options: [
+          "pengadaan mobil operasional melalui tender",
+          "Pengadaan Jasa Konsultansi melalui seleksi",
+          "pengadaan laptop menggunakan katalog elektronik",
+          "pengadaan alat berat spesifikasi khusus melalui tender cepat"
+        ],
+        correctIndex: 2,
+        trikCepat: "Penyebutan merek (Pasal 19): komponen, suku cadang, bagian sistem yang ada, atau barang/jasa dalam Katalog Elektronik.",
+        explanation: "Sesuai Pasal 19 ayat (2) Perpres 16/2018 jo. Perpres 12/2021, penyebutan merek dimungkinkan dalam penyusunan spesifikasi teknis/KAK untuk barang/jasa yang tersedia dalam Katalog Elektronik."
+      },
+      {
+        id: 39,
+        topic: "Modul 2: Pengantar Pengadaan Barang/Jasa Pemerintah",
+        ik: "Peran UKM, P3DN & Pengadaan Berkelanjutan",
+        tag: "PERPRES_46",
+        prompt: "DIPA Kementerian XYZ memiliki anggaran belanja barang/jasa sebesar Rp2.000.000.000,00. maka alokasi anggaran minimal yang diprioritaskan untuk menggunakan produk usaha kecil serta koperasi dari hasil produksi dalam negeri yaitu....",
+        options: [
+          "Rp1.000.000.000,00",
+          "Rp600.000.000,00",
+          "Rp400.000.000,00",
+          "Rp800.000.000,00"
+        ],
+        correctIndex: 3,
+        trikCepat: "Minimal 40% untuk produk UMK & Koperasi: 40% × Rp2.000.000.000 = Rp800.000.000.",
+        explanation: "Berdasarkan Pasal 65 ayat (2) Perpres 16/2018 jo. Perpres 12/2021 & Perpres 46/2025, alokasi minimal produk usaha kecil dan koperasi dalam negeri adalah 40% dari nilai anggaran belanja barang/jasa (40% × Rp2 Miliar = Rp800 Juta)."
+      },
+      {
+        id: 40,
+        topic: "Modul 4: Melakukan Pemilihan Penyedia PBJ Pemerintah",
+        ik: "Penyusunan Daftar Penyedia Barang/Jasa Pemerintah",
+        tag: "EVAL_SALAH",
+        prompt: "Tujuan dari penyusunan daftar penyedia barang/jasa yaitu....",
+        options: [
+          "Bahan pembinaan untuk meningkatkan omzet pelaku usaha atau penyedia barang/jasa",
+          "Tersedianya informasi profil pelaku usaha atau penyedia barang/jasa berdasarkan kinerja",
+          "Tersedianya database pelaku usaha pada bidang tertentu untuk mempermudah proses pengadaan langsung/penunjukan langsung",
+          "Mempermudah persyaratan penyedia dalam proses pemilihan penyedia barang/jasa"
+        ],
+        correctIndex: 1,
+        trikCepat: "Daftar penyedia (Approved, Preferred, Emergency Supplier) disusun untuk menyediakan profil pelaku usaha berdasarkan kinerja.",
+        explanation: "Sesuai Modul Melakukan Pemilihan Penyedia PBJP LKPP, penyusunan daftar penyedia bertujuan menyediakan informasi profil pelaku usaha berdasarkan rekam jejak kinerjanya."
+      },
+      {
+        id: 41,
+        topic: "Modul 1: Pengantar Manajemen Rantai Pasok",
+        ik: "Memahami penerapan manajemen rantai pasok",
+        tag: "ALL",
+        prompt: "Penyusunan regulasi dan prosedur pendukung proses operasionalisasi Manajemen Rantai Pasok (MRP) merupakan penerapan MRP pada Level....",
+        options: [
+          "Operasional",
+          "Taktis",
+          "Perencanaan",
+          "Strategis"
+        ],
+        correctIndex: 1,
+        trikCepat: "Regulasi, kebijakan jangka panjang = Strategis; prosedur operasional (SOP) & tata kelola menengah = Taktis.",
+        explanation: "Penerapan Manajemen Rantai Pasok pada level Taktis mencakup penyusunan prosedur pendukung, pengelolaan basis data penyedia, dan pengorganisasian operasionalisasi pengadaan."
+      },
+      {
+        id: 42,
+        topic: "Modul 2: Pengantar Pengadaan Barang/Jasa Pemerintah",
+        ik: "Pelaku PBJ",
+        tag: "ALL",
+        prompt: "Dinas Kesehatan Kota X akan melakukan pengadaan alat kesehatan. Pelaku pengadaan yang memiliki kewenangan menetapkan spesifikasi teknis/KAK, HPS dan rancangan kontrak pada pekerjaan tersebut adalah....",
+        options: [
+          "Pejabat Pengadaan",
+          "Pokja Pemilihan",
+          "PA",
+          "PPK"
+        ],
+        correctIndex: 3,
+        trikCepat: "Menetapkan Spektek/KAK, HPS, dan Rancangan Kontrak adalah tugas mutlak PPK (Pasal 11).",
+        explanation: "Sesuai Pasal 11 ayat (1) huruf a, b, dan c Perpres 16/2018, PPK berwenang menyusun dan menetapkan spesifikasi teknis/KAK, HPS, dan rancangan kontrak."
+      },
+      {
+        id: 43,
+        topic: "Modul 3: Melakukan Perencanaan PBJ Pemerintah",
+        ik: "Penyusunan Spesifikasi Teknis & Kerangka Acuan Kerja (KAK)",
+        tag: "ALL",
+        prompt: "Dokumen perencanaan kegiatan yang berisi penjelasan/keterangan mengenai apa, mengapa, siapa, kapan, dimana, bagaimana, dan berapa perkiraan biaya pada pengadaan jasa konsultansi perencanaan pembangunan stadion olah raga adalah....",
+        options: [
+          "harga perkiraan sendiri",
+          "spesifikasi teknis",
+          "dokumen pemilihan",
+          "kerangka acuan kerja"
+        ],
+        correctIndex: 3,
+        trikCepat: "5W+1H pada Jasa Konsultansi dituangkan dalam Kerangka Acuan Kerja (KAK).",
+        explanation: "Kerangka Acuan Kerja (KAK) merupakan dokumen perencanaan Jasa Konsultansi yang memuat uraian 5W+1H (apa, mengapa, siapa, kapan, di mana, bagaimana) serta perkiraan biaya."
+      },
+      {
+        id: 44,
+        topic: "Modul 4: Melakukan Pemilihan Penyedia PBJ Pemerintah",
+        ik: "Penyusunan & Penjelasan Dokumen Pemilihan, Penilaian Kualifikasi, Evaluasi Penawaran, dan Pengelolaan Sanggah",
+        tag: "ALL",
+        prompt: "Metode Pemilihan Penyedia Pekerjaan Konstruksi yang merupakan satu kesatuan sistem konstruksi dan satu kesatuan tanggung jawab atas resiko kegagalan bangunan yang secara keseluruhan tidak dapat direncanakan/diperhitungkan sebelumnya yaitu....",
+        options: [
+          "Tender Cepat",
+          "Tender",
+          "Penunjukan Langsung",
+          "Pengadaan Langsung"
+        ],
+        correctIndex: 2,
+        trikCepat: "Satu kesatuan sistem konstruksi & risiko kegagalan bangunan = Penunjukan Langsung (Pasal 38 ayat 5).",
+        explanation: "Sesuai Pasal 38 ayat (5) huruf g Perpres 16/2018 jo. Perpres 12/2021, pekerjaan konstruksi yang merupakan satu kesatuan sistem konstruksi dan satu kesatuan tanggung jawab atas risiko kegagalan bangunan yang tidak dapat diperhitungkan sebelumnya menggunakan Penunjukan Langsung."
+      },
+      {
+        id: 45,
+        topic: "Modul 2: Pengantar Pengadaan Barang/Jasa Pemerintah",
+        ik: "Prinsip PBJ",
+        tag: "EVAL_SALAH",
+        prompt: "Kabupaten X mengadakan laptop untuk keperluan uji kompetensi para pejabat fungsional, namun ternyata laptop yang dibeli oleh PPK tidak sesuai dengan spesifikasi yang dibutuhkan, sehingga laptop tersebut tidak bisa digunakan untuk uji kompetensi. Hal ini TIDAK sesuai dengan prinsip pengadaan sebagai berikut....",
+        options: [
+          "Akuntabel",
+          "Efisien",
+          "Transparan",
+          "Efektif"
+        ],
+        correctIndex: 3,
+        trikCepat: "Barang terbeli tapi tidak sesuai kebutuhan hingga gagal digunakan = melanggar prinsip Efektif.",
+        explanation: "Sesuai Pasal 6 huruf b Perpres 16/2018, prinsip Efektif berarti pengadaan harus sesuai dengan kebutuhan dan sasaran yang telah ditetapkan serta memberikan manfaat sebesar-besarnya."
+      },
+      {
+        id: 46,
+        topic: "Modul 4: Melakukan Pemilihan Penyedia PBJ Pemerintah",
+        ik: "Penyusunan & Penjelasan Dokumen Pemilihan, Penilaian Kualifikasi, Evaluasi Penawaran, dan Pengelolaan Sanggah",
+        tag: "ALL",
+        prompt: "Pokja pemilihan Kabupaten XYZ akan melaksanakan pengadaan pembangunan rumah dinas Bupati senilai Rp 3 M. Metode pemilihan yang tepat untuk pengadaan tersebut adalah....",
+        options: [
+          "Seleksi",
+          "Tender",
+          "Penunjukan langsung",
+          "Pengadaan langsung"
+        ],
+        correctIndex: 1,
+        trikCepat: "Pekerjaan Konstruksi nilai > Rp200 juta (Rp3 Miliar) kondisi normal = Tender.",
+        explanation: "Sesuai Pasal 38 ayat (1) dan (6) Perpres 16/2018, Pekerjaan Konstruksi dengan nilai di atas Rp200 juta (yaitu Rp3 Miliar) dilaksanakan menggunakan metode Tender."
+      },
+      {
+        id: 47,
+        topic: "Modul 2: Pengantar Pengadaan Barang/Jasa Pemerintah",
+        ik: "Aspek Hukum PBJ",
+        tag: "ALL",
+        prompt: "Aspek hukum Pengadaan Barang/Jasa yang terkait dengan perselisihan antara PPK dengan penyedia pada tahapan pelaksanaan kontrak pekerjaan konstruksi di Dinas ABC adalah ....",
+        options: [
+          "Hukum Pidana",
+          "Hukum Persaingan Usaha",
+          "Hukum Administrasi Negara",
+          "Hukum Perdata"
+        ],
+        correctIndex: 3,
+        trikCepat: "Sebelum tanda tangan kontrak = Hukum Administrasi; setelah tanda tangan kontrak = Hukum Perdata.",
+        explanation: "Perselisihan atau sengketa hak dan kewajiban antara PPK dengan penyedia setelah kontrak ditandatangani tunduk pada ketentuan Hukum Perdata."
+      },
+      {
+        id: 48,
+        topic: "Modul 3: Melakukan Perencanaan PBJ Pemerintah",
+        ik: "Penyusunan Perkiraan Harga untuk setiap tahapan PBJ",
+        tag: "EVAL_SALAH",
+        prompt: "Komponen biaya langsung personel pada pengadaan jasa konsultansi telah memperhitungkan....",
+        options: [
+          "gaji tim konsultan, biaya sosial, biaya langsung dan profit.",
+          "gaji dasar, biaya sosial, biaya tidak langsung dan profit.",
+          "gaji personel, biaya ekonomi, biaya tidak langsung dan profit.",
+          "gaji pegawai, biaya ekonomi, biaya tidak langsung dan profit."
+        ],
+        correctIndex: 1,
+        trikCepat: "4 Unsur Remunerasi Konsultan = Gaji dasar + biaya sosial + biaya tidak langsung + profit.",
+        explanation: "Berdasarkan Peraturan LKPP No. 11 Tahun 2021, komponen Biaya Langsung Personel (remunerasi) memperhitungkan gaji dasar (basic salary), beban biaya sosial (social charge), beban biaya tidak langsung (overhead), dan keuntungan (profit)."
+      },
+      {
+        id: 49,
+        topic: "Modul 4: Melakukan Pemilihan Penyedia PBJ Pemerintah",
+        ik: "Penyusunan Daftar Penyedia Barang/Jasa Pemerintah",
+        tag: "ALL",
+        prompt: "Pemerintah Provinsi XYZ menyusun daftar penyedia barang/jasa yang telah mendapatkan pekerjaan serta melaksanakan kewajibannya seperti dalam kontrak secara memuaskan. Penyusunan daftar penyedia tersebut menggunakan kategori penyedia barang/jasa yang disebut sebagai ....",
+        options: [
+          "Emergency Supplier",
+          "Prefered Supplier",
+          "Approve Supplier",
+          "Temporary Supplier"
+        ],
+        correctIndex: 1,
+        trikCepat: "Sudah dapat pekerjaan + kinerja memuaskan = Preferred Supplier (ditulis Prefered Supplier pada soal).",
+        explanation: "Dalam klasifikasi daftar penyedia LKPP, penyedia yang sudah pernah mendapatkan pekerjaan dan terbukti melaksanakan kewajibannya secara memuaskan dikategorikan sebagai Preferred Supplier."
+      },
+      {
+        id: 50,
+        topic: "Modul 3: Melakukan Perencanaan PBJ Pemerintah",
+        ik: "Penyusunan Spesifikasi Teknis & Kerangka Acuan Kerja (KAK)",
+        tag: "ALL",
+        prompt: "Informasi yang dapat digunakan PPK dalam menyusun spesifikasi teknis/KAK adalah....",
+        options: [
+          "produk usaha non kecil",
+          "produk ramah lingkungan",
+          "produk impor",
+          "penyebutan merek untuk pemilihan melalui Tender"
+        ],
+        correctIndex: 1,
+        trikCepat: "Dalam menyusun spektek/KAK wajib memprioritaskan PDN, SNI, produk UMK/Koperasi, dan produk ramah lingkungan.",
+        explanation: "Sesuai Pasal 19 ayat (1) Perpres 16/2018 jo. Perpres 12/2021, dalam menyusun spesifikasi teknis/KAK PPK wajib menggunakan produk dalam negeri, produk bersertifikat SNI, produk usaha mikro/kecil/koperasi, serta produk ramah lingkungan hidup."
+      },
+      {
+        id: 51,
+        topic: "Modul 4: Melakukan Pemilihan Penyedia PBJ Pemerintah",
+        ik: "Negosiasi dalam PBJ",
+        tag: "ALL",
+        prompt: "Negosiasi dapat diterapkan dalam pemilihan Penyedia Barang/Jasa sebagai berikut....",
+        options: [
+          "Pengadaan bahan instrumen set medis Dinas Kesehatan pada Provinsi Sukatenang",
+          "Pengadaan Jasa Kebersihan pada Dinas Bersih Sehat",
+          "Renovasi gedung rawat inap Rumah Sakit Sehat Bahagia Sejahtera",
+          "Pengadaan Detail Engineering Desain (DED) Pembangunan Jaringan Distribusi Pipa Air pada Dinas Pekerjaan dan Umum"
+        ],
+        correctIndex: 3,
+        trikCepat: "Negosiasi teknis & biaya selalu diterapkan pada Seleksi Jasa Konsultansi (seperti penyusunan DED).",
+        explanation: "Dalam tahapan Seleksi Jasa Konsultansi (seperti penyusunan DED), Pokja Pemilihan wajib melaksanakan klarifikasi dan negosiasi teknis serta biaya dengan peserta peringkat pertama."
+      },
+      {
+        id: 52,
+        topic: "Modul 5: Mengelola Kontrak PBJ Pemerintah",
+        ik: "Pengendalian Pelaksanaan Kontrak PBJ",
+        tag: "ALL",
+        prompt: "Berikut ini yang merupakan instrumen pengendalian kontrak adalah....",
+        options: [
+          "Diagram Batang",
+          "Surat Penunjukan Penyedia Barang/Jasa(SPPBJ)",
+          "Contract Change Order (CCO)",
+          "Berita Acara Serah Terima (BAST)"
+        ],
+        correctIndex: 0,
+        trikCepat: "Instrumen pengendalian jadwal/progres kontrak = Diagram Batang (Bar Chart), Kurva S, Diagram Vektor, Network Planning.",
+        explanation: "Diagram Batang (Bar Chart) merupakan instrumen pengendalian kontrak untuk memantau rencana dan realisasi jadwal pelaksanaan pekerjaan dari waktu ke waktu."
+      },
+      {
+        id: 53,
+        topic: "Modul 4: Melakukan Pemilihan Penyedia PBJ Pemerintah",
+        ik: "PBJ dengan persyaratan khusus dan/atau spesifik",
+        tag: "EVAL_SALAH",
+        prompt: "Pelaku usaha asing dapat mengikuti tender/seleksi pada pengadaan ....",
+        options: [
+          "Penyusunan pembangunan perancangan ibukota negara baru dengan nilai paket Rp30 M",
+          "Pembangunan stadion dengan nilai paket Rp980 M",
+          "Pengadaan Jasa lainnya Reformasi Administrasi Perpajakan dengan nilai paket Rp15 M",
+          "Pengadaan alat traktor pertanian sebanyak 100 unit senilai Rp20 M"
+        ],
+        correctIndex: 0,
+        trikCepat: "Batas minimal Usaha Asing (Pasal 63): Konstruksi > Rp1 T, Barang/JL > Rp50 M, Konsultansi > Rp25 M (Perancangan IKN Rp30 M lolos).",
+        explanation: "Sesuai Pasal 63 ayat (1) Perpres 16/2018, pelaku usaha asing dapat mengikuti tender/seleksi untuk Pekerjaan Konstruksi > Rp1 Triliun, Barang/Jasa Lainnya > Rp50 Miliar, dan Jasa Konsultansi > Rp25 Miliar (perancangan IKN Rp30 Miliar memenuhi syarat)."
+      },
+      {
+        id: 54,
+        topic: "Modul 2: Pengantar Pengadaan Barang/Jasa Pemerintah",
+        ik: "Tujuan PBJ",
+        tag: "ALL",
+        prompt: "PPK pada Kabupaten A membeli 100 unit laptop bermerek XXX pada aplikasi katalog elektronik karena laptop merek tersebut memiliki TKDN ditambah BMP sebanyak 42%. Hal yang dilakukan PPK Kabupaten A tersebut mendukung Tujuan Pengadaan Barang/Jasa sebagai berikut....",
+        options: [
+          "Menghasilkan Barang/Jasa yang tepat dari setiap uang yang dibelanjakan.",
+          "Meningkatkan Peran Pelaku Usaha Nasional",
+          "Meningkatkan penggunaan Produk Dalam Negeri",
+          "Meningkatkan peran serta usaha Mikro, Usaha Kecil dan Koperasi"
+        ],
+        correctIndex: 2,
+        trikCepat: "Memilih produk berdasarkan nilai TKDN + BMP ≥ 40% = tujuan meningkatkan penggunaan Produk Dalam Negeri.",
+        explanation: "Sesuai Pasal 4 huruf b dan Pasal 66 Perpres 16/2018 jo. Perpres 12/2021, kewajiban menggunakan produk dengan nilai TKDN + BMP paling sedikit 40% mendukung tujuan meningkatkan penggunaan Produk Dalam Negeri."
+      },
+      {
+        id: 55,
+        topic: "Modul 2: Pengantar Pengadaan Barang/Jasa Pemerintah",
+        ik: "Pelaku PBJ",
+        tag: "EVAL_SALAH,PERPRES_46",
+        prompt: "Pelaku pengadaan yang melaksanakan pengadaan seragam batik Kabupaten XYZ secara e-purchasing senilai Rp. 250 Juta adalah ....",
+        options: [
+          "PPK",
+          "Pokja Pemilihan",
+          "PA/KPA",
+          "Pejabat Pengadaan"
+        ],
+        correctIndex: 0,
+        trikCepat: "E-purchasing ≤ Rp200 juta = Pejabat Pengadaan; E-purchasing > Rp200 juta (Rp250 juta) = PPK.",
+        explanation: "Berdasarkan Pasal 11 ayat (1) huruf g dan Pasal 12 huruf c Perpres 16/2018 jo. Perpres 12/2021, E-purchasing dengan nilai di atas Rp200 juta (Rp250 juta) dilaksanakan oleh PPK."
+      },
+      {
+        id: 56,
+        topic: "Modul 5: Mengelola Kontrak PBJ Pemerintah",
+        ik: "Perumusan Kontrak PBJ",
+        tag: "EVAL_SALAH",
+        prompt: "Pejabat Pengadaan akan melakukan pengadaan ATK dengan volume yang pasti untuk 1 tahun. Jenis kontrak yang tepat adalah....",
+        options: [
+          "Kontrak Payung",
+          "Harga Satuan",
+          "Putar Kunci",
+          "Lumsum"
+        ],
+        correctIndex: 3,
+        trikCepat: "Kata kunci 'volume yang pasti' dan keluaran tetap = Kontrak Lumsum.",
+        explanation: "Sesuai Pasal 27 ayat (3) Perpres 16/2018, Kontrak Lumsum digunakan untuk ruang lingkup pekerjaan dan jumlah harga yang pasti dan tetap dalam batas waktu tertentu."
+      },
+      {
+        id: 57,
+        topic: "Modul 5: Mengelola Kontrak PBJ Pemerintah",
+        ik: "Pengendalian Pelaksanaan Kontrak PBJ",
+        tag: "ALL",
+        prompt: "PPK pada Kementerian A sebelum melaksanakan penerbitan Surat Penunjukan Penyedia Barang/Jasa (SPPBJ) akan melakukan langkah-langkah mitigasi. Berikut yang bisa dilaksanakan oleh PPK dalam rangka mitigasi risiko dalam penerbitan SPPBJ adalah....",
+        options: [
+          "melakukan langkah-langkah penyerahan lokasi pekerjaan dengan tertib",
+          "mereviu berita acara hasil pemilihan dari Pokja Pemilihan",
+          "melaksanakan Show Cause Meeting",
+          "melakukan rapat persiapan pelaksanaan pekerjaan (MC-0)"
+        ],
+        correctIndex: 1,
+        trikCepat: "Sebelum menerbitkan SPPBJ, PPK wajib mereviu laporan/berita acara hasil pemilihan dari Pokja Pemilihan.",
+        explanation: "Sesuai Peraturan LKPP No. 12 Tahun 2021, sebelum menerbitkan SPPBJ, PPK melakukan reviu atas laporan hasil pemilihan penyedia dari Pokja Pemilihan untuk memastikan proses pemilihan sesuai ketentuan."
+      },
+      {
+        id: 58,
+        topic: "Modul 5: Mengelola Kontrak PBJ Pemerintah",
+        ik: "Perumusan Kontrak PBJ",
+        tag: "EVAL_SALAH",
+        prompt: "Perubahan kontrak yang disebabkan adanya keadaan darurat dapat dilakukan dengan ketentuan ....",
+        options: [
+          "Penambahan nilai Kontrak akhir tidak melebihi 10% (sepuluh persen) berdasarkan persetujuan dari PPK.",
+          "Penambahan nilai Kontrak akhir tidak melebihi 10% (sepuluh persen) berdasarkan persetujuan dari PA.",
+          "Penambahan nilai Kontrak akhir dapat melebihi 10% (sepuluh persen) berdasarkan persetujuan dari PA.",
+          "Penambahan nilai Kontrak akhir dapat melebihi 10% (sepuluh persen) berdasarkan persetujuan dari PPK."
+        ],
+        correctIndex: 2,
+        trikCepat: "Adendum normal maks +10%; khusus KEADAAN DARURAT boleh > 10% atas persetujuan PA (Pasal 54 ayat 3).",
+        explanation: "Berdasarkan Pasal 54 ayat (3) Perpres 16/2018 jo. Perpres 12/2021, ketentuan batas maksimal penambahan nilai kontrak 10% dikecualikan untuk penanganan keadaan darurat, sehingga dapat melebihi 10% dengan persetujuan PA."
+      },
+      {
+        id: 59,
+        topic: "Modul 4: Melakukan Pemilihan Penyedia PBJ Pemerintah",
+        ik: "Penyusunan & Penjelasan Dokumen Pemilihan, Penilaian Kualifikasi, Evaluasi Penawaran, dan Pengelolaan Sanggah",
+        tag: "EVAL_SALAH",
+        prompt: "Berikut adalah evaluasi administrasi dokumen penawaran yang dilakukan oleh Pokja Pemilihan yaitu....",
+        options: [
+          "Kesesuaian persyaratan spesifikasi teknis",
+          "Kesesuaian dan keabsahan jaminan penawaran, dan surat penawaran",
+          "Kesesuaian metode pelaksanaan",
+          "Ketepatan proposal teknis berupa layanan, metodologi, kaidah keilmuan"
+        ],
+        correctIndex: 1,
+        trikCepat: "Evaluasi administrasi = kelengkapan & keabsahan surat penawaran serta jaminan penawaran (opsi lain adalah evaluasi teknis).",
+        explanation: "Evaluasi administrasi memeriksa kelengkapan dan keabsahan syarat administratif penawaran seperti surat penawaran dan jaminan penawaran, sedangkan spesifikasi teknis, metode pelaksanaan, dan metodologi masuk evaluasi teknis."
+      },
+      {
+        id: 60,
+        topic: "Modul 5: Mengelola Kontrak PBJ Pemerintah",
+        ik: "Pembentukan Tim Pengelola Kontrak",
+        tag: "EVAL_SALAH",
+        prompt: "Tim yang bertugas membantu PPK dalam kegiatan serah terima hasil pekerjaan dalam aspek teknisnya adalah....",
+        options: [
+          "Tenaga Ahli",
+          "Tim Pendukung",
+          "Tim Ahli",
+          "Tim Teknis"
+        ],
+        correctIndex: 3,
+        trikCepat: "Aspek teknis = Tim Teknis; aspek administrasi & keuangan = Tim Pendukung.",
+        explanation: "Sesuai Pasal 11 ayat (3) Perpres 16/2018 jo. Perpres 12/2021, Tim Teknis dibentuk dari unsur K/L/PD untuk membantu PPK pada aspek teknis, termasuk pemeriksaan teknis serah terima hasil pekerjaan."
+      },
+      {
+        id: 61,
+        topic: "Modul 2: Pengantar Pengadaan Barang/Jasa Pemerintah",
+        ik: "Ruang Lingkup PBJ",
+        tag: "EVAL_SALAH",
+        prompt: "Ruang lingkup Pengadaan Barang/Jasa Pemerintah yang tepat adalah....",
+        options: [
+          "Jawaban A dan B benar",
+          "Pengadaan Barang/Jasa yang bersumber dari Anggaran Pendapatan dan Belanja Negara/Anggaran Pendapatan dan Belanja Daerah/ Anggaran Pendapatan dan Belanja Desa",
+          "Jawaban A dan B salah",
+          "Pengadaan Barang/Jasa yang bersumber dari Anggaran Pendapatan dan Belanja Negara/Anggaran Pendapatan dan Belanja Daerah/ Anggaran Pendapatan dan Belanja Desa/Pinjaman/Hibah Dalam Negeri dan Luar Negeri"
+        ],
+        correctIndex: 3,
+        trikCepat: "Ruang lingkup PBJ (Pasal 2): APBN/APBD/APBDesa + Pinjaman/Hibah Dalam Negeri dan Luar Negeri.",
+        explanation: "Sesuai Pasal 2 Perpres 16/2018 beserta perubahannya, ruang lingkup PBJ mencakup pengadaan yang dananya bersumber dari APBN, APBD, APB Desa, serta pinjaman dan/atau hibah dalam negeri dan luar negeri."
+      },
+      {
+        id: 62,
+        topic: "Modul 6: Mengelola Pengadaan Secara Swakelola",
+        ik: "Perencanaan Swakelola",
+        tag: "ALL",
+        prompt: "Berikut ini risiko yang dapat terjadi pada tahap perencanaan pada pengadaan barang/jasa secara swakelola....",
+        options: [
+          "Kesalahan penetapan anggota tim, misal tim pengawas menjadi bagian tim pelaksana.",
+          "Kesalahan pihak yang menetapkan tim penyelenggara, misal tim penyelenggara swakelola tipe IV ditetapkan oleh PA/KPA penanggung jawab anggaran.",
+          "Kesalahan penetapan tipe swakelola, misal seharusnya ditetapkan swakelola tipe III tetapi ditetapkan sebagai tipe IV.",
+          "Kesalahan penetapan tim penyelenggara, misal pada swakelola tipe IV, tim pengawas berasal dari instansi pemilik anggaran."
+        ],
+        correctIndex: 2,
+        trikCepat: "Penetapan tipe swakelola dilakukan di tahap Perencanaan; penetapan anggota/tim dilakukan di tahap Persiapan.",
+        explanation: "Penetapan tipe swakelola merupakan aktivitas pada tahap Perencanaan Swakelola, sedangkan pembentukan dan penetapan tim penyelenggara berada pada tahap Persiapan Swakelola."
+      },
+      {
+        id: 63,
+        topic: "Modul 4: Melakukan Pemilihan Penyedia PBJ Pemerintah",
+        ik: "Penyusunan & Penjelasan Dokumen Pemilihan, Penilaian Kualifikasi, Evaluasi Penawaran, dan Pengelolaan Sanggah",
+        tag: "ALL",
+        prompt: "Berikut yang BUKAN termasuk evaluasi penawaran dalam pengadaan barang/jasa pemerintah adalah....",
+        options: [
+          "Evaluasi kualifikasi",
+          "Evaluasi harga",
+          "Evaluasi administrasi",
+          "Evaluasi teknis"
+        ],
+        correctIndex: 0,
+        trikCepat: "Evaluasi Penawaran hanya 3: Administrasi, Teknis, Harga. Evaluasi Kualifikasi menilai badan usaha (bukan penawaran).",
+        explanation: "Evaluasi penawaran meliputi evaluasi administrasi, evaluasi teknis, dan evaluasi harga/biaya. Evaluasi kualifikasi menilai kompetensi dan kemampuan usaha pelaku usaha secara terpisah."
+      },
+      {
+        id: 64,
+        topic: "Modul 5: Mengelola Kontrak PBJ Pemerintah",
+        ik: "Pekerjaan perumusan kontrak (kuitansi/bukti bayar/surat pesanan)",
+        tag: "ALL",
+        prompt: "Bentuk Kontrak untuk pekerjaan pembelian ATK sebesar Rp 5.000.000,00 (Lima Juta Rupiah) adalah....",
+        options: [
+          "Surat Perjanjian",
+          "Bukti Pembelian",
+          "Surat Perintah Kerja",
+          "Surat Pesanan"
+        ],
+        correctIndex: 1,
+        trikCepat: "Barang/Jasa Lainnya ≤ Rp10 juta (Rp5 juta) = Bukti Pembelian/Pembayaran (Pasal 28).",
+        explanation: "Sesuai Pasal 28 ayat (2) Perpres 16/2018 jo. Perpres 12/2021, Bukti Pembelian/Pembayaran digunakan untuk Pengadaan Barang/Jasa Lainnya dengan nilai paling banyak Rp10.000.000,00."
+      },
+      {
+        id: 65,
+        topic: "Modul 6: Mengelola Pengadaan Secara Swakelola",
+        ik: "Persiapan Swakelola",
+        tag: "ALL",
+        prompt: "A memiliki peran sebagai pemeriksa hasil kerja, B memiliki peran sebagai tim penyusunan jadwal dan C memiliki peran melaksanakan evaluasi kegiatan. Jika ada kegiatan Swakelola Tipe II, maka siapakah yang berperan sebagai tim pelaksana dan siapakah yang menetapkannya....",
+        options: [
+          "C oleh Pimpinan Ormas",
+          "A oleh PPK",
+          "C oleh Pimpinan OPD",
+          "A oleh PA/KPA"
+        ],
+        correctIndex: 2,
+        trikCepat: "Swakelola Tipe II (K/L/PD lain): Tim Pelaksana (yang melaksanakan & mengevaluasi jalannya kegiatan = C) ditetapkan oleh Pimpinan OPD/instansi pelaksana.",
+        explanation: "Pada Swakelola Tipe II, Tim Pelaksana ditetapkan oleh Pimpinan K/L/PD lain pelaksana swakelola (Pimpinan OPD), sedangkan Tim Persiapan (penyusun jadwal) dan Tim Pengawas (pemeriksa hasil kerja) ditetapkan oleh PA/KPA pemilik anggaran."
+      },
+      {
+        id: 66,
+        topic: "Modul 5: Mengelola Kontrak PBJ Pemerintah",
+        ik: "Pengendalian Pelaksanaan Kontrak PBJ",
+        tag: "EVAL_SALAH",
+        prompt: "Apabila setelah dilakukan Show Cause Meeting, penyedia tidak dapat mencapai perbaikan target yang ditetapkan oleh PPK, maka tindak lanjut yang dilakukan PPK menerbitkan....",
+        options: [
+          "Surat Adendum Kontrak",
+          "Surat Perintah Kerja",
+          "Surat Peringatan",
+          "Surat Pemutusan Kontrak"
+        ],
+        correctIndex: 2,
+        trikCepat: "Gagal target uji coba SCM → PPK menerbitkan Surat Peringatan secara berjenjang sesuai Peraturan LKPP 12/2021.",
+        explanation: "Berdasarkan Lampiran Peraturan LKPP No. 12 Tahun 2021, apabila setelah Show Cause Meeting penyedia tidak mampu mencapai target perbaikan yang ditetapkan dalam masa uji coba, PPK menerbitkan Surat Peringatan."
+      },
+      {
+        id: 67,
+        topic: "Modul 5: Mengelola Kontrak PBJ Pemerintah",
+        ik: "Pekerjaan perumusan kontrak (kuitansi/bukti bayar/surat pesanan)",
+        tag: "EVAL_SALAH,PERPRES_46",
+        prompt: "PPK akan melakukan e-purchasing material konstruksi dengan total nilai pengadaannya di atas Rp650 Juta Bentuk kontrak yang tepat adalah....",
+        options: [
+          "Surat Perintah Kerja (SPK)",
+          "Kuitansi",
+          "Surat Perjanjian",
+          "Surat Pesanan"
+        ],
+        correctIndex: 3,
+        trikCepat: "Seluruh transaksi E-purchasing (berapapun nilainya, bahkan > Rp650 juta) bentuk kontraknya = Surat Pesanan.",
+        explanation: "Sesuai Pasal 28 ayat (1) huruf e dan ayat (6) Perpres 16/2018 jo. Perpres 12/2021, Surat Pesanan digunakan untuk Pengadaan Barang/Jasa melalui E-purchasing tanpa batasan nilai kontrak."
+      },
+      {
+        id: 68,
+        topic: "Modul 3: Melakukan Perencanaan PBJ Pemerintah",
+        ik: "Penyusunan Spesifikasi Teknis & Kerangka Acuan Kerja (KAK)",
+        tag: "EVAL_SALAH",
+        prompt: "Salah satu fungsi penetapan spesifikasi teknis dalam pekerjaan pembangunan gedung asrama haji yaitu....",
+        options: [
+          "memberikan informasi kebutuhan pembeli kepada pelaku usaha",
+          "menentukan jumlah tenaga ahli yang diperlukan",
+          "mengetahui nilai TKDN",
+          "membandingkan penawaran harga dari peserta pemilihan"
+        ],
+        correctIndex: 0,
+        trikCepat: "Fungsi utama spesifikasi teknis = mengomunikasikan kebutuhan pembeli secara jelas kepada pelaku usaha.",
+        explanation: "Berdasarkan Modul Melakukan Perencanaan PBJP LKPP, penetapan spesifikasi teknis berfungsi memberikan informasi yang jelas dan terukur mengenai kebutuhan pembeli kepada pelaku usaha."
+      },
+      {
+        id: 69,
+        topic: "Modul 5: Mengelola Kontrak PBJ Pemerintah",
+        ik: "Pekerjaan perumusan kontrak (kuitansi/bukti bayar/surat pesanan)",
+        tag: "ALL",
+        prompt: "Pembayaran prestasi pekerjaan untuk pengadaan ATK yang tepat adalah....",
+        options: [
+          "Harian",
+          "Termin",
+          "Bulanan",
+          "Sekaligus"
+        ],
+        correctIndex: 3,
+        trikCepat: "Pengadaan barang sederhana (ATK) dibayar Sekaligus setelah barang diterima 100%.",
+        explanation: "Sesuai Pasal 53 ayat (2) Perpres 16/2018, pembayaran prestasi pekerjaan diberikan kepada penyedia setelah dikurangi angsuran pengembalian uang muka dan denda (apabila ada), dan untuk pengadaan ATK dilakukan secara sekaligus."
+      },
+      {
+        id: 70,
+        topic: "Modul 2: Pengantar Pengadaan Barang/Jasa Pemerintah",
+        ik: "Prinsip PBJ",
+        tag: "ALL",
+        prompt: "Pokja Pemilihan Kota Y melakukan evaluasi yang sama terhadap seluruh Penyedia yang memasukan Penawaran. Hal ini sesuai dengan prinsip pengadaan sebagai berikut....",
+        options: [
+          "Bersaing",
+          "Transparan",
+          "Terbuka",
+          "Adil"
+        ],
+        correctIndex: 3,
+        trikCepat: "Perlakuan dan standar evaluasi yang sama kepada semua peserta = prinsip Adil.",
+        explanation: "Sesuai Pasal 6 huruf f Perpres 16/2018, prinsip Adil berarti memberikan perlakuan yang sama bagi semua calon Penyedia Barang/Jasa dan tidak mengarah untuk memberi keuntungan kepada pihak tertentu."
+      },
+      {
+        id: 71,
+        topic: "Modul 2: Pengantar Pengadaan Barang/Jasa Pemerintah",
+        ik: "Kebijakan PBJ",
+        tag: "ALL",
+        prompt: "Pengguna Anggaran pada Dinas Pendidikan Kabupaten A melakukan identifikasi kebutuhan, dan menyediakan anggaran pengadaan barang/jasa sesuai kebutuhan. Hal ini sesuai dengan Kebijakan Pengadaan Barang/Jasa sebagai berikut....",
+        options: [
+          "Mendorong penggunaan barang/jasa dalam negeri dan Standar Nasional Indonesia (SNI)",
+          "Melaksanakan Pengadaan Barang/Jasa yang lebih transparan, terbuka dan kompetitif",
+          "Meningkatkan kualitas perencanaan Pengadaan Barang/Jasa",
+          "Mengembangkan e-marketplace Pengadaan Barang/Jasa"
+        ],
+        correctIndex: 2,
+        trikCepat: "Identifikasi kebutuhan & penyediaan anggaran sesuai kebutuhan = kebijakan meningkatkan kualitas perencanaan PBJ.",
+        explanation: "Sesuai Pasal 5 huruf a Perpres 16/2018, melakukan identifikasi kebutuhan yang tepat dan menyelaraskannya dengan anggaran merupakan kebijakan meningkatkan kualitas perencanaan Pengadaan Barang/Jasa."
+      },
+      {
+        id: 72,
+        topic: "Modul 4: Melakukan Pemilihan Penyedia PBJ Pemerintah",
+        ik: "Penyusunan Daftar Penyedia Barang/Jasa Pemerintah",
+        tag: "ALL",
+        prompt: "Kementerian ABC menyusun daftar penyedia barang/jasa namun belum mendapatkan pekerjaan, sehingga belum terbukti apakah dapat melaksanakan kewajibannya dengan kinerja yang memuaskan. Penyusunan daftar penyedia tersebut menggunakan kategori penyedia barang/jasa yang disebut sebagai ...",
+        options: [
+          "Prefered Supplier",
+          "Temporary Supplier",
+          "Approve Supplier",
+          "Emergency Supplier"
+        ],
+        correctIndex: 2,
+        trikCepat: "Masuk daftar penyedia tapi belum pernah dapat pekerjaan = Approved Supplier (ditulis Approve Supplier).",
+        explanation: "Approved Supplier merupakan kategori penyedia yang telah lulus proses kualifikasi dan terdaftar dalam daftar penyedia namun belum pernah memperoleh kontrak pekerjaan."
+      },
+      {
+        id: 73,
+        topic: "Modul 2: Pengantar Pengadaan Barang/Jasa Pemerintah",
+        ik: "Pengawasan, Pengaduan, Sanksi & Pelayanan Hukum",
+        tag: "ALL",
+        prompt: "Peserta pemilihan yang tidak setuju pada jawaban sanggah pokja pemilihan pekerjaan konstruksi pembangunan jembatan menyampaikan sanggah banding yang ditujukan kepada....",
+        options: [
+          "Pokja",
+          "KPA",
+          "APIP",
+          "PPK"
+        ],
+        correctIndex: 1,
+        trikCepat: "Sanggah ditujukan ke Pokja; Sanggah Banding (khusus Konstruksi) ditujukan ke KPA.",
+        explanation: "Sesuai Pasal 51 ayat (4) Perpres 16/2018 jo. Perpres 12/2021, Sanggah Banding pada Pekerjaan Konstruksi disampaikan kepada KPA (atau PA apabila tidak ada KPA)."
+      },
+      {
+        id: 74,
+        topic: "Modul 4: Melakukan Pemilihan Penyedia PBJ Pemerintah",
+        ik: "PBJ dengan persyaratan khusus dan/atau spesifik",
+        tag: "ALL",
+        prompt: "Langkah awal yang dilakukan pada Pekerjaan Pembangunan Dinding Penahan Tanah yang harus segera dilaksanakan dalam Penanganan Keadaan Darurat akibat Bencana Tanah Longsor di Provinsi XYZ yaitu ....",
+        options: [
+          "Melakukan perencanaan pengadaan",
+          "Memeriksa lokasi pekerjaan",
+          "Menerbitkan SPPBJ",
+          "Menyerahkan lokasi pekerjaan"
+        ],
+        correctIndex: 1,
+        trikCepat: "Penanganan keadaan darurat (Peraturan LKPP 13/2018): langkah pertama PPK adalah memeriksa lokasi pekerjaan bersama penyedia.",
+        explanation: "Berdasarkan Peraturan LKPP No. 13 Tahun 2018 tentang Pengadaan Barang/Jasa dalam Penanganan Keadaan Darurat, tahapan pelaksanaan dimulai dengan pemeriksaan lokasi pekerjaan oleh PPK bersama penyedia untuk mengidentifikasi kebutuhan penanganan darurat."
+      },
+      {
+        id: 75,
+        topic: "Modul 2: Pengantar Pengadaan Barang/Jasa Pemerintah",
+        ik: "Ketentuan SDM dan Kelembagaan",
+        tag: "ALL",
+        prompt: "Ada 4 (empat) bidang pada UKPBJ:\n1) Bidang yang melaksanakan fungsi pengelolaan PBJ;\n2) Bidang yang melaksanakan fungsi pengelolaan LPSE;\n3) Bidang yang melaksanakan fungsi pembinaan SDM dan kelembagaan PBJ;\n4) Bidang yang melaksanakan fungsi pelaksanaan pendampingan, konsultasi dan/atau bimtek PBJ.\n\nBerikut ini bidang yang dapat digabungkan adalah...",
+        options: [
+          "1 dan 4",
+          "2 dan 3",
+          "2 dan 1",
+          "3 dan 4"
+        ],
+        correctIndex: 3,
+        trikCepat: "Pada struktur UKPBJ, fungsi Pembinaan SDM/Kelembagaan (3) dapat digabung dengan Pendampingan/Konsultasi/Bimtek (4).",
+        explanation: "Sesuai ketentuan kelembagaan UKPBJ (Permendagri No. 112 Tahun 2018), apabila dibentuk 3 bidang/subbagian, fungsi pembinaan SDM dan kelembagaan (3) digabungkan dengan fungsi pendampingan, konsultasi, dan bimtek (4)."
+      },
+      {
+        id: 76,
+        topic: "Modul 3: Melakukan Perencanaan PBJ Pemerintah",
+        ik: "Penyusunan Spesifikasi Teknis & Kerangka Acuan Kerja (KAK)",
+        tag: "EVAL_SALAH",
+        prompt: "Contoh pencantuman spesifikasi teknis yang mendefinisikan fungsi dan kinerja adalah....",
+        options: [
+          "kapasitas ruang penyimpanan 128 GB SSD",
+          "mampu mengangkat beban sebesar 100 ton",
+          "kadar maksimal kandungan zat kimia berbahaya",
+          "menggunakan bahan ramah lingkungan"
+        ],
+        correctIndex: 1,
+        trikCepat: "Spesifikasi fungsi & kinerja fokus pada kemampuan kerja alat saat beroperasi ('mampu mengangkat beban 100 ton').",
+        explanation: "Spesifikasi fungsi dan kinerja merumuskan kemampuan output atau unjuk kerja yang harus dicapai peralatan saat dioperasikan, seperti kemampuan mengangkat beban seberat 100 ton."
+      },
+      {
+        id: 77,
+        topic: "Modul 4: Melakukan Pemilihan Penyedia PBJ Pemerintah",
+        ik: "Penyusunan & Penjelasan Dokumen Pemilihan, Penilaian Kualifikasi, Evaluasi Penawaran, dan Pengelolaan Sanggah",
+        tag: "ALL",
+        prompt: "Hal yang dievaluasi dalam penilaian kualifikasi adalah....",
+        options: [
+          "Konfirmasi status wajib pajak (KSWP)",
+          "Surat penawaran",
+          "Nilai penawaran",
+          "Metode pelaksanaan pekerjaan"
+        ],
+        correctIndex: 0,
+        trikCepat: "Penilaian kualifikasi menilai legalitas & pajak badan usaha (KSWP, NIB, SBU, pengalaman); opsi lain adalah evaluasi penawaran.",
+        explanation: "Konfirmasi Status Wajib Pajak (KSWP) merupakan persyaratan kualifikasi administrasi/legalitas pelaku usaha, sedangkan surat penawaran, nilai penawaran, dan metode pelaksanaan merupakan bagian dari evaluasi penawaran."
+      },
+      {
+        id: 78,
+        topic: "Modul 4: Melakukan Pemilihan Penyedia PBJ Pemerintah",
+        ik: "Negosiasi dalam PBJ",
+        tag: "EVAL_SALAH",
+        prompt: "PPK Provinsi Kokoh Jaya melakukan negosiasi dalam melaksanakan pengadaan Meubelair dengan tujuan sebagai berikut....",
+        options: [
+          "untuk memperbaiki tawaran saat ini",
+          "Untuk mengembangkan lingkup pekerjaan pada kontrak dan memperdalam pemahaman antara pihak-pihak",
+          "untuk mengeksplorasi kondisi yang tidak biasa atau kompleks yang muncul",
+          "ketika risiko substansial teridentifikasi dalam pengadaan dan para pihak mencari cara untuk mengurangi atau mentransfer paparan risiko"
+        ],
+        correctIndex: 0,
+        trikCepat: "Negosiasi pengadaan barang standar (meubelair) bertujuan memperbaiki penawaran harga/layanan saat ini.",
+        explanation: "Sesuai Modul Melakukan Pemilihan Penyedia PBJP LKPP, negosiasi pada pengadaan barang standar bertujuan memperoleh perbaikan tawaran saat ini agar lebih efisien tanpa menurunkan kualitas."
+      },
+      {
+        id: 79,
+        topic: "Modul 5: Mengelola Kontrak PBJ Pemerintah",
+        ik: "Pembentukan Tim Pengelola Kontrak",
+        tag: "ALL",
+        prompt: "Tim yang bertugas membantu PPK dalam pengelolaan kontrak secara administrasi/keuangan adalah...",
+        options: [
+          "Tenaga Ahli",
+          "Tim Pendukung",
+          "Tim Teknis",
+          "Tim Ahli"
+        ],
+        correctIndex: 1,
+        trikCepat: "Administrasi & keuangan = Tim Pendukung; teknis lapangan = Tim Teknis.",
+        explanation: "Sesuai Pasal 11 ayat (3) Perpres 16/2018 jo. Perpres 12/2021, Tim Pendukung bertugas membantu PPK dalam pengelolaan urusan administrasi dan keuangan kontrak."
+      },
+      {
+        id: 80,
+        topic: "Modul 4: Melakukan Pemilihan Penyedia PBJ Pemerintah",
+        ik: "Penyusunan & Penjelasan Dokumen Pemilihan, Penilaian Kualifikasi, Evaluasi Penawaran, dan Pengelolaan Sanggah",
+        tag: "ALL",
+        prompt: "Peserta pemilihan pada tender pengadaan pemeliharaan prasarana teknologi informasi dan komunikasi senilai Rp1 Miliar pada Pusat Data dan Informasi Kementerian ABC mengajukan sanggah dan sanggah dinyatakan benar oleh Pokja Pemilihan. Tindak lanjut yang paling tepat yaitu....",
+        options: [
+          "Pokja Pemilihan menerbitkan SPPBJ",
+          "Pokja Pemilihan mencairkan jaminan penawaran",
+          "Pokja Pemilihan melakukan evaluasi ulang, pemasukan dokumen penawaran ulang, atau pemilihan Penyedia ulang",
+          "Pokja Pemilihan melanjutkan proses pemilihan penyedia"
+        ],
+        correctIndex: 2,
+        trikCepat: "Jika sanggah dinyatakan benar, tindak lanjutnya: evaluasi ulang, pemasukan penawaran ulang, atau pemilihan ulang.",
+        explanation: "Berdasarkan Peraturan LKPP No. 12 Tahun 2021, apabila sanggah dinyatakan benar oleh Pokja Pemilihan, Pokja melakukan evaluasi ulang, pemasukan dokumen penawaran ulang, atau pemilihan penyedia ulang."
+      },
+      {
+        id: 81,
+        topic: "Modul 4: Melakukan Pemilihan Penyedia PBJ Pemerintah",
+        ik: "Reviu terhadap Dokumen Persiapan PBJ",
+        tag: "EVAL_SALAH",
+        prompt: "Dalam hal hasil reviu dokumen persiapan pengadaan terdapat beberapa hal yang perlu dilakukan perubahan, maka....",
+        options: [
+          "Pokja melakukan perbaikan dokumen persiapan pengadaan",
+          "PPK mengusulkan kepada Pokja untuk dilakukan perubahan.",
+          "Pokja mengusulkan kepada APIP untuk dilakukan perubahan.",
+          "Pokja mengusulkan kepada PPK untuk dilakukan perubahan."
+        ],
+        correctIndex: 3,
+        trikCepat: "Pemilik dokumen persiapan adalah PPK → Pokja tidak boleh mengubah sendiri, melainkan mengusulkan perubahan kepada PPK.",
+        explanation: "Sesuai Lampiran Peraturan LKPP No. 12 Tahun 2021, apabila dalam reviu dokumen persiapan terdapat hal yang perlu diubah, Pokja Pemilihan mengusulkan kepada PPK untuk dilakukan perubahan."
+      },
+      {
+        id: 82,
+        topic: "Modul 3: Melakukan Perencanaan PBJ Pemerintah",
+        ik: "Strategi Pengadaan, Pemaketan & Cara Pengadaan",
+        tag: "EVAL_SALAH",
+        prompt: "PPK menentukan cara pengadaan barang/jasa, apakah melalui penyedia atau pengadaan secara swakelola. Berikut ini contoh pengadaan yang dapat dilakukan secara swakelola adalah....",
+        options: [
+          "Pengadaan laptop pegawai.",
+          "Pemeliharaan kendaraan tempur.",
+          "Pengadaan ATK kantor.",
+          "Pembangunan gedung kantor."
+        ],
+        correctIndex: 1,
+        trikCepat: "Pekerjaan rahasia/khusus instansi seperti pemeliharaan kendaraan tempur/alutsista = Swakelola (Pasal 18).",
+        explanation: "Sesuai Pasal 18 ayat (2) Perpres 16/2018 beserta penjelasannya, pekerjaan yang bersifat rahasia atau membutuhkan keahlian khusus internal instansi seperti pemeliharaan kendaraan tempur dapat dilakukan secara Swakelola."
+      },
+      {
+        id: 83,
+        topic: "Modul 3: Melakukan Perencanaan PBJ Pemerintah",
+        ik: "Identifikasi/Reviu Kebutuhan & Penetapan Barang/Jasa",
+        tag: "ALL",
+        prompt: "Dinas PU Kota DEF akan melakukan identifikasi kebutuhan untuk pekerjaan Konstruksi. Dalam penyusunan identifikasi kebutuhan pekerjaan konstruksi, maka perlu memperhatikan hal-hal berikut, antara lain....",
+        options: [
+          "Kontrak Pekerjaan Konstruksi",
+          "Kompleksitas pekerjaan konstruksi: standar/sederhana, tidak sederhana dan kompleks",
+          "Rencana Anggaran Biaya Pengadaan Pekerjaan Konstruksi",
+          "Dokumen Pengadaan Pekerjaan Konstruksi"
+        ],
+        correctIndex: 1,
+        trikCepat: "Identifikasi kebutuhan Pekerjaan Konstruksi memperhatikan tingkat kompleksitas (sederhana, tidak sederhana, kompleks).",
+        explanation: "Berdasarkan Peraturan LKPP No. 11 Tahun 2021, identifikasi kebutuhan pekerjaan konstruksi memperhatikan kompleksitas pekerjaan (sederhana, tidak sederhana, kompleks), waktu penyelesaian, dan pembebasan lahan."
+      },
+      {
+        id: 84,
+        topic: "Modul 6: Mengelola Pengadaan Secara Swakelola",
+        ik: "Persiapan Swakelola",
+        tag: "ALL",
+        prompt: "Pelaksanaan pencarian design terbaik sebuah gedung pemerintah dilaksanakan dengan pendekatan sayembara. Sayembara ini dilaksanakan kerja sama dengan Ikatan Arsitek Indonesia. Total penyelenggara swakelola adalah 34 orang terdiri dari 10 tim persiapan, 20 tim pelaksana dan 4 tim pengawas. Dalam pelaksanaannya membutuhkan tenaga ahli yang memahami tentang sejarah budaya, maka jumlah tenaga ahli tersebut maksimal sebesar....",
+        options: [
+          "1 orang",
+          "17 orang",
+          "10 orang",
+          "2 orang"
+        ],
+        correctIndex: 2,
+        trikCepat: "Swakelola Tipe III (Ikatan Arsitek Indonesia): tenaga ahli maksimal 50% × Tim Pelaksana = 50% × 20 = 10 orang.",
+        explanation: "Pada Swakelola Tipe III dengan organisasi profesi/Ormas (Ikatan Arsitek Indonesia), jumlah tenaga ahli dari luar paling banyak 50% dari jumlah anggota Tim Pelaksana (50% × 20 orang = 10 orang)."
+      },
+      {
+        id: 85,
+        topic: "Modul 3: Melakukan Perencanaan PBJ Pemerintah",
+        ik: "Identifikasi/Reviu Kebutuhan & Penetapan Barang/Jasa",
+        tag: "EVAL_SALAH",
+        prompt: "PPK pada kementerian A melakukan identifikasi kebutuhan pengadaan kendaraan dinas tahun 2024. Aspek yang perlu diperhatikan dalam melakukan identifikasi kebutuhan tersebut adalah....",
+        options: [
+          "Jumlah tenaga ahli",
+          "Jumlah produsen",
+          "Keinginan dari PA/KPA",
+          "Jadwal kebutuhan"
+        ],
+        correctIndex: 3,
+        trikCepat: "Identifikasi kebutuhan Barang (kendaraan dinas) memperhatikan jenis, fungsi, kapasitas, jumlah, lokasi, & jadwal kebutuhan.",
+        explanation: "Sesuai Peraturan LKPP No. 11 Tahun 2021, identifikasi kebutuhan pengadaan Barang memperhatikan jenis, fungsi, ukuran/kapasitas, jumlah, lokasi penggunaan, dan jadwal kebutuhan barang."
+      },
+      {
+        id: 86,
+        topic: "Modul 6: Mengelola Pengadaan Secara Swakelola",
+        ik: "Pengendalian Swakelola",
+        tag: "ALL",
+        prompt: "Aspek yang diawasi dalam pengawasan pekerjaan swakelola tipe IV yang dilaksanakan oleh Tim Pengawas adalah....",
+        options: [
+          "pengawasan teknis, administrasi dan keuangan",
+          "hanya pemeriksaan hasil pekerjaan",
+          "hanya pengawasan substansi pekerjaan",
+          "hanya pengawasan administrasi dan keuangan"
+        ],
+        correctIndex: 0,
+        trikCepat: "3 Pilar Pengawasan Swakelola oleh Tim Pengawas = Teknis, Administrasi, dan Keuangan.",
+        explanation: "Sesuai Pasal 47 dan Peraturan LKPP No. 3 Tahun 2021, Tim Pengawas Swakelola bertugas melaksanakan pengawasan teknis, administrasi, dan keuangan sejak persiapan hingga serah terima."
+      },
+      {
+        id: 87,
+        topic: "Modul 2: Pengantar Pengadaan Barang/Jasa Pemerintah",
+        ik: "Pengawasan, Pengaduan, Sanksi & Pelayanan Hukum",
+        tag: "EVAL_SALAH",
+        prompt: "Pada proses pencantuman katalog terdapat penyedia yang menayangkan produk dalam negeri dengan sertifikat tingkat komponen dalam negeri yang tidak sesuai dengan daftar inventarisasi Barang/jasa produksi dalam negeri yang diterbitkan oleh Kementerian Perindustrian, sehingga penyedia tersebut akan dikenakan sanksi administrasi. Sanksi yang BUKAN termasuk sebagai sanksi administrasi tersebut adalah ....",
+        options: [
+          "Penghentian dalam sistem transaksi E-purchasing",
+          "Pemberian surat peringatan",
+          "penurunan pencantuman Penyedia",
+          "Sanksi Daftar hitam"
+        ],
+        correctIndex: 3,
+        trikCepat: "Sanksi pelanggaran Katalog (Pasal 80): Surat Peringatan, Penghentian E-purchasing, Penurunan Pencantuman — BUKAN Daftar Hitam.",
+        explanation: "Berdasarkan Pasal 80 Perpres 16/2018 jo. Perpres 12/2021, sanksi pelanggaran pencantuman katalog meliputi surat peringatan, penghentian sementara transaksi E-purchasing, dan penurunan pencantuman dari katalog—tidak termasuk Sanksi Daftar Hitam."
+      },
+      {
+        id: 88,
+        topic: "Modul 5: Mengelola Kontrak PBJ Pemerintah",
+        ik: "Perumusan Kontrak PBJ",
+        tag: "EVAL_SALAH",
+        prompt: "Tahapan dalam pembuatan kontrak yang benar adalah sebagai berikut....",
+        options: [
+          "Pokok perjanjian - perumusan kontrak - finalisasi kontrak - penandatanganan kontrak",
+          "Pokok perjanjian - syarat syarat umum kontrak - SPPBJ - finalisasi kontrak",
+          "Rancangan kontrak - penetapan SPPBJ- finalisasi kontrak - penandatanganan kontrak",
+          "Rancangan kontrak - penetapan SPPBJ - dokumen pengadaan - penandatanganan kontrak"
+        ],
+        correctIndex: 2,
+        trikCepat: "Urutan Kontrak: Rancangan kontrak → Penetapan SPPBJ → Finalisasi kontrak → Penandatanganan kontrak.",
+        explanation: "Proses perikatan dimulai dari penyusunan Rancangan Kontrak, penerbitan SPPBJ setelah penetapan pemenang, Finalisasi Kontrak pada rapat persiapan penandatanganan kontrak, hingga Penandatanganan Kontrak."
+      },
+      {
+        id: 89,
+        topic: "Modul 3: Melakukan Perencanaan PBJ Pemerintah",
+        ik: "Strategi Pengadaan, Pemaketan & Cara Pengadaan",
+        tag: "EVAL_SALAH",
+        prompt: "Konsolidasi pengadaan merupakan strategi menggabungkan beberapa paket pengadaan yang sejenis dalam satu kali pelaksanaan pengadaan. Konsolidasi pengadaan dapat dilakukan oleh....",
+        options: [
+          "KPA/PPK pada tahap perencanaan.",
+          "PPK/UKPBJ pada tahap pemilihan.",
+          "PPK/PA pada tahap persiapan pemilihan",
+          "KPA/PA pada persiapan pengadaan."
+        ],
+        correctIndex: 0,
+        trikCepat: "Konsolidasi (Pasal 21): Perencanaan oleh PA/KPA/PPK; Persiapan pengadaan oleh PPK; Persiapan pemilihan oleh UKPBJ.",
+        explanation: "Sesuai Pasal 21 ayat (1) Perpres 16/2018 jo. Perpres 12/2021, konsolidasi pengadaan barang/jasa dilakukan pada tahap perencanaan pengadaan oleh PA/KPA dan/atau PPK."
+      },
+      {
+        id: 90,
+        topic: "Modul 4: Melakukan Pemilihan Penyedia PBJ Pemerintah",
+        ik: "Penyusunan & Penjelasan Dokumen Pemilihan, Penilaian Kualifikasi, Evaluasi Penawaran, dan Pengelolaan Sanggah",
+        tag: "ALL",
+        prompt: "Perusahaan XYZ mengajukan sanggah karena kalah dalam tender pengadaan alat pertanian di Dinas Pertanian Kota ABC. Pelaku Pengadaan Barang/Jasa Pemerintah yang berwenang menjawab sanggahan Perusahaan XYZ yaitu....",
+        options: [
+          "Kelompok Kerja Pemilihan",
+          "Kuasa Pengguna Anggaran (KPA)",
+          "Pengguna Anggaran (PA)",
+          "Pejabat Pembuat Komitmen (PPK)"
+        ],
+        correctIndex: 0,
+        trikCepat: "Sanggah peserta tender dijawab secara tertulis oleh Kelompok Kerja (Pokja) Pemilihan.",
+        explanation: "Sesuai Pasal 13 ayat (1) huruf b dan Pasal 50 ayat (3) Perpres 16/2018, Kelompok Kerja Pemilihan berwenang menjawab sanggahan yang diajukan oleh peserta tender/seleksi."
+      },
+      {
+        id: 91,
+        topic: "Modul 4: Melakukan Pemilihan Penyedia PBJ Pemerintah",
+        ik: "Reviu terhadap Dokumen Persiapan PBJ",
+        tag: "ALL",
+        prompt: "Reviu dokumen persiapan pengadaan dilakukan terhadap hal-hal berikut....",
+        options: [
+          "Spek tek/KAK, HPS, Kontrak, Dokumen Anggaran Belanja, ID Paket RUP, Waktu pemilihan barang/jasa, analisa pasar, Uraian pekerjaan,identifikasi bahaya dan penetapan resiko (bila diperlukan)",
+          "Spektek/KAK, HPS, Kontrak, Dokumen Anggaran Belanja, ID Paket RUP, Waktu penggunaan barang/jasa, analisa pasar, Uraian pekerjaan,identifikasi bahaya dan penetapan resiko (bila diperlukan)",
+          "Spek tek/KAK, HPS, Rancangan Kontrak, Dokumen Anggaran Belanja, ID Paket RUP, Waktu penggunaan barang/jasa, analisa pasar, Uraian pekerjaan,identifikasi bahaya dan penetapan resiko (bila diperlukan)",
+          "Spek tek/KAK, HPS, Rancangan Kontrak, Dokumen Anggaran Belanja, ID Paket RUP, Waktu pemilihan barang/jasa, analisa pasar, Uraian pekerjaan,identifikasi bahaya dan penetapan resiko (bila diperlukan)"
+        ],
+        correctIndex: 2,
+        trikCepat: "Cek 2 kata kunci wajib: 'Rancangan Kontrak' (bukan Kontrak) & 'Waktu penggunaan barang/jasa' (bukan waktu pemilihan).",
+        explanation: "Sesuai Lampiran Peraturan LKPP No. 12 Tahun 2021, Pokja Pemilihan mereviu Spektek/KAK, HPS, Rancangan Kontrak, Dokumen Anggaran Belanja, ID Paket RUP, Waktu penggunaan barang/jasa, analisis pasar, serta uraian pekerjaan dan identifikasi bahaya/risiko."
+      },
+      {
+        id: 92,
+        topic: "Modul 4: Melakukan Pemilihan Penyedia PBJ Pemerintah",
+        ik: "Penyusunan & Penjelasan Dokumen Pemilihan, Penilaian Kualifikasi, Evaluasi Penawaran, dan Pengelolaan Sanggah",
+        tag: "ALL",
+        prompt: "Pokja Pemilihan XYZ melakukan evaluasi penawaran untuk pekerjaan kajian pengembangan Sumber Daya Manusia yang ruang lingkup, jenis tenaga ahli dan waktu penyelesaian pekerjaan dapat diuraikan dengan pasti dalam KAK yaitu...",
+        options: [
+          "Biaya Terendah",
+          "Pagu Anggaran",
+          "Kualitas",
+          "Kualitas dan Biaya"
+        ],
+        correctIndex: 3,
+        trikCepat: "Konsultansi ruang lingkup, tenaga ahli, & waktu dapat diuraikan pasti dalam KAK = Kualitas dan Biaya (Pasal 42).",
+        explanation: "Sesuai Pasal 42 ayat (2) Perpres 16/2018, metode evaluasi Kualitas dan Biaya digunakan apabila ruang lingkup, jenis tenaga ahli, dan waktu penyelesaian pekerjaan dapat diuraikan dengan pasti dalam KAK."
+      },
+      {
+        id: 93,
+        topic: "Modul 4: Melakukan Pemilihan Penyedia PBJ Pemerintah",
+        ik: "Penyusunan & Penjelasan Dokumen Pemilihan, Penilaian Kualifikasi, Evaluasi Penawaran, dan Pengelolaan Sanggah",
+        tag: "ALL",
+        prompt: "Berikut ini yang BUKAN merupakan tujuan penyusunan dokumen pemilihan adalah....",
+        options: [
+          "Memberikan informasi yang lengkap tentang tata cara pelaksanaan proses pemilihan penyedia barang/jasa",
+          "Memberikan informasi hasil reviu dokumen persiapan pemilihan penyedia barang/jasa",
+          "Menyediakan acuan bagi peserta pemilihan penyedia barang/jasa untuk menyusun penawaran",
+          "Memberikan informasi yang lengkap tentang ketentuan ketentuan pelaksanaan pekerjaan"
+        ],
+        correctIndex: 1,
+        trikCepat: "Hasil reviu dokumen persiapan adalah berita acara internal Pokja-PPK, BUKAN tujuan Dokumen Pemilihan.",
+        explanation: "Dokumen Pemilihan disusun sebagai pedoman tata cara pemilihan, acuan penyusunan penawaran bagi peserta, serta informasi ketentuan pelaksanaan pekerjaan, bukan memuat berita acara hasil reviu dokumen persiapan."
+      },
+      {
+        id: 94,
+        topic: "Modul 2: Pengantar Pengadaan Barang/Jasa Pemerintah",
+        ik: "Definisi PBJ",
+        tag: "ALL",
+        prompt: "Pengadaan Barang/Jasa adalah kegiatan Pengadaan Barang/Jasa oleh Kementerian/Lembaga/Perangkat Daerah/Institusi Lainnya/Pemerintah Desa yang dibiayai oleh APBN/APBD/APBDesa yang prosesnya adalah sejak ....",
+        options: [
+          "Identifikasi kebutuhan sampai dengan Penandatanganan Kontrak",
+          "Identifikasi Kebutuhan sampai dengan Serah Terima Hasil Pekerjaan",
+          "Perencanaan sampai dengan Serah Terima Hasil Pekerjaan",
+          "Identifikasi kebutuhan sampai dengan Pemeriksaan Hasil Pekerjaan"
+        ],
+        correctIndex: 1,
+        trikCepat: "Definisi PBJ (Pasal 1 angka 1): sejak Identifikasi Kebutuhan sampai dengan Serah Terima Hasil Pekerjaan.",
+        explanation: "Sesuai Pasal 1 angka 1 Perpres 16/2018 beserta perubahannya, proses PBJ dimulai sejak identifikasi kebutuhan sampai dengan serah terima hasil pekerjaan."
+      },
+      {
+        id: 95,
+        topic: "Modul 5: Mengelola Kontrak PBJ Pemerintah",
+        ik: "Serah Terima Hasil PBJ",
+        tag: "ALL",
+        prompt: "Setelah dilakukan pengajuan kepada PPK oleh penyedia untuk serah terima, maka langkah selanjutnya yang dilakukan adalah....",
+        options: [
+          "Penandatangan Berita Acara Hasil Pekerjaan",
+          "Serah terima dengan PPK",
+          "Serah terima ke PA/KPA",
+          "Pemeriksaan Hasil Pekerjaan oleh PPK"
+        ],
+        correctIndex: 3,
+        trikCepat: "Alur Serah Terima (Pasal 57): Penyedia ajukan tertulis → PPK lakukan Pemeriksaan Hasil Pekerjaan → BAST.",
+        explanation: "Sesuai Pasal 57 ayat (1) dan (2) Perpres 16/2018 jo. Perpres 12/2021, setelah pekerjaan selesai dan penyedia mengajukan permintaan secara tertulis kepada PPK, PPK melakukan pemeriksaan terhadap hasil pekerjaan sebelum penandatanganan BAST."
+      },
+      {
+        id: 96,
+        topic: "Modul 3: Melakukan Perencanaan PBJ Pemerintah",
+        ik: "Identifikasi/Reviu Kebutuhan & Penetapan Barang/Jasa",
+        tag: "ALL",
+        prompt: "Pengadaan dalam rangka penyusunan studi kelayakan pembangunan bendungan termasuk dalam jenis pengadaan....",
+        options: [
+          "jasa konsultansi",
+          "pekerjaan konstruksi",
+          "jasa lainnya",
+          "barang"
+        ],
+        correctIndex: 0,
+        trikCepat: "Studi kelayakan (Feasibility Study), DED, perencanaan & pengawasan = Jasa Konsultansi.",
+        explanation: "Penyusunan studi kelayakan (feasibility study) merupakan layanan profesional keahlian olah pikir (brainware) sehingga diklasifikasikan sebagai Jasa Konsultansi."
+      },
+      {
+        id: 97,
+        topic: "Modul 4: Melakukan Pemilihan Penyedia PBJ Pemerintah",
+        ik: "Negosiasi dalam PBJ",
+        tag: "EVAL_SALAH",
+        prompt: "Para pihak yang terlibat dalam negosiasi teknis dan biaya pada proses Pengadaan Barang/Jasa yaitu....",
+        options: [
+          "PPK sebelum penandatangan kontrak melakukan negosiasi bila perlu dilakukan perubahan rancangan kontrak",
+          "Pejabat Pengadaan pada proses Penunjukan Langsung Jasa Konsultan dibawah Rp200.000.000,00",
+          "Pokja Pemilihan pada proses tender dengan metode sistem nilai dapat dilakukan negosiasi teknis dan biaya",
+          "Penerima kuasa dari Direktur Utama yang nama penerima kuasanya tercantum dalam akta pendirian anggaran dasar"
+        ],
+        correctIndex: 3,
+        trikCepat: "Wakil penyedia yang sah bernegosiasi: Direksi atau penerima kuasa yang namanya tercantum dalam akta pendirian/anggaran dasar.",
+        explanation: "Sesuai Peraturan LKPP No. 12 Tahun 2021, pihak yang sah mewakili penyedia dalam klarifikasi dan negosiasi teknis serta biaya adalah pimpinan perusahaan atau penerima kuasa yang namanya tercantum dalam akta pendirian/anggaran dasar."
+      },
+      {
+        id: 98,
+        topic: "Modul 5: Mengelola Kontrak PBJ Pemerintah",
+        ik: "Evaluasi Kinerja Penyedia PBJ",
+        tag: "ALL",
+        prompt: "Pekerjaan pembangunan gedung sekolah SMA Negeri di kecamatan Matraman Jakarta Timur dengan durasi masa pemeliharaan dari bulan April sampai dengan Oktober 2023. Pada saat masa pemeliharaan, penyedia lambat untuk merespon konfirmasi dari pemilik pekerjaan, maka aspek yang dinilai untuk evaluasi kinerja penyedia adalah...",
+        options: [
+          "Kualitas",
+          "Biaya",
+          "Layanan",
+          "Waktu"
+        ],
+        correctIndex: 2,
+        trikCepat: "Kecepatan respon/komunikasi penyedia saat masa pemeliharaan = aspek Layanan (bobot 20%).",
+        explanation: "Sesuai Peraturan LKPP No. 4 Tahun 2021, aspek Layanan menilai tingkat respon (responsiveness) dan komunikasi penyedia dalam menanggapi permintaan/konfirmasi PPK, termasuk selama masa pemeliharaan."
+      },
+      {
+        id: 99,
+        topic: "Modul 2: Pengantar Pengadaan Barang/Jasa Pemerintah",
+        ik: "Tujuan PBJ",
+        tag: "PERPRES_46",
+        prompt: "Salah satu tujuan pengadaan barang/jasa pemerintah adalah meningkatkan peran pelaku usaha nasional. Strategi pengadaan yang dilakukan adalah....",
+        options: [
+          "Memperkuat SDM dan kelembagaan pengadaan.",
+          "Menyelenggarakan fungsi LPSE untuk semua jenis pengadaan.",
+          "Mendorong inovasi pengadaan barang/jasa.",
+          "Mengalokasikan paling sedikit 40% dari anggaran belanja untuk penggunaan produk usaha mikro, kecil dan/atau koperasi."
+        ],
+        correctIndex: 3,
+        trikCepat: "Strategi tujuan meningkatkan peran pelaku usaha nasional = alokasi minimal 40% anggaran untuk produk UMK & Koperasi.",
+        explanation: "Pengalokasian paling sedikit 40% dari nilai anggaran belanja barang/jasa untuk penggunaan produk usaha mikro, usaha kecil, dan koperasi dalam negeri merupakan strategi utama mendukung tujuan peningkatan peran pelaku usaha nasional."
+      },
+      {
+        id: 100,
+        topic: "Modul 2: Pengantar Pengadaan Barang/Jasa Pemerintah",
+        ik: "Ketentuan SDM dan Kelembagaan",
+        tag: "ALL",
+        prompt: "UKPBJ merupakan unit yang menjadi pusat keunggulan pengadaan barang/jasa. Berikut ini bidang pada UKPBJ yang melakukan fungsi pengelolaan sistem informasi pengadaan barang/jasa yaitu....",
+        options: [
+          "pengelolaan pengadaan barang/jasa",
+          "pendampingan, konsultasi dan bimtek.",
+          "pengelolaan LPSE",
+          "pembinaan SDM dan kelembagaan"
+        ],
+        correctIndex: 2,
+        trikCepat: "Sistem informasi pengadaan & infrastrukturnya dikelola oleh bidang Pengelolaan LPSE.",
+        explanation: "Bidang Pengelolaan Layanan Pengadaan Secara Elektronik (LPSE) pada UKPBJ menyelenggarakan fungsi pengelolaan sistem informasi pengadaan barang/jasa beserta infrastrukturnya."
+      }
+    ];
+
+    // =========================================================================
+    // STATE APLIKASI & PENYIMPANAN LOCALSTORAGE
+    // =========================================================================
+    const STORAGE_KEY_HISTORY = 'pbj_level1_exam_history_shuhudch_v2';
+
+    const appState = {
+      selectedMode: 'cbt',      // 'cbt' | 'practice'
+      selectedCount: 100,       // 10 | 25 | 50 | 75 | 100 | 'ALL'
+      selectedTopic: 'ALL',
+      selectedSource: 'ALL',
+
+      // State Sesi Aktif
+      sessionQuestions: [],
+      userAnswers: {},
+      flaggedQuestions: {},
+      currentIndex: 0,
+      navFilter: 'ALL',
+      reviewFilter: 'ALL',
+
+      // Timer
+      totalSeconds: 0,
+      remainingSeconds: 0,
+      timerInterval: null,
+      startTimeTimestamp: null,
+      elapsedSeconds: 0
+    };
+
+    // =========================================================================
+    // INISIALISASI HALAMAN BERANDA
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('totalBankBadge').textContent = QUESTION_BANK.length;
+      renderTopicDistribution();
+      renderCheatSheet();
+      updateFilteredCount();
+      renderStatsAndHistory();
+    });
+
+    /**
+     * Menampilkan distribusi soal per modul sesuai komposisi infografis LKPP
+     */
+    function renderTopicDistribution() {
+      const container = document.getElementById('topicDistributionList');
+      const actualCounts = {};
+      QUESTION_BANK.forEach(q => {
+        actualCounts[q.topic] = (actualCounts[q.topic] || 0) + 1;
+      });
+
+      container.innerHTML = MODULE_SCHEMA.map(m => {
+        const bankCount = actualCounts[m.topic] || 0;
+        return `
+          <div class="flex items-center justify-between py-1.5 border-b border-slate-100 last:border-0 gap-2">
+            <div class="min-w-0">
+              <div class="text-slate-800 font-semibold truncate">${m.shortName}</div>
+              <div class="text-[11px] text-slate-400">Bobot Resmi: ${m.officialWeight} (${m.officialQuota} soal)</div>
+            </div>
+            <span class="px-2.5 py-1 rounded-md bg-blue-50 text-blue-700 font-bold shrink-0">
+              ${bankCount} soal
+            </span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /**
+     * Merender konten Modal Contekan & Trik Cepat
+     */
+    function renderCheatSheet() {
+      const container = document.getElementById('cheatSheetContent');
+      container.innerHTML = CHEAT_SHEET_DATA.map(mod => `
+        <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-2">
+          <h5 class="font-extrabold text-slate-900 text-sm border-b border-slate-200 pb-1.5">
+            ${mod.title}
+          </h5>
+          <ul class="list-disc pl-5 space-y-1.5 text-slate-700 leading-relaxed">
+            ${mod.items.map(item => `<li>${item}</li>`).join('')}
+          </ul>
+        </div>
+      `).join('');
+    }
+
+    function openCheatSheetModal() {
+      document.getElementById('cheatSheetModal').classList.remove('hidden');
+    }
+
+    function closeCheatSheetModal() {
+      document.getElementById('cheatSheetModal').classList.add('hidden');
+    }
+
+    /**
+     * Preset Standar Ujian LKPP (100 Soal • 120 Menit • Passing Grade 65)
+     */
+    function applyOfficialPreset() {
+      document.getElementById('topicFilter').value = 'ALL';
+      document.getElementById('sourceFilter').value = 'ALL';
+      selectMode('cbt');
+      selectCount(100);
+      showToast('Preset Ujian Resmi LKPP diterapkan: 100 Soal • 120 Menit • PG 65.', 'info');
+    }
+
+    /**
+     * Memilih mode ujian (Simulasi CBT vs Latihan & Contekan)
+     */
+    function selectMode(mode) {
+      appState.selectedMode = mode;
+      const cbtBtn = document.getElementById('modeBtnCbt');
+      const pracBtn = document.getElementById('modeBtnPractice');
+
+      if (mode === 'cbt') {
+        cbtBtn.className = 'text-left p-4 rounded-xl border-2 border-blue-600 bg-blue-50/70 transition relative';
+        cbtBtn.querySelector('span.w-4').className = 'w-4 h-4 rounded-full bg-blue-600 flex items-center justify-center';
+        cbtBtn.querySelector('span.w-4').innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-white"></span>';
+
+        pracBtn.className = 'text-left p-4 rounded-xl border-2 border-slate-200 hover:border-slate-300 bg-white transition relative';
+        pracBtn.querySelector('span.w-4').className = 'w-4 h-4 rounded-full border-2 border-slate-300 flex items-center justify-center';
+        pracBtn.querySelector('span.w-4').innerHTML = '';
+      } else {
+        pracBtn.className = 'text-left p-4 rounded-xl border-2 border-blue-600 bg-blue-50/70 transition relative';
+        pracBtn.querySelector('span.w-4').className = 'w-4 h-4 rounded-full bg-blue-600 flex items-center justify-center';
+        pracBtn.querySelector('span.w-4').innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-white"></span>';
+
+        cbtBtn.className = 'text-left p-4 rounded-xl border-2 border-slate-200 hover:border-slate-300 bg-white transition relative';
+        cbtBtn.querySelector('span.w-4').className = 'w-4 h-4 rounded-full border-2 border-slate-300 flex items-center justify-center';
+        cbtBtn.querySelector('span.w-4').innerHTML = '';
+      }
+    }
+
+    /**
+     * Memilih jumlah soal
+     */
+    function selectCount(count) {
+      appState.selectedCount = count;
+      document.querySelectorAll('.count-btn').forEach(btn => {
+        const val = btn.getAttribute('data-count');
+        if (String(val) === String(count)) {
+          btn.className = 'count-btn py-2.5 px-2 rounded-xl border-2 border-blue-600 bg-blue-50 text-xs sm:text-sm font-bold text-blue-700 transition';
+        } else {
+          btn.className = 'count-btn py-2.5 px-2 rounded-xl border border-slate-200 text-xs sm:text-sm font-bold text-slate-700 hover:bg-slate-50 transition';
+        }
+      });
+      updateFilteredCount();
+    }
+
+    /**
+     * Mengambil daftar soal sesuai filter Modul dan Fokus Latihan
+     */
+    function getFilteredQuestions() {
+      const topic = document.getElementById('topicFilter').value;
+      const focus = document.getElementById('sourceFilter').value;
+      appState.selectedTopic = topic;
+      appState.selectedSource = focus;
+
+      return QUESTION_BANK.filter(q => {
+        const matchTopic = topic === 'ALL' || q.topic === topic;
+        const matchFocus = focus === 'ALL' || (q.tag && q.tag.includes(focus));
+        return matchTopic && matchFocus;
+      });
+    }
+
+    /**
+     * Memperbarui label jumlah soal tersedia dan estimasi waktu pengerjaan (100 soal = 120 menit)
+     */
+    function updateFilteredCount() {
+      const filtered = getFilteredQuestions();
+      document.getElementById('filteredCountLabel').textContent = filtered.length;
+
+      const actualCount = appState.selectedCount === 'ALL'
+        ? filtered.length
+        : Math.min(Number(appState.selectedCount), filtered.length);
+
+      // Standar resmi LKPP: 100 soal = 120 menit (1.2 menit per soal)
+      const estMinutes = Math.ceil(actualCount * 1.2);
+      document.getElementById('durationPreview').innerHTML = `
+        Estimasi durasi: <strong class="text-slate-700">${estMinutes} menit</strong> (${actualCount} soal × 1,2 menit • Standar 100 soal = 120 menit) • Urutan soal & posisi opsi A–D diacak otomatis.
+      `;
+    }
+
+    // =========================================================================
+    // ALGORITMA PENGACAKAN CERDAS (FISHER-YATES SHUFFLE)
+    // =========================================================================
+    function fisherYatesShuffle(array) {
+      const arr = [...array];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    /**
+     * Mengacak urutan soal dan posisi pilihan ganda (A, B, C, D) tanpa mengubah kunci jawaban
+     */
+    function prepareShuffledSession(rawQuestions, limitCount) {
+      const shuffledPool = fisherYatesShuffle(rawQuestions);
+      const sliced = limitCount === 'ALL' ? shuffledPool : shuffledPool.slice(0, limitCount);
+
+      return sliced.map((q, idx) => {
+        const indexedOptions = q.options.map((text, optIdx) => ({
+          text,
+          isCorrect: optIdx === q.correctIndex
+        }));
+        const shuffledOptions = fisherYatesShuffle(indexedOptions);
+        const newCorrectIndex = shuffledOptions.findIndex(o => o.isCorrect);
+
+        return {
+          sessionNumber: idx + 1,
+          id: q.id,
+          topic: q.topic,
+          ik: q.ik,
+          prompt: q.prompt,
+          options: shuffledOptions.map(o => o.text),
+          correctIndex: newCorrectIndex,
+          trikCepat: q.trikCepat,
+          explanation: q.explanation
+        };
+      });
+    }
+
+    // =========================================================================
+    // MEMULAI SESI UJIAN / LATIHAN
+    // =========================================================================
+    function startExam() {
+      const filtered = getFilteredQuestions();
+      if (filtered.length === 0) {
+        showToast('Tidak ada soal yang cocok dengan kombinasi filter yang dipilih.', 'error');
+        return;
+      }
+
+      const limit = appState.selectedCount === 'ALL' ? 'ALL' : Number(appState.selectedCount);
+      appState.sessionQuestions = prepareShuffledSession(filtered, limit);
+      appState.userAnswers = {};
+      appState.flaggedQuestions = {};
+      appState.currentIndex = 0;
+      appState.navFilter = 'ALL';
+
+      // Standar resmi LKPP: 100 soal = 120 menit (72 detik per soal)
+      appState.totalSeconds = Math.ceil(appState.sessionQuestions.length * 72);
+      appState.remainingSeconds = appState.totalSeconds;
+      appState.startTimeTimestamp = Date.now();
+
+      // Switch View
+      document.getElementById('homeView').classList.add('hidden');
+      document.getElementById('resultView').classList.add('hidden');
+      document.getElementById('examView').classList.remove('hidden');
+
+      document.getElementById('homeHeaderControls').classList.add('hidden');
+      const examHeader = document.getElementById('examHeaderControls');
+      examHeader.classList.remove('hidden');
+      examHeader.classList.add('flex');
+
+      const modeBadge = document.getElementById('headerModeBadge');
+      const cheatBtn = document.getElementById('headerCheatSheetBtn');
+      if (appState.selectedMode === 'cbt') {
+        modeBadge.textContent = 'Mode Simulasi CBT';
+        modeBadge.className = 'hidden md:inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-500/20 text-blue-300 border border-blue-400/30';
+        cheatBtn.classList.add('hidden');
+        cheatBtn.classList.remove('inline-flex');
+      } else {
+        modeBadge.textContent = 'Mode Latihan & Contekan';
+        modeBadge.className = 'hidden md:inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30';
+        cheatBtn.classList.remove('hidden');
+        cheatBtn.classList.add('inline-flex');
+      }
+
+      document.getElementById('totalSessionQuestions').textContent = appState.sessionQuestions.length;
+      document.getElementById('totalCounterNav').textContent = appState.sessionQuestions.length;
+
+      startCountdownTimer();
+      renderCurrentQuestion();
+      renderNavGrid();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function restartSameConfig() {
+      startExam();
+    }
+
+    function returnToHome() {
+      stopCountdownTimer();
+      document.getElementById('examView').classList.add('hidden');
+      document.getElementById('resultView').classList.add('hidden');
+      document.getElementById('homeView').classList.remove('hidden');
+
+      document.getElementById('examHeaderControls').classList.add('hidden');
+      document.getElementById('examHeaderControls').classList.remove('flex');
+      document.getElementById('homeHeaderControls').classList.remove('hidden');
+
+      renderStatsAndHistory();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // LOGIKA TIMER HITUNG MUNDUR
+    // =========================================================================
+    function startCountdownTimer() {
+      stopCountdownTimer();
+      updateTimerUI();
+
+      appState.timerInterval = setInterval(() => {
+        appState.remainingSeconds--;
+        updateTimerUI();
+
+        if (appState.remainingSeconds <= 0) {
+          stopCountdownTimer();
+          showToast('Waktu ujian telah habis! Sistem otomatis mengumpulkan jawaban Anda.', 'warning');
+          finishExam();
+        }
+      }, 1000);
+    }
+
+    function stopCountdownTimer() {
+      if (appState.timerInterval) {
+        clearInterval(appState.timerInterval);
+        appState.timerInterval = null;
+      }
+    }
+
+    function updateTimerUI() {
+      const sec = Math.max(0, appState.remainingSeconds);
+      const hrs = Math.floor(sec / 3600);
+      const mins = Math.floor((sec % 3600) / 60);
+      const secs = sec % 60;
+
+      const formatted = [hrs, mins, secs].map(v => String(v).padStart(2, '0')).join(':');
+      document.getElementById('timerDisplay').textContent = formatted;
+
+      const timerBox = document.getElementById('timerBox');
+      if (sec <= 300) {
+        timerBox.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-red-400 font-mono text-sm sm:text-base font-bold text-white timer-critical';
+      } else {
+        timerBox.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-700 font-mono text-sm sm:text-base font-bold text-emerald-400';
+      }
+    }
+
+    // =========================================================================
+    // RENDER SOAL & INTERAKSI JAWABAN
+    // =========================================================================
+    function renderCurrentQuestion() {
+      const idx = appState.currentIndex;
+      const q = appState.sessionQuestions[idx];
+      const userChoice = appState.userAnswers[idx];
+      const isFlagged = !!appState.flaggedQuestions[idx];
+      const letters = ['A', 'B', 'C', 'D'];
+
+      document.getElementById('currentQuestionNum').textContent = idx + 1;
+      document.getElementById('questionTopicBadge').textContent = q.topic;
+      document.getElementById('questionSourceBadge').textContent = `IK: ${q.ik}`;
+      document.getElementById('questionPrompt').textContent = q.prompt;
+
+      // Update tombol ragu-ragu
+      const btnFlag = document.getElementById('btnFlag');
+      const btnFlagText = document.getElementById('btnFlagText');
+      if (isFlagged) {
+        btnFlag.className = 'px-3.5 py-2.5 rounded-xl border-2 border-amber-500 bg-amber-400 text-slate-900 text-xs sm:text-sm font-extrabold transition flex items-center gap-1.5';
+        btnFlagText.textContent = 'Ditandai Ragu';
+      } else {
+        btnFlag.className = 'px-3.5 py-2.5 rounded-xl border border-amber-400 bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs sm:text-sm font-bold transition flex items-center gap-1.5';
+        btnFlagText.textContent = 'Ragu-ragu';
+      }
+
+      // Render Opsi A-D
+      const optionsContainer = document.getElementById('optionsContainer');
+      optionsContainer.innerHTML = q.options.map((optText, optIdx) => {
+        const isSelected = userChoice === optIdx;
+        let cardClass = 'border-slate-200 bg-white hover:border-blue-400 hover:bg-blue-50/30 text-slate-800';
+        let badgeClass = 'bg-slate-100 text-slate-700 border-slate-300';
+
+        if (appState.selectedMode === 'practice' && userChoice !== undefined) {
+          if (optIdx === q.correctIndex) {
+            cardClass = 'border-emerald-500 bg-emerald-50 text-emerald-950 ring-1 ring-emerald-500';
+            badgeClass = 'bg-emerald-600 text-white border-emerald-600';
+          } else if (isSelected && optIdx !== q.correctIndex) {
+            cardClass = 'border-rose-500 bg-rose-50 text-rose-950 ring-1 ring-rose-500';
+            badgeClass = 'bg-rose-600 text-white border-rose-600';
+          } else {
+            cardClass = 'border-slate-200 bg-slate-50/70 text-slate-500';
+          }
+        } else if (isSelected) {
+          cardClass = 'border-blue-600 bg-blue-50/80 text-blue-950 ring-1 ring-blue-600';
+          badgeClass = 'bg-blue-600 text-white border-blue-600';
+        }
+
+        return `
+          <button type="button" onclick="selectOption(${optIdx})" class="w-full text-left p-3.5 sm:p-4 rounded-xl border-2 transition flex items-start gap-3.5 ${cardClass}">
+            <span class="w-8 h-8 rounded-lg border font-bold text-sm flex items-center justify-center shrink-0 mt-0.5 ${badgeClass}">
+              ${letters[optIdx]}
+            </span>
+            <span class="text-sm sm:text-[15px] font-medium leading-relaxed pt-1 whitespace-pre-line">${optText}</span>
+          </button>
+        `;
+      }).join('');
+
+      // Tampilkan Pembahasan & Trik Cepat Instan jika Mode Latihan & sudah dijawab
+      const explanationBox = document.getElementById('instantExplanationBox');
+      if (appState.selectedMode === 'practice' && userChoice !== undefined) {
+        const isCorrect = userChoice === q.correctIndex;
+        explanationBox.classList.remove('hidden');
+        if (isCorrect) {
+          explanationBox.className = 'rounded-xl border border-emerald-300 bg-emerald-50/90 p-4 sm:p-5 space-y-3';
+          document.getElementById('instantFeedbackTitle').className = 'flex items-center gap-2 font-bold text-sm text-emerald-800';
+          document.getElementById('instantFeedbackTitle').innerHTML = `
+            <svg class="w-5 h-5 text-emerald-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+            <span>Jawaban Anda Tepat! (Kunci: ${letters[q.correctIndex]})</span>
+          `;
+        } else {
+          explanationBox.className = 'rounded-xl border border-rose-300 bg-rose-50/90 p-4 sm:p-5 space-y-3';
+          document.getElementById('instantFeedbackTitle').className = 'flex items-center gap-2 font-bold text-sm text-rose-800';
+          document.getElementById('instantFeedbackTitle').innerHTML = `
+            <svg class="w-5 h-5 text-rose-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/></svg>
+            <span>Jawaban Kurang Tepat — Kunci Jawaban Benar: ${letters[q.correctIndex]}</span>
+          `;
+        }
+        document.getElementById('instantTrikText').textContent = q.trikCepat;
+        document.getElementById('instantFeedbackBody').textContent = q.explanation;
+      } else {
+        explanationBox.classList.add('hidden');
+      }
+
+      document.getElementById('btnPrev').disabled = idx === 0;
+      const btnNextText = document.getElementById('btnNextText');
+      if (idx === appState.sessionQuestions.length - 1) {
+        btnNextText.textContent = 'Selesai';
+      } else {
+        btnNextText.textContent = 'Selanjutnya';
+      }
+    }
+
+    function selectOption(optIdx) {
+      appState.userAnswers[appState.currentIndex] = optIdx;
+      renderCurrentQuestion();
+      renderNavGrid();
+    }
+
+    function clearCurrentAnswer() {
+      delete appState.userAnswers[appState.currentIndex];
+      renderCurrentQuestion();
+      renderNavGrid();
+    }
+
+    function toggleFlagCurrent() {
+      const idx = appState.currentIndex;
+      if (appState.flaggedQuestions[idx]) {
+        delete appState.flaggedQuestions[idx];
+      } else {
+        appState.flaggedQuestions[idx] = true;
+      }
+      renderCurrentQuestion();
+      renderNavGrid();
+    }
+
+    function prevQuestion() {
+      if (appState.currentIndex > 0) {
+        appState.currentIndex--;
+        renderCurrentQuestion();
+        renderNavGrid();
+      }
+    }
+
+    function nextQuestion() {
+      if (appState.currentIndex < appState.sessionQuestions.length - 1) {
+        appState.currentIndex++;
+        renderCurrentQuestion();
+        renderNavGrid();
+      } else {
+        openSubmitModal();
+      }
+    }
+
+    function jumpToQuestion(idx) {
+      appState.currentIndex = idx;
+      renderCurrentQuestion();
+      renderNavGrid();
+    }
+
+    // =========================================================================
+    // PANEL NAVIGASI NOMOR SOAL
+    // =========================================================================
+    function setNavFilter(filter) {
+      appState.navFilter = filter;
+      const tabs = {
+        ALL: document.getElementById('navFilterAll'),
+        UNANSWERED: document.getElementById('navFilterUnanswered'),
+        FLAGGED: document.getElementById('navFilterFlagged')
+      };
+
+      Object.entries(tabs).forEach(([key, el]) => {
+        if (key === filter) {
+          el.className = 'py-1.5 px-2 rounded-lg bg-white text-slate-900 shadow-sm transition';
+        } else {
+          el.className = 'py-1.5 px-2 rounded-lg text-slate-600 hover:text-slate-900 transition';
+        }
+      });
+
+      renderNavGrid();
+    }
+
+    function renderNavGrid() {
+      const total = appState.sessionQuestions.length;
+      const answeredCount = Object.keys(appState.userAnswers).length;
+      const flaggedCount = Object.keys(appState.flaggedQuestions).length;
+      const unansweredCount = total - answeredCount;
+
+      document.getElementById('answeredCounter').textContent = answeredCount;
+      document.getElementById('unansweredCountBadge').textContent = unansweredCount;
+      document.getElementById('flaggedCountBadge').textContent = flaggedCount;
+
+      const grid = document.getElementById('questionNumberGrid');
+      const itemsHtml = [];
+
+      for (let i = 0; i < total; i++) {
+        const isAnswered = appState.userAnswers[i] !== undefined;
+        const isFlagged = !!appState.flaggedQuestions[i];
+        const isActive = i === appState.currentIndex;
+
+        if (appState.navFilter === 'UNANSWERED' && isAnswered) continue;
+        if (appState.navFilter === 'FLAGGED' && !isFlagged) continue;
+
+        let btnStyle = 'bg-slate-100 text-slate-700 hover:bg-slate-200 border-slate-200';
+        if (isActive) {
+          btnStyle = 'bg-blue-600 text-white border-blue-700 ring-2 ring-blue-300';
+        } else if (isFlagged) {
+          btnStyle = 'bg-amber-400 text-slate-900 border-amber-500';
+        } else if (isAnswered) {
+          btnStyle = 'bg-emerald-500 text-white border-emerald-600';
+        }
+
+        itemsHtml.push(`
+          <button type="button" onclick="jumpToQuestion(${i})" class="h-9 rounded-lg border text-xs font-bold transition flex items-center justify-center ${btnStyle}">
+            ${i + 1}
+          </button>
+        `);
+      }
+
+      grid.innerHTML = itemsHtml.length > 0
+        ? itemsHtml.join('')
+        : `<div class="col-span-full text-center py-4 text-xs text-slate-400">Tidak ada nomor soal pada kategori ini.</div>`;
+    }
+
+    // =========================================================================
+    // MODAL PENGUMPULAN & PENYELESAIAN UJIAN
+    // =========================================================================
+    function openSubmitModal() {
+      const total = appState.sessionQuestions.length;
+      const answered = Object.keys(appState.userAnswers).length;
+      const flagged = Object.keys(appState.flaggedQuestions).length;
+      const unanswered = total - answered;
+
+      document.getElementById('submitSummaryStats').innerHTML = `
+        <div class="flex justify-between"><span>Total Butir Soal:</span> <strong>${total} soal</strong></div>
+        <div class="flex justify-between text-emerald-700"><span>Sudah Dijawab:</span> <strong>${answered} soal</strong></div>
+        <div class="flex justify-between text-rose-600"><span>Belum Dijawab:</span> <strong>${unanswered} soal</strong></div>
+        <div class="flex justify-between text-amber-700"><span>Ditandai Ragu-ragu:</span> <strong>${flagged} soal</strong></div>
+      `;
+      document.getElementById('submitModal').classList.remove('hidden');
+    }
+
+    function closeSubmitModal() {
+      document.getElementById('submitModal').classList.add('hidden');
+    }
+
+    function finishExam() {
+      closeSubmitModal();
+      stopCountdownTimer();
+
+      const elapsed = Math.max(1, Math.floor((Date.now() - appState.startTimeTimestamp) / 1000));
+      appState.elapsedSeconds = Math.min(elapsed, appState.totalSeconds);
+
+      let correctCount = 0;
+      let wrongCount = 0;
+      let emptyCount = 0;
+
+      const moduleStats = {};
+
+      appState.sessionQuestions.forEach((q, idx) => {
+        if (!moduleStats[q.topic]) {
+          moduleStats[q.topic] = { total: 0, correct: 0 };
+        }
+        moduleStats[q.topic].total++;
+
+        const ans = appState.userAnswers[idx];
+        if (ans === undefined) {
+          emptyCount++;
+        } else if (ans === q.correctIndex) {
+          correctCount++;
+          moduleStats[q.topic].correct++;
+        } else {
+          wrongCount++;
+        }
+      });
+
+      const total = appState.sessionQuestions.length;
+      const score = Math.round((correctCount / total) * 100);
+      const passed = score >= 65;
+
+      saveResultToHistory({
+        date: new Date().toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }),
+        mode: appState.selectedMode === 'cbt' ? 'Simulasi CBT' : 'Latihan & Contekan',
+        topic: appState.selectedTopic === 'ALL' ? 'Semua Modul (1–6)' : appState.selectedTopic,
+        total,
+        correct: correctCount,
+        score,
+        passed
+      });
+
+      document.getElementById('examView').classList.add('hidden');
+      document.getElementById('resultView').classList.remove('hidden');
+
+      document.getElementById('examHeaderControls').classList.add('hidden');
+      document.getElementById('examHeaderControls').classList.remove('flex');
+      document.getElementById('homeHeaderControls').classList.remove('hidden');
+
+      const statusBadge = document.getElementById('resultStatusBadge');
+      if (passed) {
+        statusBadge.textContent = 'LULUS PASSING GRADE (≥ 65)';
+        statusBadge.className = 'px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-emerald-100 text-emerald-800';
+      } else {
+        statusBadge.textContent = 'BELUM MENCAPAI PASSING GRADE (< 65)';
+        statusBadge.className = 'px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-rose-100 text-rose-800';
+      }
+
+      const mins = Math.floor(appState.elapsedSeconds / 60);
+      const secs = appState.elapsedSeconds % 60;
+      document.getElementById('resultMetaInfo').textContent =
+        `Waktu pengerjaan: ${mins} menit ${secs} detik • Mode: ${appState.selectedMode === 'cbt' ? 'Simulasi CBT' : 'Latihan & Contekan'} • Passing Grade LKPP: 65`;
+
+      const scoreEl = document.getElementById('finalScoreValue');
+      scoreEl.textContent = score;
+      scoreEl.className = `text-4xl font-extrabold mt-0.5 ${passed ? 'text-emerald-400' : 'text-rose-400'}`;
+
+      document.getElementById('resCorrectCount').textContent = correctCount;
+      document.getElementById('resWrongCount').textContent = wrongCount;
+      document.getElementById('resEmptyCount').textContent = emptyCount;
+
+      renderModuleBreakdown(moduleStats);
+      appState.reviewFilter = 'ALL';
+      setReviewFilter('ALL');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderModuleBreakdown(moduleStats) {
+      const container = document.getElementById('moduleBreakdownGrid');
+      container.innerHTML = Object.entries(moduleStats).map(([topic, stat]) => {
+        const pct = Math.round((stat.correct / stat.total) * 100);
+        const barColor = pct >= 65 ? 'bg-emerald-500' : (pct >= 40 ? 'bg-amber-500' : 'bg-rose-500');
+        return `
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs sm:text-sm font-bold text-slate-800 truncate">${topic}</span>
+              <span class="text-xs font-extrabold text-slate-900 shrink-0">${stat.correct}/${stat.total} (${pct}%)</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+              <div class="h-full ${barColor} rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function setReviewFilter(filter) {
+      appState.reviewFilter = filter;
+      const tabs = {
+        ALL: document.getElementById('revFilterAll'),
+        WRONG: document.getElementById('revFilterWrong'),
+        CORRECT: document.getElementById('revFilterCorrect'),
+        FLAGGED: document.getElementById('revFilterFlagged')
+      };
+
+      Object.entries(tabs).forEach(([key, el]) => {
+        if (key === filter) {
+          el.className = 'px-3 py-1.5 rounded-lg bg-white text-slate-900 shadow-sm';
+        } else {
+          el.className = 'px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900';
+        }
+      });
+
+      const container = document.getElementById('reviewListContainer');
+      const letters = ['A', 'B', 'C', 'D'];
+      const cards = [];
+
+      appState.sessionQuestions.forEach((q, idx) => {
+        const ans = appState.userAnswers[idx];
+        const isCorrect = ans === q.correctIndex;
+        const isFlagged = !!appState.flaggedQuestions[idx];
+
+        if (filter === 'WRONG' && isCorrect) return;
+        if (filter === 'CORRECT' && !isCorrect) return;
+        if (filter === 'FLAGGED' && !isFlagged) return;
+
+        let statusBadge = '';
+        if (ans === undefined) {
+          statusBadge = '<span class="px-2.5 py-0.5 rounded-md bg-slate-200 text-slate-700 text-xs font-bold">Tidak Dijawab</span>';
+        } else if (isCorrect) {
+          statusBadge = '<span class="px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-xs font-bold">Benar</span>';
+        } else {
+          statusBadge = '<span class="px-2.5 py-0.5 rounded-md bg-rose-100 text-rose-800 text-xs font-bold">Salah</span>';
+        }
+
+        const optionsHtml = q.options.map((opt, oIdx) => {
+          let cls = 'border-slate-200 bg-white text-slate-700';
+          let tag = '';
+          if (oIdx === q.correctIndex) {
+            cls = 'border-emerald-500 bg-emerald-50 text-emerald-950 font-semibold';
+            tag = '<span class="ml-auto text-[11px] font-bold text-emerald-700 shrink-0">✓ Kunci Benar</span>';
+          } else if (ans === oIdx && oIdx !== q.correctIndex) {
+            cls = 'border-rose-400 bg-rose-50 text-rose-950';
+            tag = '<span class="ml-auto text-[11px] font-bold text-rose-700 shrink-0">✗ Pilihan Anda</span>';
+          }
+
+          return `
+            <div class="p-3 rounded-xl border text-xs sm:text-sm flex items-center gap-2.5 ${cls}">
+              <span class="font-bold">${letters[oIdx]}.</span>
+              <span>${opt}</span>
+              ${tag}
+            </div>
+          `;
+        }).join('');
+
+        cards.push(`
+          <div class="rounded-2xl border border-slate-200 p-4 sm:p-6 space-y-4 bg-slate-50/40">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-bold">No. ${idx + 1} (Bank #${q.id})</span>
+                ${statusBadge}
+                ${isFlagged ? '<span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 text-xs font-bold">Ragu-ragu</span>' : ''}
+              </div>
+              <span class="text-xs font-semibold text-slate-500">${q.topic} • IK: ${q.ik}</span>
+            </div>
+
+            <p class="text-sm sm:text-base font-semibold text-slate-900 leading-relaxed whitespace-pre-line">${q.prompt}</p>
+
+            <div class="space-y-2">
+              ${optionsHtml}
+            </div>
+
+            <div class="rounded-xl bg-amber-50/90 border border-amber-300 p-3 text-xs sm:text-sm text-amber-950">
+              <strong class="text-amber-900">⚡ Trik Cepat:</strong> ${q.trikCepat}
+            </div>
+
+            <div class="rounded-xl bg-blue-50/80 border border-blue-200 p-3.5 sm:p-4 text-xs sm:text-sm text-slate-800 leading-relaxed">
+              <strong class="text-blue-900 block mb-1">Pembahasan & Dasar Regulasi:</strong>
+              ${q.explanation}
+            </div>
+          </div>
+        `);
+      });
+
+      container.innerHTML = cards.length > 0
+        ? cards.join('')
+        : `<div class="text-center py-8 text-sm text-slate-500">Tidak ada butir soal yang sesuai dengan filter review ini.</div>`;
+    }
+
+    // =========================================================================
+    // MANAJEMEN RIWAYAT & STATISTIK LOCALSTORAGE
+    // =========================================================================
+    function getHistory() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_HISTORY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveResultToHistory(entry) {
+      try {
+        const list = getHistory();
+        list.unshift(entry);
+        localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(list.slice(0, 20)));
+      } catch (e) {}
+    }
+
+    function renderStatsAndHistory() {
+      const list = getHistory();
+      document.getElementById('statAttempts').textContent = list.length;
+
+      if (list.length === 0) {
+        document.getElementById('statHighest').textContent = '-';
+        document.getElementById('statAverage').textContent = '-';
+        document.getElementById('historyList').innerHTML = `
+          <div class="text-center py-6 text-xs text-slate-400 border border-dashed border-slate-200 rounded-xl">
+            Belum ada riwayat pengerjaan ujian. Mulai sesi pertama Anda!
+          </div>
+        `;
+        return;
+      }
+
+      const scores = list.map(i => i.score);
+      const highest = Math.max(...scores);
+      const average = Math.round(scores.reduce((a, b) => a + b, 0) / scores.length);
+
+      document.getElementById('statHighest').textContent = highest;
+      document.getElementById('statAverage').textContent = average;
+
+      document.getElementById('historyList').innerHTML = list.map(item => `
+        <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-slate-800 truncate">${item.topic} (${item.total} Soal)</div>
+            <div class="text-[11px] text-slate-500">${item.date} • ${item.mode}</div>
+          </div>
+          <div class="text-right shrink-0">
+            <div class="text-sm font-extrabold ${item.passed ? 'text-emerald-600' : 'text-rose-600'}">${item.score}</div>
+            <div class="text-[10px] font-bold uppercase ${item.passed ? 'text-emerald-700' : 'text-rose-700'}">
+              ${item.passed ? 'Lulus' : 'Tidak Lulus'}
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openClearHistoryModal() {
+      document.getElementById('clearHistoryModal').classList.remove('hidden');
+    }
+
+    function closeClearHistoryModal() {
+      document.getElementById('clearHistoryModal').classList.add('hidden');
+    }
+
+    function confirmClearHistory() {
+      try {
+        localStorage.removeItem(STORAGE_KEY_HISTORY);
+      } catch (e) {}
+      closeClearHistoryModal();
+      renderStatsAndHistory();
+      showToast('Riwayat ujian berhasil dibersihkan.', 'success');
+    }
+
+    // =========================================================================
+    // TOAST NOTIFICATION
+    // =========================================================================
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const colors = {
+        info: 'bg-slate-900 text-white border-slate-700',
+        success: 'bg-emerald-700 text-white border-emerald-600',
+        warning: 'bg-amber-600 text-white border-amber-500',
+        error: 'bg-rose-700 text-white border-rose-600'
+      };
+
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-xs sm:text-sm font-semibold transition-all ${colors[type] || colors.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 3500);
+    }
+  </script>
+</body>
+</html>
