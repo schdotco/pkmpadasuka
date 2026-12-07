@@ -17,6 +17,26 @@
       "Berdasarkan Pasal 26 Perpres 16/2018 beserta perubahannya, HPS disusun PPK untuk paket yang dipilih melalui Tender/Seleksi. Pengadaan bernilai sangat kecil, E-purchasing, dan Pekerjaan Terintegrasi dikecualikan dari penyusunan HPS. Tender jasa lainnya senilai Rp201 juta tetap wajib menggunakan HPS.";
   }
 
+  // Q84: tenaga ahli dari luar maksimal 10% dari jumlah Tim Pelaksana (bukan 50%)
+  const q84 = byId(84);
+  if (q84) {
+    const idx2 = q84.options.findIndex((o) => o.trim() === "2 orang");
+    if (idx2 >= 0) q84.correctIndex = idx2;
+    q84.trikCepat =
+      "Tenaga ahli dari luar pelaksana swakelola maksimal 10% dari jumlah TIM PELAKSANA: 10% × 20 = 2 orang. Angka 50% adalah aturan lama (Peraturan LKPP 8/2018) yang sudah dicabut.";
+    q84.explanation =
+      "Peraturan LKPP No. 3 Tahun 2021 tentang Pedoman Swakelola: bila Tim Pelaksana dibantu tenaga ahli dari luar Pelaksana Swakelola, jumlahnya paling banyak 10% dari jumlah Tim Pelaksana (minimal 1 orang). Dari 34 penyelenggara, yang dihitung hanya Tim Pelaksana (20 orang), sehingga 10% × 20 = 2 orang. Tim Persiapan (10) dan Tim Pengawas (4) tidak dihitung.";
+  }
+
+  if (typeof CHEAT_SHEET_DATA !== "undefined" && CHEAT_SHEET_DATA[5]) {
+    CHEAT_SHEET_DATA[5].items = CHEAT_SHEET_DATA[5].items.map((s) =>
+      s.replace(
+        "tenaga ahli maksimal <strong>50% dari Tim Pelaksana</strong> (50% × 20 = <strong>10 orang</strong>, No. 84)",
+        "tenaga ahli dari luar maksimal <strong>10% dari Tim Pelaksana</strong> (10% × 20 = <strong>2 orang</strong>, No. 84)"
+      )
+    );
+  }
+
   if (typeof CHEAT_SHEET_DATA !== "undefined" && CHEAT_SHEET_DATA[2]) {
     CHEAT_SHEET_DATA[2].items = CHEAT_SHEET_DATA[2].items.map((s) =>
       s.replace(
