@@ -1,0 +1,2800 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PBJ Level 1 LKPP — Simulasi Ujian & Latihan Soal Dinamis</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            gov: {
+              50: '#f0f5fa',
+              100: '#dce8f5',
+              200: '#c0d6ec',
+              500: '#2563eb',
+              600: '#1d4ed8',
+              700: '#1e3a8a',
+              800: '#172554',
+              900: '#0f172a',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+
+    /* Custom scrollbar halus untuk panel navigasi nomor soal */
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 9999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-100 text-slate-900 selection:bg-blue-200 selection:text-blue-950">
+
+  <!-- Top Exam Browser Header -->
+  <header class="sticky top-0 z-30 bg-slate-900 text-white border-b border-slate-800 shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Identitas Aplikasi Gaya Exam Browser LKPP -->
+      <div class="flex items-center gap-3 min-w-0">
+        <button
+          id="brandHomeBtn"
+          type="button"
+          class="flex items-center gap-2.5 text-left group focus:outline-none"
+          title="Kembali ke Beranda Konfigurasi"
+        >
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-blue-700 flex items-center justify-center shadow-inner border border-blue-400/30 shrink-0">
+            <!-- Inline SVG Emblem PBJ / Exam Browser -->
+            <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3l8 4v5c0 5.25-3.4 9.74-8 11-4.6-1.26-8-5.75-8-11V7l8-4z" />
+              <path d="M9 12l2 2 4-4" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-sm sm:text-base tracking-tight truncate">PBJ Level 1 Exam Browser</span>
+              <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-blue-500/20 text-blue-200 border border-blue-400/30">
+                LKPP Simulasi Dinamis
+              </span>
+            </div>
+            <p class="text-[11px] text-slate-400 truncate">Pengadaan Barang/Jasa Pemerintah • Latihan &amp; Evaluasi Mandiri</p>
+          </div>
+        </button>
+      </div>
+
+      <!-- Status Bar Kanan (Timer & Tombol Aksi) -->
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <div id="headerTimerBadge" class="hidden items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-xs sm:text-sm font-mono font-semibold">
+          <svg class="w-4 h-4 text-amber-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <polyline points="12 6 12 12 16 14" />
+          </svg>
+          <span id="timerDisplay" class="text-white">00:00</span>
+        </div>
+
+        <button
+          id="headerCheatSheetBtn"
+          type="button"
+          class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-400/30 transition flex items-center gap-1.5"
+          title="Buka Intisari Contekan & Mindset PBJP Level 1"
+        >
+          <svg class="w-4 h-4 text-amber-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+          </svg>
+          <span>Menu Contekan</span>
+        </button>
+
+        <button
+          id="headerHistoryBtn"
+          type="button"
+          class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition flex items-center gap-1.5"
+        >
+          <svg class="w-4 h-4 text-blue-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+            <path d="M3 3v5h5" />
+            <path d="M12 7v5l4 2" />
+          </svg>
+          <span>Riwayat</span>
+          <span id="historyCountPill" class="px-1.5 py-0.2 rounded-full text-[11px] bg-blue-600 text-white font-semibold">0</span>
+        </button>
+
+        <button
+          id="headerFinishBtn"
+          type="button"
+          class="hidden px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition"
+        >
+          Selesai &amp; Hitung Skor
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast / Message Banner (Pengganti alert/confirm) -->
+  <div id="toastBanner" class="hidden fixed bottom-5 right-5 z-50 max-w-md w-[calc(100%-2.5rem)] bg-slate-900 text-white border border-slate-700 rounded-2xl shadow-xl p-4 transition-all">
+    <div class="flex items-start gap-3">
+      <div id="toastIcon" class="w-6 h-6 rounded-full bg-blue-500/20 text-blue-300 flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold">i</div>
+      <div class="flex-1 text-xs sm:text-sm leading-relaxed" id="toastText">Pesan sistem</div>
+      <button id="toastCloseBtn" type="button" class="text-slate-400 hover:text-white text-xs font-semibold px-1.5 py-0.5 rounded-lg">Tutup</button>
+    </div>
+  </div>
+
+  <!-- Main Content Area -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-8">
+
+    <!-- ==================== VIEW 1: SETUP / KONFIGURASI UJIAN ==================== -->
+    <section id="setupView" class="space-y-6">
+      <!-- Hero Card -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-8 relative overflow-hidden">
+        <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div class="lg:col-span-8 space-y-3">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-800 text-xs font-semibold">
+              <span>Bank Soal Dinamis &amp; Variasi Kasus Otomatis</span>
+              <span>•</span>
+              <span>Ambang Batas Lulus 70%</span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight leading-snug">
+              Simulasi Ujian &amp; Latihan Soal PBJ Level 1 LKPP
+            </h1>
+            <p class="text-sm sm:text-base text-slate-600 leading-relaxed max-w-3xl">
+              Latihan terstruktur dengan soal konsep dan studi kasus K/L/PD yang diacak urutan soal, diacak posisi opsi jawaban, serta divariasikan skenario/parameter angkanya pada setiap sesi baru agar pemahaman konsep dan aturan benar-benar teruji.
+            </p>
+          </div>
+          <div class="lg:col-span-4 grid grid-cols-2 gap-3 bg-slate-50 p-4 rounded-2xl border border-slate-200/80">
+            <div class="bg-white p-3.5 rounded-xl border border-slate-200/70">
+              <div class="text-xs text-slate-500 font-medium">Topik Utama</div>
+              <div class="text-xl font-extrabold text-blue-700 mt-0.5">7 Bidang</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">Prinsip, Pelaku, RUP/HPS, Metode, Swakelola, Kontrak, Jaminan</div>
+            </div>
+            <div class="bg-white p-3.5 rounded-xl border border-slate-200/70">
+              <div class="text-xs text-slate-500 font-medium">Generator Kasus</div>
+              <div class="text-xl font-extrabold text-emerald-700 mt-0.5">Dinamis</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">Anti-hafalan urutan opsi &amp; variasi skenario</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Form Konfigurasi Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Kolom Kiri: Pengaturan Sesi -->
+        <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-7 space-y-6">
+          <div class="border-b border-slate-100 pb-4">
+            <h2 class="text-lg font-bold text-slate-900">Pengaturan Sesi Ujian / Latihan</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Pilih mode belajar, jumlah soal, dan fokus topik sebelum memulai sesi.</p>
+          </div>
+
+          <!-- 1. Mode Sesi -->
+          <div class="space-y-3">
+            <label class="block text-sm font-bold text-slate-800">1. Pilih Mode Sesi</label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <button
+                type="button"
+                data-mode-option="simulation"
+                class="mode-card text-left p-4 rounded-2xl border-2 border-blue-600 bg-blue-50/60 transition focus:outline-none"
+              >
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="font-bold text-sm text-blue-900">Mode Simulasi Ujian</span>
+                  <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-blue-600 text-white">Timer Aktif</span>
+                </div>
+                <p class="text-xs text-slate-600 leading-relaxed">
+                  Menyerupai suasana ujian asli dengan timer hitung mundur, navigasi nomor, penanda <strong>Ragu-ragu</strong>, dan rekap skor + pembahasan setelah selesai.
+                </p>
+              </button>
+
+              <button
+                type="button"
+                data-mode-option="practice"
+                class="mode-card text-left p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-slate-300 transition focus:outline-none"
+              >
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="font-bold text-sm text-slate-900">Mode Latihan Langsung</span>
+                  <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-100 text-emerald-800">Umpan Balik Instan</span>
+                </div>
+                <p class="text-xs text-slate-600 leading-relaxed">
+                  Langsung melihat benar/salah serta pembahasan konsep dan aturan begitu memilih jawaban. Cocok untuk mendalami materi sambil berlatih.
+                </p>
+              </button>
+            </div>
+          </div>
+
+          <!-- 2. Jumlah Soal -->
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <label class="block text-sm font-bold text-slate-800">2. Pilih Jumlah Soal</label>
+              <span id="estimatedDurationText" class="text-xs font-medium text-slate-500">Estimasi waktu simulasi: 15 menit</span>
+            </div>
+            <div class="grid grid-cols-3 gap-3" id="questionCountGroup">
+              <button
+                type="button"
+                data-count="10"
+                class="count-btn py-3 px-4 rounded-xl border-2 border-slate-200 bg-white hover:border-blue-400 font-bold text-sm text-slate-800 transition"
+              >
+                10 Soal
+                <span class="block text-[11px] font-normal text-slate-500">Cepat (15 mnt)</span>
+              </button>
+              <button
+                type="button"
+                data-count="20"
+                class="count-btn py-3 px-4 rounded-xl border-2 border-blue-600 bg-blue-50 font-bold text-sm text-blue-900 transition"
+              >
+                20 Soal
+                <span class="block text-[11px] font-normal text-blue-700">Standar (30 mnt)</span>
+              </button>
+              <button
+                type="button"
+                data-count="30"
+                class="count-btn py-3 px-4 rounded-xl border-2 border-slate-200 bg-white hover:border-blue-400 font-bold text-sm text-slate-800 transition"
+              >
+                30 Soal
+                <span class="block text-[11px] font-normal text-slate-500">Maraton (45 mnt)</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 3. Filter Topik -->
+          <div class="space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label class="block text-sm font-bold text-slate-800">3. Cakupan Topik / Kategori</label>
+              <div class="flex items-center gap-2 text-xs">
+                <button type="button" id="selectAllTopicsBtn" class="text-blue-700 hover:underline font-semibold">Pilih Semua</button>
+                <span class="text-slate-300">|</span>
+                <button type="button" id="resetTopicsBtn" class="text-slate-600 hover:underline font-medium">Semua Topik (Campuran)</button>
+              </div>
+            </div>
+            <div id="topicFilterContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <!-- Diisi via JS -->
+            </div>
+          </div>
+
+          <!-- Tombol Mulai -->
+          <div class="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 border-t border-slate-100">
+            <div class="text-xs text-slate-500 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span>
+              <span>Soal &amp; opsi diacak otomatis setiap kali tombol ditekan.</span>
+            </div>
+            <button
+              id="startExamBtn"
+              type="button"
+              class="px-6 py-3.5 rounded-xl bg-blue-700 hover:bg-blue-800 active:scale-[0.99] text-white font-bold text-sm sm:text-base shadow-sm transition flex items-center justify-center gap-2"
+            >
+              <span>Mulai Sesi Dinamis</span>
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="5" y1="12" x2="19" y2="12" />
+                <polyline points="12 5 19 12 12 19" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Kolom Kanan: Panduan Singkat & Statistik Terakhir -->
+        <div class="lg:col-span-4 space-y-6">
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+            <h3 class="text-base font-bold text-slate-900">Panduan Singkat Ujian Level 1</h3>
+            <ul class="space-y-3 text-xs sm:text-sm text-slate-600">
+              <li class="flex items-start gap-2.5">
+                <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-800 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">1</span>
+                <span><strong>Baca peran pelaku dengan teliti:</strong> Bedakan tugas PA/KPA, PPK, UKPBJ/Pokja Pemilihan, dan Pejabat Pengadaan.</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-800 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">2</span>
+                <span><strong>Fokus pada konteks kasus:</strong> Soal sering menguji penerapan prinsip, etika, jenis kontrak, serta tipe swakelola (I–IV).</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-800 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">3</span>
+                <span><strong>Manfaatkan fitur Ragu-ragu:</strong> Dalam mode simulasi, tandai soal yang belum yakin agar mudah ditinjau ulang sebelum submit.</span>
+              </li>
+            </ul>
+            <div class="pt-2 border-t border-slate-100">
+              <button
+                id="setupOpenCheatSheetBtn"
+                type="button"
+                class="w-full py-2.5 px-4 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2"
+              >
+                <svg class="w-4 h-4 text-amber-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+                  <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+                </svg>
+                <span>Buka Menu Contekan &amp; Mindset LKPP</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Ringkasan Skor Terakhir -->
+          <div id="latestScoreCard" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-base font-bold text-slate-900">Performa Terakhir</h3>
+              <span id="latestScoreBadge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">Belum Ada Data</span>
+            </div>
+            <div id="latestScoreBody" class="text-xs sm:text-sm text-slate-500">
+              Belum ada riwayat ujian tersimpan di perangkat ini. Selesaikan satu sesi untuk melihat analisis skor dan kelemahan topik.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: AREA UJIAN / LATIHAN ==================== -->
+    <section id="examView" class="hidden space-y-4">
+      <!-- Sub-header Status Sesi -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+          <span id="examModePill" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-blue-100 text-blue-800">Mode Simulasi</span>
+          <span id="progressSummaryText" class="text-xs sm:text-sm font-semibold text-slate-700">Terjawab: 0 / 20</span>
+          <span id="flaggedSummaryText" class="text-xs sm:text-sm font-medium text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-lg">Ragu-ragu: 0</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button
+            id="examOpenCheatSheetBtn"
+            type="button"
+            class="px-3 py-1.5 rounded-xl text-xs font-semibold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-300 transition flex items-center gap-1.5"
+            title="Buka Intisari Contekan (timer simulasi otomatis dijeda sementara)"
+          >
+            <svg class="w-3.5 h-3.5 text-amber-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+              <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+            </svg>
+            <span>Intip Contekan</span>
+          </button>
+          <button
+            id="abortSessionBtn"
+            type="button"
+            class="px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-slate-200 transition"
+          >
+            Keluar ke Beranda
+          </button>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+        <div id="examProgressBar" class="h-full bg-blue-600 transition-all duration-300" style="width: 0%"></div>
+      </div>
+
+      <!-- Layout 2 Kolom: Soal (Kiri) + Panel Nomor Soal (Kanan) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- Kolom Kiri: Kartu Soal Aktif -->
+        <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-7 space-y-5">
+          <!-- Metadata Soal -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="questionNumberBadge" class="px-3 py-1 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-bold">
+                Soal #1
+              </span>
+              <span id="questionTopicBadge" class="px-2.5 py-1 rounded-xl bg-blue-50 text-blue-800 border border-blue-200 text-xs font-semibold">
+                Topik
+              </span>
+              <span id="questionVariantBadge" class="px-2.5 py-1 rounded-xl bg-slate-100 text-slate-600 text-[11px] font-medium">
+                Variasi #1
+              </span>
+            </div>
+
+            <button
+              id="toggleFlagBtn"
+              type="button"
+              class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-300 text-slate-700 hover:bg-amber-50 hover:border-amber-300 hover:text-amber-800 transition flex items-center gap-1.5"
+            >
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" />
+                <line x1="4" y1="22" x2="4" y2="15" />
+              </svg>
+              <span id="flagBtnLabel">Tandai Ragu-ragu</span>
+            </button>
+          </div>
+
+          <!-- Teks Pertanyaan / Kasus -->
+          <div id="questionPromptText" class="text-sm sm:text-base text-slate-900 font-medium leading-relaxed whitespace-pre-line"></div>
+
+          <!-- Pilihan Jawaban A-D -->
+          <div id="optionsContainer" class="space-y-3">
+            <!-- Diisi via JS -->
+          </div>
+
+          <!-- Feedback Instan (Hanya muncul di Mode Latihan Langsung setelah memilih opsi) -->
+          <div id="instantFeedbackBox" class="hidden rounded-2xl border p-4 sm:p-5 space-y-2.5">
+            <!-- Diisi via JS -->
+          </div>
+
+          <!-- Navigasi Bawah Soal -->
+          <div class="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+            <button
+              id="prevQuestionBtn"
+              type="button"
+              class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs sm:text-sm disabled:opacity-40 disabled:pointer-events-none transition flex items-center gap-1.5"
+            >
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="15 18 9 12 15 6" />
+              </svg>
+              <span>Sebelumnya</span>
+            </button>
+
+            <div class="flex items-center gap-2.5">
+              <button
+                id="nextQuestionBtn"
+                type="button"
+                class="px-4 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-semibold text-xs sm:text-sm transition flex items-center gap-1.5"
+              >
+                <span>Soal Berikutnya</span>
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="9 18 15 12 9 6" />
+                </svg>
+              </button>
+
+              <button
+                id="submitExamInlineBtn"
+                type="button"
+                class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm transition"
+              >
+                Selesai &amp; Nilai
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Kolom Kanan: Navigasi Nomor Soal -->
+        <aside class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-slate-900">Navigasi Nomor Soal</h3>
+            <span class="text-[11px] text-slate-500">Klik nomor untuk pindah</span>
+          </div>
+
+          <!-- Legenda Status -->
+          <div class="grid grid-cols-2 gap-2 text-[11px] bg-slate-50 p-3 rounded-xl border border-slate-200/70">
+            <div class="flex items-center gap-2">
+              <span class="w-3.5 h-3.5 rounded bg-blue-600 inline-block"></span>
+              <span class="text-slate-700 font-medium">Terjawab</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="w-3.5 h-3.5 rounded bg-white border border-slate-300 inline-block"></span>
+              <span class="text-slate-700 font-medium">Belum Dijawab</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="w-3.5 h-3.5 rounded bg-amber-400 inline-block"></span>
+              <span class="text-slate-700 font-medium">Ragu-ragu</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="w-3.5 h-3.5 rounded ring-2 ring-slate-900 bg-slate-200 inline-block"></span>
+              <span class="text-slate-700 font-medium">Posisi Aktif</span>
+            </div>
+          </div>
+
+          <!-- Grid Nomor -->
+          <div id="questionNavGrid" class="grid grid-cols-5 sm:grid-cols-6 lg:grid-cols-5 gap-2 max-h-72 overflow-y-auto custom-scrollbar p-0.5">
+            <!-- Diisi via JS -->
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: HASIL & REVIEW PEMBAHASAN ==================== -->
+    <section id="resultView" class="hidden space-y-6">
+      <!-- Ringkasan Skor Utama -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-8">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+          <div class="space-y-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="resultPassBadge" class="px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wide bg-emerald-100 text-emerald-800">
+                LULUS
+              </span>
+              <span id="resultModeMeta" class="text-xs font-medium text-slate-500">Mode Simulasi • 20 Soal</span>
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">
+              Skor Akhir: <span id="resultScorePercent" class="text-blue-700">0%</span>
+            </h2>
+            <p id="resultSummaryDetail" class="text-sm text-slate-600">
+              Jawaban benar 0 dari 20 soal • Ambang batas kelulusan ujian PBJ Level 1: 70%
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <button
+              id="newDynamicSessionBtn"
+              type="button"
+              class="px-5 py-3 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-bold text-sm shadow-sm transition"
+            >
+              Ulangi Sesi Baru (Soal Dinamis)
+            </button>
+            <button
+              id="backToSetupFromResultBtn"
+              type="button"
+              class="px-4 py-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-sm transition"
+            >
+              Ubah Pengaturan
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Rincian Skor per Kategori / Topik -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-7 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-lg font-bold text-slate-900">Analisis Performa per Kategori / Topik</h3>
+            <p class="text-xs sm:text-sm text-slate-500">Identifikasi topik dengan persentase terendah untuk prioritas belajar berikutnya.</p>
+          </div>
+        </div>
+        <div id="topicBreakdownContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Diisi via JS -->
+        </div>
+      </div>
+
+      <!-- Filter Review Jawaban -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-7 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+          <div>
+            <h3 class="text-lg font-bold text-slate-900">Review Jawaban &amp; Pembahasan Lengkap</h3>
+            <p class="text-xs sm:text-sm text-slate-500">Periksa pilihan Anda, kunci jawaban, penjelasan konsep/aturan, serta alasan opsi lain kurang tepat.</p>
+          </div>
+          <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl text-xs font-semibold">
+            <button type="button" data-review-filter="all" class="review-filter-btn px-3 py-1.5 rounded-lg bg-white text-slate-900 shadow-xs">Semua</button>
+            <button type="button" data-review-filter="wrong" class="review-filter-btn px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900">Salah / Kosong</button>
+            <button type="button" data-review-filter="correct" class="review-filter-btn px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900">Benar</button>
+          </div>
+        </div>
+
+        <div id="reviewListContainer" class="space-y-4">
+          <!-- Diisi via JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: RIWAYAT SKOR (LOCALSTORAGE) ==================== -->
+    <section id="historyView" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-7">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
+          <div>
+            <h2 class="text-xl font-bold text-slate-900">Riwayat Ujian &amp; Latihan Tersimpan</h2>
+            <p class="text-xs sm:text-sm text-slate-500">Data disimpan secara lokal di peramban Anda (<em>localStorage</em>).</p>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <button
+              id="clearHistoryBtn"
+              type="button"
+              class="px-3.5 py-2 rounded-xl text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition"
+            >
+              Hapus Riwayat
+            </button>
+            <button
+              id="backFromHistoryBtn"
+              type="button"
+              class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition"
+            >
+              Kembali
+            </button>
+          </div>
+        </div>
+
+        <div id="historyListContainer" class="mt-5 space-y-3">
+          <!-- Diisi via JS -->
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ==================== VIEW 5: MENU CONTEKAN & MINDSET PBJP LEVEL 1 ==================== -->
+    <section id="cheatsheetView" class="hidden space-y-6">
+      <!-- Header Banner Contekan -->
+      <div class="bg-gradient-to-br from-slate-900 via-slate-800 to-blue-950 text-white rounded-2xl border border-slate-700 shadow-sm p-5 sm:p-8">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+          <div class="space-y-2.5 max-w-3xl">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/30 text-amber-200 text-xs font-semibold">
+              <span>Intisari Modul PBJP Level 1 LKPP</span>
+              <span>•</span>
+              <span>Pola Pikir &amp; Matriks Aturan Kunci</span>
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-snug">
+              Menu Contekan: Mindset &amp; Peta Aturan PBJP Level 1
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              Pola pikir utama modul LKPP bukan sekadar mencari harga termurah, melainkan mewujudkan <strong>Value for Money</strong> (kualitas, kuantitas, waktu, tempat, biaya, dan penyedia tepat), menjaga <strong>pemisahan kewenangan (Check &amp; Balance)</strong>, mengutamakan <strong>PDN &amp; UMKK</strong>, serta menempatkan kasus pada titik siklus yang tepat.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+            <button
+              id="backFromCheatSheetBtn"
+              type="button"
+              class="px-4 py-2.5 rounded-xl bg-white text-slate-900 hover:bg-slate-100 font-bold text-xs sm:text-sm shadow-sm transition flex items-center gap-1.5"
+            >
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="15 18 9 12 15 6" />
+              </svg>
+              <span id="backFromCheatSheetLabel">Kembali</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Search & Filter Bar -->
+        <div class="mt-6 pt-5 border-t border-slate-700/80 space-y-3.5">
+          <div class="flex flex-col sm:flex-row gap-3">
+            <div class="relative flex-1">
+              <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+              <input
+                id="cheatsheetSearchInput"
+                type="text"
+                placeholder="Cari kata kunci cepat: misal '80%', 'PPK', '200 juta', 'Lumsum', 'Swakelola', 'Kahar', 'Efektif'..."
+                class="w-full pl-10 pr-20 py-2.5 rounded-xl bg-slate-800/90 border border-slate-600 text-white placeholder-slate-400 text-xs sm:text-sm focus:outline-none focus:border-amber-400"
+              />
+              <button
+                id="clearCheatsheetSearchBtn"
+                type="button"
+                class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 px-2 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-[11px] font-semibold text-slate-200"
+              >
+                Reset
+              </button>
+            </div>
+            <div id="cheatsheetMatchCount" class="text-xs text-slate-300 flex items-center px-1">
+              Menampilkan 7 pilar materi
+            </div>
+          </div>
+
+          <!-- Category Filter Pills -->
+          <div id="cheatsheetTabGroup" class="flex flex-wrap gap-2 text-xs">
+            <button type="button" data-cs-cat="all" class="cs-cat-btn px-3 py-1.5 rounded-lg font-bold bg-amber-400 text-slate-950 transition">Semua Materi (7 Pilar)</button>
+            <button type="button" data-cs-cat="cs_prinsip" class="cs-cat-btn px-3 py-1.5 rounded-lg font-semibold bg-slate-800 text-slate-200 hover:bg-slate-700 border border-slate-700 transition">1. Prinsip &amp; Etika</button>
+            <button type="button" data-cs-cat="cs_pelaku" class="cs-cat-btn px-3 py-1.5 rounded-lg font-semibold bg-slate-800 text-slate-200 hover:bg-slate-700 border border-slate-700 transition">2. Peta Pelaku</button>
+            <button type="button" data-cs-cat="cs_perencanaan" class="cs-cat-btn px-3 py-1.5 rounded-lg font-semibold bg-slate-800 text-slate-200 hover:bg-slate-700 border border-slate-700 transition">3. RUP, HPS &amp; PDN/UMKK</button>
+            <button type="button" data-cs-cat="cs_metode" class="cs-cat-btn px-3 py-1.5 rounded-lg font-semibold bg-slate-800 text-slate-200 hover:bg-slate-700 border border-slate-700 transition">4. Metode &amp; Kontrak</button>
+            <button type="button" data-cs-cat="cs_swakelola" class="cs-cat-btn px-3 py-1.5 rounded-lg font-semibold bg-slate-800 text-slate-200 hover:bg-slate-700 border border-slate-700 transition">5. Swakelola I–IV</button>
+            <button type="button" data-cs-cat="cs_jaminan" class="cs-cat-btn px-3 py-1.5 rounded-lg font-semibold bg-slate-800 text-slate-200 hover:bg-slate-700 border border-slate-700 transition">6. Jaminan &amp; Sanksi</button>
+            <button type="button" data-cs-cat="cs_algoritma" class="cs-cat-btn px-3 py-1.5 rounded-lg font-semibold bg-slate-800 text-slate-200 hover:bg-slate-700 border border-slate-700 transition">7. Algoritma 4 Langkah</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Empty Search State -->
+      <div id="cheatsheetEmptyState" class="hidden bg-white rounded-2xl border border-slate-200 p-8 text-center space-y-2">
+        <p class="text-sm font-bold text-slate-800">Kata kunci tidak ditemukan pada contekan.</p>
+        <p class="text-xs text-slate-500">Coba gunakan istilah umum seperti "PPK", "HPS", "80%", "Tender", "Swakelola", atau "Kahar".</p>
+      </div>
+
+      <!-- KONTEN CONTEKAN (7 PILAR) -->
+      <div id="cheatsheetCardsContainer" class="space-y-6">
+
+        <!-- PILAR 1: PRINSIP & ETIKA -->
+        <article data-cs-section="cs_prinsip" class="cs-section bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-7 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3.5">
+            <div class="flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-xl bg-blue-700 text-white font-extrabold text-sm flex items-center justify-center shrink-0">1</span>
+              <div>
+                <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Kompas Utama: Pola Pikir &amp; 7 Prinsip PBJ (E-E-T-T-B-A-A)</h3>
+                <p class="text-xs text-slate-500">Landasan filosofis setiap jawaban studi kasus integritas &amp; pengambilan keputusan</p>
+              </div>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-800 border border-blue-200 text-xs font-bold">Core Mindset</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Efisien vs Efektif -->
+            <div class="p-4 rounded-xl border-2 border-amber-300 bg-amber-50/50 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold uppercase tracking-wide text-amber-900">Jebakan Klasik #1: Efisien vs. Efektif</span>
+              </div>
+              <ul class="space-y-1.5 text-xs sm:text-sm text-slate-800 leading-relaxed">
+                <li><strong>• Efisien (Fokus Input):</strong> Menggunakan dana, waktu, dan daya seminimal mungkin untuk mencapai sasaran yang ditetapkan.</li>
+                <li><strong>• Efektif (Fokus Output/Manfaat):</strong> Sesuai kebutuhan riil yang ditetapkan dan memberikan manfaat sebesar-besarnya.</li>
+                <li class="text-amber-950 font-medium bg-amber-100/80 p-2 rounded-lg text-xs">
+                  <strong>Kunci Soal:</strong> Membeli server/aplikasi berfitur mewah namun fitur utamanya menganggur tidak terpakai = melanggar prinsip <strong>EFEKTIF</strong>.
+                </li>
+              </ul>
+            </div>
+
+            <!-- Transparan vs Kerahasiaan -->
+            <div class="p-4 rounded-xl border-2 border-blue-200 bg-blue-50/40 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold uppercase tracking-wide text-blue-900">Jebakan Klasik #2: Transparan vs. Rahasia</span>
+              </div>
+              <ul class="space-y-1.5 text-xs sm:text-sm text-slate-800 leading-relaxed">
+                <li><strong>• Transparan:</strong> Semua ketentuan, syarat, dan kriteria evaluasi jelas sejak awal bagi peserta &amp; publik.</li>
+                <li><strong>• Batas Kerahasiaan:</strong> Rincian evaluasi penawaran sebelum penetapan pemenang wajib dirahasiakan.</li>
+                <li class="text-blue-950 font-medium bg-blue-100/80 p-2 rounded-lg text-xs">
+                  <strong>Kunci Soal:</strong> Membocorkan hasil evaluasi sebelum diumumkan = pelanggaran <strong>etika kerahasiaan dokumen</strong>, bukan transparansi.
+                </li>
+              </ul>
+            </div>
+
+            <!-- Terbuka, Bersaing, Adil, Akuntabel -->
+            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/70 space-y-1.5">
+              <div class="text-xs font-extrabold uppercase tracking-wide text-slate-800">4 Prinsip Penjaga Kompetisi &amp; Tata Kelola</div>
+              <ul class="space-y-1.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                <li><strong>• Terbuka:</strong> Memberi akses bagi semua penyedia yang memenuhi persyaratan.</li>
+                <li><strong>• Bersaing:</strong> Persaingan sehat antar-penyedia tanpa persekongkolan/intervensi.</li>
+                <li><strong>• Adil:</strong> Perlakuan setara &amp; kriteria objektif tanpa mengarahkan merek/pihak tertentu.</li>
+                <li><strong>• Akuntabel:</strong> Sesuai aturan sehingga dapat dipertanggungjawabkan secara fisik, administrasi, dan keuangan.</li>
+              </ul>
+            </div>
+
+            <!-- Garis Merah Etika -->
+            <div class="p-4 rounded-xl border-2 border-rose-200 bg-rose-50/50 space-y-1.5">
+              <div class="text-xs font-extrabold uppercase tracking-wide text-rose-900">Garis Merah Etika PBJ (Zero Tolerance)</div>
+              <ul class="space-y-1.5 text-xs sm:text-sm text-slate-800 leading-relaxed">
+                <li><strong>• Pertentangan Kepentingan (Conflict of Interest):</strong> Jika memiliki hubungan keluarga (ipar/saudara), afiliasi, atau kepemilikan saham dengan peserta/penyedia pada paket yang dikelola → wajib menyatakan dan <strong>mengundurkan diri</strong> dari proses paket tersebut.</li>
+                <li><strong>• Larangan Gratifikasi:</strong> Dilarang menerima, menawarkan, atau menjanjikan hadiah, komisi, rabat, maupun bingkisan apa pun terkait PBJ (harus ditolak/dikembalikan &amp; dilaporkan).</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <!-- PILAR 2: PETA KEWENANGAN PELAKU PENGADAAN -->
+        <article data-cs-section="cs_pelaku" class="cs-section bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-7 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3.5">
+            <div class="flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-xl bg-blue-700 text-white font-extrabold text-sm flex items-center justify-center shrink-0">2</span>
+              <div>
+                <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Peta Kewenangan Pelaku Pengadaan (Check &amp; Balance)</h3>
+                <p class="text-xs text-slate-500">Pemisahan tegas antara otoritas anggaran, pemilik paket/kontrak, dan pelaksana pemilihan</p>
+              </div>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold">Prinsip: PPK Tidak Tender, Pokja Tidak Kontrak</span>
+          </div>
+
+          <div class="overflow-x-auto rounded-xl border border-slate-200">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-slate-900 text-white">
+                  <th class="p-3 font-bold">Pelaku Pengadaan</th>
+                  <th class="p-3 font-bold">Peran &amp; Mindset Utama</th>
+                  <th class="p-3 font-bold">Kewenangan Kunci yang Sering Diujikan</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                <tr class="bg-white">
+                  <td class="p-3 font-bold text-slate-900 align-top">PA / KPA</td>
+                  <td class="p-3 text-slate-600 align-top">Pemegang otoritas penggunaan anggaran K/L/PD</td>
+                  <td class="p-3 text-slate-800">Menetapkan perencanaan pengadaan, menetapkan &amp; mengumumkan <strong>RUP</strong>, menetapkan PPK &amp; Pejabat Pengadaan, serta menetapkan pemenang paket besar: Barang/Konstruksi/Jasa Lainnya <strong>&gt; Rp100 miliar</strong>; Jasa Konsultansi <strong>&gt; Rp10 miliar</strong>.</td>
+                </tr>
+                <tr class="bg-slate-50/70">
+                  <td class="p-3 font-bold text-blue-900 align-top">PPK<br><span class="text-[11px] font-normal text-slate-500">(Pejabat Pembuat Komitmen)</span></td>
+                  <td class="p-3 text-slate-600 align-top">"Pemilik paket" &amp; pengendali kontrak dari persiapan s.d. serah terima</td>
+                  <td class="p-3 text-slate-800">Menyusun perencanaan, menetapkan <strong>Spesifikasi Teknis/KAK</strong>, menetapkan <strong>HPS</strong>, menetapkan <strong>Rancangan Kontrak</strong>, menerbitkan SPPBJ, menandatangani &amp; <strong>mengendalikan pelaksanaan kontrak</strong>, menilai kinerja penyedia.</td>
+                </tr>
+                <tr class="bg-white">
+                  <td class="p-3 font-bold text-slate-900 align-top">UKPBJ</td>
+                  <td class="p-3 text-slate-600 align-top">Pusat keunggulan pengadaan di K/L/PD</td>
+                  <td class="p-3 text-slate-800">Unit organisasi struktural penyelenggara dukungan PBJ yang menaungi Pokja Pemilihan dan Pejabat Pengadaan.</td>
+                </tr>
+                <tr class="bg-slate-50/70">
+                  <td class="p-3 font-bold text-emerald-900 align-top">Pokja Pemilihan</td>
+                  <td class="p-3 text-slate-600 align-top">Eksekutor kompetisi terbuka di UKPBJ</td>
+                  <td class="p-3 text-slate-800">Melaksanakan persiapan &amp; pemilihan penyedia melalui <strong>Tender, Seleksi, Tender Cepat, dan Penunjukan Langsung</strong> (di atas batas nilai Pengadaan Langsung). Tugasnya selesai setelah penetapan/penunjukan pemenang sesuai alurnya.</td>
+                </tr>
+                <tr class="bg-white">
+                  <td class="p-3 font-bold text-slate-900 align-top">Pejabat Pengadaan</td>
+                  <td class="p-3 text-slate-600 align-top">Eksekutor paket bernilai kecil / rutin</td>
+                  <td class="p-3 text-slate-800">Melaksanakan <strong>Pengadaan Langsung</strong> (Barang/Konstruksi/Jasa Lainnya ≤ Rp200 juta; Konsultansi ≤ Rp100 juta), <strong>Penunjukan Langsung</strong> nilai kecil, dan <strong>E-Purchasing</strong> sesuai batas nilai ketentuan.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <!-- PILAR 3: PERENCANAAN, RUP, HPS & PDN/UMKK -->
+        <article data-cs-section="cs_perencanaan" class="cs-section bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-7 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3.5">
+            <div class="flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-xl bg-blue-700 text-white font-extrabold text-sm flex items-center justify-center shrink-0">3</span>
+              <div>
+                <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Perencanaan, RUP/SIRUP, HPS &amp; Keberpihakan PDN/UMKK</h3>
+                <p class="text-xs text-slate-500">Fondasi kualitas paket sebelum masuk ke pemilihan penyedia</p>
+              </div>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-800 border border-indigo-200 text-xs font-bold">Angka Kunci: 80% HPS • TKDN 40% • UMKK 15M</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2">
+              <div class="font-extrabold text-slate-900">Identifikasi Kebutuhan &amp; SIRUP vs. SPSE</div>
+              <ul class="space-y-1.5 text-slate-700 leading-relaxed">
+                <li><strong>• Identifikasi Kebutuhan:</strong> Berangkat dari tugas/fungsi dan masalah riil organisasi (cek sisa stok/aset eksisting, jangan asal salin belanja tahun lalu).</li>
+                <li><strong>• SIRUP:</strong> Aplikasi untuk mengumumkan <strong>RUP (Rencana Umum Pengadaan)</strong> secara terbuka setelah ditetapkan PA/KPA.</li>
+                <li><strong>• SPSE:</strong> Aplikasi untuk melaksanakan proses pemilihan penyedia secara elektronik.</li>
+              </ul>
+            </div>
+
+            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2">
+              <div class="font-extrabold text-slate-900">Aturan &amp; Pengecualian HPS (Harga Perkiraan Sendiri)</div>
+              <ul class="space-y-1.5 text-slate-700 leading-relaxed">
+                <li><strong>• Penyusun:</strong> Ditetapkan oleh <strong>PPK</strong> secara keahlian (sudah termasuk keuntungan, overhead, dan PPN).</li>
+                <li><strong>• Fungsi:</strong> Menilai kewajaran harga penawaran, batas tertinggi penawaran sah (pada pengadaan tertentu), dan dasar hitung Jaminan Pelaksanaan jika penawaran terkoreksi <strong>&lt; 80% HPS</strong>.</li>
+                <li><strong>• Pengecualian (Tidak Wajib HPS):</strong> Pagu paling banyak <strong>Rp10 juta</strong>, <strong>E-Purchasing</strong>, dan <strong>Tender pekerjaan terintegrasi</strong>.</li>
+              </ul>
+            </div>
+
+            <div class="md:col-span-2 p-4 rounded-xl border-2 border-emerald-200 bg-emerald-50/50 space-y-2">
+              <div class="font-extrabold text-emerald-950">Kebijakan Keberpihakan Strategis Negara (PDN &amp; UMKK)</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-slate-800 leading-relaxed">
+                <div class="bg-white p-3 rounded-lg border border-emerald-200">
+                  <strong class="text-emerald-900 block mb-1">1. Produk Dalam Negeri (PDN / TKDN):</strong>
+                  Wajib menggunakan PDN apabila terdapat peserta yang menawarkan barang/jasa dengan nilai penjumlahan <strong>TKDN + BMP minimal 40%</strong> (dengan ketentuan TKDN barang minimal <strong>25%</strong>).
+                </div>
+                <div class="bg-white p-3 rounded-lg border border-emerald-200">
+                  <strong class="text-emerald-900 block mb-1">2. Usaha Mikro, Kecil &amp; Koperasi (UMKK):</strong>
+                  Paket Barang/Pekerjaan Konstruksi/Jasa Lainnya dengan nilai pagu anggaran sampai dengan <strong>Rp15 miliar</strong> wajib dialokasikan untuk usaha kecil/koperasi (kecuali menuntut kemampuan teknis yang tidak dapat dipenuhi usaha kecil).
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- PILAR 4: MATRIKS JENIS PBJ, METODE PEMILIHAN & BENTUK KONTRAK -->
+        <article data-cs-section="cs_metode" class="cs-section bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-7 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3.5">
+            <div class="flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-xl bg-blue-700 text-white font-extrabold text-sm flex items-center justify-center shrink-0">4</span>
+              <div>
+                <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Matriks Jenis PBJ, Metode Pemilihan &amp; Bentuk Kontrak</h3>
+                <p class="text-xs text-slate-500">Hafalan wajib batas angka Rupiah &amp; perbedaan jenis kontrak</p>
+              </div>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-xs font-bold">Batas Sakti: 10jt • 50jt • 100jt • 200jt</span>
+          </div>
+
+          <!-- Pembeda 4 Jenis Pengadaan -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+            <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50">
+              <div class="font-extrabold text-slate-900 mb-1">1. Barang</div>
+              <p class="text-slate-600 leading-relaxed">Benda berwujud maupun tidak berwujud (ATK, laptop, alkes, kendaraan, lisensi software siap pakai).</p>
+            </div>
+            <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50">
+              <div class="font-extrabold text-slate-900 mb-1">2. Pekerjaan Konstruksi</div>
+              <p class="text-slate-600 leading-relaxed">Pembangunan, pengoperasian, pemeliharaan, pembongkaran, dan pembangunan kembali bangunan.</p>
+            </div>
+            <div class="p-3.5 rounded-xl border-2 border-blue-200 bg-blue-50/50">
+              <div class="font-extrabold text-blue-900 mb-1">3. Jasa Konsultansi (Olah Pikir)</div>
+              <p class="text-slate-700 leading-relaxed">Keahlian profesional berbasis <strong>olah pikir</strong>: desain arsitektur/DED, pengawasan konstruksi, kajian studi kelayakan, naskah akademik.</p>
+            </div>
+            <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50">
+              <div class="font-extrabold text-slate-900 mb-1">4. Jasa Lainnya</div>
+              <p class="text-slate-600 leading-relaxed">Non-konsultansi / keterampilan &amp; peralatan: katering, satpam, cleaning service, sewa kendaraan/event, percetakan.</p>
+            </div>
+          </div>
+
+          <!-- Tabel Batas Nilai Metode & Bentuk Kontrak -->
+          <div class="overflow-x-auto rounded-xl border border-slate-200">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-slate-900 text-white">
+                  <th class="p-3 font-bold">Kategori Pengadaan</th>
+                  <th class="p-3 font-bold">Batas Nilai / Kondisi</th>
+                  <th class="p-3 font-bold">Metode Pemilihan</th>
+                  <th class="p-3 font-bold">Bentuk Kontrak</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                <tr class="bg-emerald-50/40">
+                  <td class="p-3 font-bold text-emerald-950">Semua Jenis (Ada di Katalog)</td>
+                  <td class="p-3 text-slate-700">Tersedia di Katalog Elektronik / Toko Daring</td>
+                  <td class="p-3 font-bold text-emerald-800">E-Purchasing (Prioritas)</td>
+                  <td class="p-3 font-semibold text-slate-900">Surat Pesanan</td>
+                </tr>
+                <tr class="bg-white">
+                  <td class="p-3 font-semibold text-slate-900">Barang / Konstruksi / Jasa Lainnya</td>
+                  <td class="p-3 text-slate-700">Paling banyak <strong>Rp10 juta</strong></td>
+                  <td class="p-3 text-slate-800">Pengadaan Langsung</td>
+                  <td class="p-3 font-semibold text-slate-900">Bukti Pembelian / Pembayaran</td>
+                </tr>
+                <tr class="bg-slate-50/70">
+                  <td class="p-3 font-semibold text-slate-900">Barang / Konstruksi / Jasa Lainnya</td>
+                  <td class="p-3 text-slate-700">Di atas Rp10 juta s.d. <strong>Rp50 juta</strong></td>
+                  <td class="p-3 text-slate-800">Pengadaan Langsung</td>
+                  <td class="p-3 font-semibold text-slate-900">Kuitansi</td>
+                </tr>
+                <tr class="bg-white">
+                  <td class="p-3 font-semibold text-slate-900">Barang / Konstruksi / Jasa Lainnya</td>
+                  <td class="p-3 text-slate-700">Di atas Rp50 juta s.d. <strong>Rp200 juta</strong></td>
+                  <td class="p-3 font-bold text-blue-800">Pengadaan Langsung</td>
+                  <td class="p-3 font-semibold text-slate-900">SPK (Surat Perintah Kerja)</td>
+                </tr>
+                <tr class="bg-slate-50/70">
+                  <td class="p-3 font-semibold text-slate-900">Barang / Konstruksi / Jasa Lainnya</td>
+                  <td class="p-3 text-slate-700">Di atas <strong>Rp200 juta</strong></td>
+                  <td class="p-3 font-bold text-blue-800">Tender / Tender Cepat</td>
+                  <td class="p-3 font-semibold text-slate-900">Surat Perjanjian</td>
+                </tr>
+                <tr class="bg-white">
+                  <td class="p-3 font-semibold text-indigo-900">Jasa Konsultansi</td>
+                  <td class="p-3 text-slate-700">Paling banyak <strong>Rp100 juta</strong></td>
+                  <td class="p-3 font-bold text-indigo-800">Pengadaan Langsung</td>
+                  <td class="p-3 font-semibold text-slate-900">SPK (Surat Perintah Kerja)</td>
+                </tr>
+                <tr class="bg-slate-50/70">
+                  <td class="p-3 font-semibold text-indigo-900">Jasa Konsultansi</td>
+                  <td class="p-3 text-slate-700">Di atas <strong>Rp100 juta</strong></td>
+                  <td class="p-3 font-bold text-indigo-800">Seleksi</td>
+                  <td class="p-3 font-semibold text-slate-900">Surat Perjanjian</td>
+                </tr>
+                <tr class="bg-white">
+                  <td class="p-3 font-semibold text-amber-900">Keadaan Tertentu (Semua Jenis)</td>
+                  <td class="p-3 text-slate-700">Darurat bencana, rahasia negara, hak paten/tunggal, lanjutan tak terpisahkan</td>
+                  <td class="p-3 font-bold text-amber-800">Penunjukan Langsung</td>
+                  <td class="p-3 text-slate-800">Menyesuaikan nilai paket</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Jenis Kontrak -->
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/80 space-y-2 text-xs sm:text-sm">
+            <div class="font-extrabold text-slate-900">Perbedaan Jenis Kontrak Berdasarkan Cara Pembayaran &amp; Lingkup:</div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-slate-700">
+              <div><strong>• Kontrak Lumsum:</strong> Ruang lingkup &amp; jumlah harga <strong>pasti dan tetap</strong> dalam batas waktu tertentu; risiko biaya pada penyedia; bayar berbasis tahapan produk/output.</div>
+              <div><strong>• Kontrak Harga Satuan:</strong> Harga satuan <strong>tetap per item</strong>, namun <strong>volume masih perkiraan</strong>; bayar sesuai hasil pengukuran bersama realisasi volume di lapangan.</div>
+              <div><strong>• Gabungan Lumsum &amp; Harga Satuan:</strong> Sebagian item pasti (lumsum), sebagian item volumenya perkiraan (harga satuan) dalam 1 kontrak.</div>
+              <div><strong>• Kontrak Payung &amp; Waktu Penugasan:</strong> <em>Payung</em> = harga satuan untuk kebutuhan berulang yang volume/waktunya belum pasti. <em>Waktu Penugasan</em> = khusus Jasa Konsultansi dibayar berdasar waktu kehadiran tenaga ahli.</div>
+            </div>
+          </div>
+        </article>
+
+        <!-- PILAR 5: SWAKELOLA TIPE I - IV -->
+        <article data-cs-section="cs_swakelola" class="cs-section bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-7 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3.5">
+            <div class="flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-xl bg-blue-700 text-white font-extrabold text-sm flex items-center justify-center shrink-0">5</span>
+              <div>
+                <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Swakelola (Tipe I – IV) &amp; 3 Tim Penyelenggara</h3>
+                <p class="text-xs text-slate-500">Cocokkan siapa pemilik anggaran dengan siapa eksekutor pelaksananya</p>
+              </div>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-purple-50 text-purple-800 border border-purple-200 text-xs font-bold">Sendiri • K/L/PD Lain • Ormas • Pokmas</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs sm:text-sm">
+            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-1">
+              <div class="font-extrabold text-blue-900">Swakelola Tipe I</div>
+              <p class="text-slate-700 leading-relaxed">Direncanakan, dilaksanakan, dan diawasi oleh <strong>K/L/PD penanggung jawab anggaran sendiri</strong> (contoh: diklat internal memakai narasumber &amp; fasilitas milik instansi sendiri).</p>
+            </div>
+            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-1">
+              <div class="font-extrabold text-blue-900">Swakelola Tipe II</div>
+              <p class="text-slate-700 leading-relaxed">Direncanakan &amp; diawasi K/L/PD penanggung jawab anggaran, tetapi <strong>dilaksanakan oleh K/L/PD lain</strong> pelaksana swakelola (contoh: Pemda bekerja sama dengan Perguruan Tinggi Negeri / BPKP).</p>
+            </div>
+            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-1">
+              <div class="font-extrabold text-blue-900">Swakelola Tipe III</div>
+              <p class="text-slate-700 leading-relaxed">Direncanakan &amp; diawasi K/L/PD penanggung jawab anggaran, dan <strong>dilaksanakan oleh Organisasi Kemasyarakatan (Ormas)</strong> berbadan hukum yang memenuhi syarat.</p>
+            </div>
+            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-1">
+              <div class="font-extrabold text-blue-900">Swakelola Tipe IV</div>
+              <p class="text-slate-700 leading-relaxed">Direncanakan oleh K/L/PD penanggung jawab anggaran (dapat dari usulan warga), serta <strong>dilaksanakan dan diawasi oleh Kelompok Masyarakat (Pokmas)</strong> setempat.</p>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-blue-50/70 border border-blue-200 text-xs sm:text-sm text-slate-800">
+            <strong class="text-blue-950 block mb-1">3 Tim Penyelenggara Swakelola:</strong>
+            <span class="block">1. <strong>Tim Persiapan:</strong> Menyusun sasaran, rencana kegiatan, jadwal pelaksanaan, dan RAB.</span>
+            <span class="block">2. <strong>Tim Pelaksana:</strong> Melaksanakan, mencatat, mengevaluasi, dan melaporkan kemajuan fisik serta penyerapan anggaran.</span>
+            <span class="block">3. <strong>Tim Pengawas:</strong> Mengawasi persiapan dan pelaksanaan fisik maupun administrasi/keuangan swakelola.</span>
+          </div>
+        </article>
+
+        <!-- PILAR 6: JAMINAN, WANPRESTASI & SANKSI -->
+        <article data-cs-section="cs_jaminan" class="cs-section bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-7 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3.5">
+            <div class="flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-xl bg-blue-700 text-white font-extrabold text-sm flex items-center justify-center shrink-0">6</span>
+              <div>
+                <h3 class="text-base sm:text-lg font-extrabold text-slate-900">5 Jenis Jaminan, Wanprestasi vs. Keadaan Kahar &amp; Sanksi</h3>
+                <p class="text-xs text-slate-500">Perlindungan risiko keuangan negara &amp; penegakan disiplin kontrak</p>
+              </div>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-800 border border-rose-200 text-xs font-bold">Denda 1‰/hari • Blacklist 1–2 Tahun</span>
+          </div>
+
+          <div class="overflow-x-auto rounded-xl border border-slate-200">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-slate-900 text-white">
+                  <th class="p-3 font-bold">Jenis Jaminan</th>
+                  <th class="p-3 font-bold">Besaran Nilai</th>
+                  <th class="p-3 font-bold">Ketentuan &amp; Jebakan Ujian</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                <tr class="bg-white">
+                  <td class="p-3 font-bold text-slate-900">1. Jaminan Penawaran</td>
+                  <td class="p-3 font-semibold text-blue-800">1% – 3% dari total HPS</td>
+                  <td class="p-3 text-slate-700">Hanya untuk <strong>Pekerjaan Konstruksi</strong> dengan nilai total HPS <strong>di atas Rp10 miliar</strong>.</td>
+                </tr>
+                <tr class="bg-slate-50/70">
+                  <td class="p-3 font-bold text-slate-900">2. Jaminan Sanggah Banding</td>
+                  <td class="p-3 font-semibold text-blue-800">1% dari total HPS</td>
+                  <td class="p-3 text-slate-700">Hanya berlaku pada pemilihan <strong>Pekerjaan Konstruksi</strong>.</td>
+                </tr>
+                <tr class="bg-amber-50/60">
+                  <td class="p-3 font-bold text-amber-950">3. Jaminan Pelaksanaan</td>
+                  <td class="p-3 font-extrabold text-amber-900">5% (Kontrak atau HPS)</td>
+                  <td class="p-3 text-slate-800">Wajib untuk Barang/Konstruksi/Jasa Lainnya <strong>&gt; Rp200 juta</strong> (tidak untuk Konsultansi/E-Purchasing/Pengadaan Langsung).<br><strong>Jebakan:</strong> Jika penawaran terkoreksi ≥ 80% HPS → <strong>5% nilai kontrak</strong>; jika <strong>&lt; 80% HPS → 5% total HPS</strong>!</td>
+                </tr>
+                <tr class="bg-white">
+                  <td class="p-3 font-bold text-slate-900">4. Jaminan Uang Muka</td>
+                  <td class="p-3 font-semibold text-blue-800">Minimal = nilai uang muka</td>
+                  <td class="p-3 text-slate-700">Wajib jika mengambil uang muka (maks. 30% usaha kecil, 20% non-kecil/konsultansi, 15% tahun jamak).</td>
+                </tr>
+                <tr class="bg-slate-50/70">
+                  <td class="p-3 font-bold text-slate-900">5. Jaminan Pemeliharaan</td>
+                  <td class="p-3 font-semibold text-blue-800">5% dari nilai kontrak</td>
+                  <td class="p-3 text-slate-700">Untuk Konstruksi/Jasa Lainnya yang butuh masa pemeliharaan, jika penyedia memilih mencairkan retensi 5%.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5 text-xs sm:text-sm">
+            <div class="p-4 rounded-xl border border-rose-200 bg-rose-50/50 space-y-1">
+              <div class="font-extrabold text-rose-900">Wanprestasi (Kelalaian Penyedia)</div>
+              <p class="text-slate-700 leading-relaxed">Terlambat karena kesalahan sendiri → kena <strong>denda keterlambatan 1‰ (1 per mil) per hari</strong> dari nilai kontrak/bagian kontrak terlambat, pencairan jaminan, hingga pemutusan kontrak sepihak oleh PPK.</p>
+            </div>
+            <div class="p-4 rounded-xl border border-emerald-200 bg-emerald-50/50 space-y-1">
+              <div class="font-extrabold text-emerald-900">Keadaan Kahar (Force Majeure)</div>
+              <p class="text-slate-700 leading-relaxed">Kejadian di luar kehendak para pihak (bencana alam, wabah, kerusuhan) → <strong>bukan wanprestasi</strong>. Kontrak dapat dihentikan atau diperpanjang waktunya tanpa denda keterlambatan.</p>
+            </div>
+            <div class="p-4 rounded-xl border border-slate-300 bg-slate-100/80 space-y-1">
+              <div class="font-extrabold text-slate-900">Daftar Hitam (Blacklist)</div>
+              <p class="text-slate-700 leading-relaxed">Sanksi larangan ikut PBJ di seluruh K/L/PD selama <strong>1 tahun</strong> atau <strong>2 tahun</strong> (misalnya pemalsuan dokumen, KKN/persekongkolan, mundur setelah menang tanpa alasan sah, atau wanprestasi putus kontrak).</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- PILAR 7: ALGORITMA 4 LANGKAH MENAKLUKKAN SOAL -->
+        <article data-cs-section="cs_algoritma" class="cs-section bg-white rounded-2xl border-2 border-blue-200 shadow-sm p-5 sm:p-7 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3.5">
+            <div class="flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-xl bg-emerald-600 text-white font-extrabold text-sm flex items-center justify-center shrink-0">7</span>
+              <div>
+                <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Algoritma 4 Langkah Saat Membaca Soal Exam Browser</h3>
+                <p class="text-xs text-slate-500">Prosedur taktis mengeliminasi opsi jebakan dalam hitungan detik</p>
+              </div>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-900 text-xs font-bold">Checklist Eksekusi Soal</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 text-xs sm:text-sm">
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+              <span class="inline-block px-2 py-0.5 rounded bg-blue-700 text-white font-bold text-xs">Langkah 1</span>
+              <div class="font-extrabold text-slate-900">Kunci Subjeknya</div>
+              <p class="text-slate-600 leading-relaxed">Lingkari aktor di soal (<strong>PA/KPA, PPK, Pokja, Pejabat Pengadaan, Penyedia</strong>). Coret opsi yang memberi tugas lintas wewenang.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+              <span class="inline-block px-2 py-0.5 rounded bg-blue-700 text-white font-bold text-xs">Langkah 2</span>
+              <div class="font-extrabold text-slate-900">Kunci Titik Siklusnya</div>
+              <p class="text-slate-600 leading-relaxed">Tentukan posisi kasus: <strong>Perencanaan, Persiapan, Pemilihan, Pelaksanaan Kontrak</strong>, atau <strong>Swakelola</strong>.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+              <span class="inline-block px-2 py-0.5 rounded bg-blue-700 text-white font-bold text-xs">Langkah 3</span>
+              <div class="font-extrabold text-slate-900">Cek Jenis &amp; Angka Sakti</div>
+              <p class="text-slate-600 leading-relaxed">Pisahkan <strong>Jasa Konsultansi</strong> (Rp100jt) vs <strong>Barang/Konstruksi/Jasa Lainnya</strong> (10jt, 50jt, 200jt, 10M, 15M, 100M).</p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+              <span class="inline-block px-2 py-0.5 rounded bg-emerald-600 text-white font-bold text-xs">Langkah 4</span>
+              <div class="font-extrabold text-slate-900">Gunakan Kompas LKPP</div>
+              <p class="text-slate-600 leading-relaxed">Jika dua opsi terasa benar, pilih yang paling mencerminkan <strong>integritas/etika, persaingan sehat, PDN/UMKK, dan manfaat publik</strong>.</p>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <span class="text-xs text-slate-500">Pola pikir sudah terkunci? Langsung uji pada bank soal dinamis untuk mengukur skor kelulusan (&ge;70%).</span>
+            <button
+              id="startFromCheatSheetBtn"
+              type="button"
+              class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-bold text-xs sm:text-sm shadow-sm transition"
+            >
+              Mulai Latihan Soal Sekarang &rarr;
+            </button>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 py-4 px-4 text-center text-xs text-slate-500">
+    Simulasi Mandiri PBJ Level 1 LKPP • Generator Soal Dinamis untuk Tujuan Pembelajaran &amp; Latihan Ujian
+  </footer>
+
+  <script>
+    /**
+     * =========================================================================
+     * 1. KONSTANTA, TOPIK, DAN BANK SOAL DINAMIS PBJ LEVEL 1 LKPP
+     * =========================================================================
+     * Setiap template soal mendukung variasi dinamis:
+     * - Dapat memiliki beberapa `variants` (skenario / parameter / instansi / angka berbeda)
+     * - Mengacak urutan soal (`shuffleArray`)
+     * - Mengacak urutan opsi jawaban (`A`, `B`, `C`, `D`) setiap sesi baru agar tidak menghafal posisi huruf
+     */
+
+    const PASSING_THRESHOLD = 70; // Ambang batas kelulusan (%)
+    const STORAGE_KEY_HISTORY = 'pbj_level1_exam_history_v1';
+
+    const TOPICS = [
+      {
+        id: 'prinsip_etika',
+        label: 'Prinsip & Etika PBJ',
+        desc: '7 prinsip PBJ, integritas, kerahasiaan, konflik kepentingan, dan larangan gratifikasi/kolusi'
+      },
+      {
+        id: 'pelaku_pengadaan',
+        label: 'Pelaku Pengadaan',
+        desc: 'PA, KPA, PPK, UKPBJ, Pokja Pemilihan, Pejabat Pengadaan, dan Penyedia'
+      },
+      {
+        id: 'perencanaan_nilai',
+        label: 'Perencanaan, RUP, HPS & PDN/UMKK',
+        desc: 'RUP, SIRUP, penyusunan HPS, spesifikasi, TKDN/PDN, dan keberpihakan UMKK'
+      },
+      {
+        id: 'metode_pemilihan',
+        label: 'Metode Pemilihan Penyedia',
+        desc: 'E-purchasing, Pengadaan Langsung, Penunjukan Langsung, Tender, dan Seleksi'
+      },
+      {
+        id: 'swakelola',
+        label: 'Swakelola (Tipe I–IV)',
+        desc: 'Karakteristik Swakelola Tipe I, II, III, dan IV serta peran tim terkait'
+      },
+      {
+        id: 'jenis_kontrak',
+        label: 'Jenis PBJ & Kontrak',
+        desc: 'Barang, Konstruksi, Jasa Konsultansi, Jasa Lainnya, Lumsum, Harga Satuan, SPK'
+      },
+      {
+        id: 'jaminan_sanksi',
+        label: 'Jaminan, Wanprestasi & Sanksi',
+        desc: 'Jaminan penawaran/pelaksanaan/uang muka/pemeliharaan, denda, pemutusan kontrak, daftar hitam'
+      }
+    ];
+
+    // Bank template soal studi kasus & konsep PBJ Level 1
+    const QUESTION_TEMPLATES = [
+      // --- TOPIK 1: PRINSIP & ETIKA PBJ ---
+      {
+        id: 'pe_01',
+        topic: 'prinsip_etika',
+        variants: [
+          {
+            label: 'Variasi A — Spesifikasi Berlebih',
+            prompt: 'Suatu Perangkat Daerah membeli perangkat komputer server dengan kapasitas penyimpanan dan prosesor yang jauh melampaui kebutuhan aplikasi administrasi internal, sehingga sebagian besar kapasitas menganggur dan justru membebani anggaran perawatan. Prinsip PBJ yang paling tepat dinilai kurang terpenuhi adalah...',
+            correct: 'Efektif — karena pengadaan tidak sesuai kebutuhan riil yang ditetapkan dan tidak memberikan manfaat optimal.',
+            distractors: [
+              'Efisien — karena satu-satunya ukuran prinsip ini adalah membeli barang termurah tanpa melihat manfaat.',
+              'Terbuka — karena prinsip terbuka hanya mengatur kewajiban pengumuman di media cetak.',
+              'Bersaing — karena prinsip bersaing hanya berlaku pada pengadaan melalui katalog elektronik.'
+            ],
+            explanation: 'Prinsip Efektif menekankan kesesuaian dengan kebutuhan yang telah ditetapkan dan pemberian manfaat yang sebesar-besarnya. Spesifikasi berlebihan yang tidak terpakai menunjukkan pengadaan kurang efektif.',
+            distractorNotes: 'Efisien berkaitan dengan pencapaian target/kebutuhan dengan biaya dan waktu minimum; Terbuka berkaitan dengan akses keikutsertaan penyedia yang memenuhi syarat; Bersaing berkaitan dengan kompetisi sehat antar-penyedia.'
+          },
+          {
+            label: 'Variasi B — Perangkat Lunak Tidak Sesuai Kebutuhan',
+            prompt: 'Sebuah K/L/PD mengadakan lisensi sistem manajemen proyek yang sangat kompleks, padahal tim kerja hanya membutuhkan pencatatan jadwal kegiatan sederhana sehingga fitur utamanya tidak digunakan. Dari sudut pandang prinsip PBJ, kondisi ini menyoroti pentingnya prinsip...',
+            correct: 'Efektif, agar hasil pengadaan benar-benar menjawab kebutuhan dan memberi manfaat maksimal.',
+            distractors: [
+              'Akuntabel, karena setiap perangkat lunak mahal otomatis melanggar akuntabilitas anggaran.',
+              'Adil, karena pembeli wajib memenangkan penyedia dengan harga paling tinggi.',
+              'Transparan, karena prinsip ini melarang penyusunan spesifikasi teknis.'
+            ],
+            explanation: 'Pengadaan yang efektif memastikan barang/jasa yang diadakan tepat guna sesuai kebutuhan yang ditetapkan serta memberikan manfaat sebesar-besarnya.',
+            distractorNotes: 'Akuntabel berarti dapat dipertanggungjawabkan sesuai aturan; Adil berarti perlakuan setara bagi peserta yang memenuhi syarat.'
+          }
+        ]
+      },
+      {
+        id: 'pe_02',
+        topic: 'prinsip_etika',
+        variants: [
+          {
+            label: 'Variasi A — Konflik Kepentingan Keluarga',
+            prompt: 'Seorang anggota Pokja Pemilihan mengetahui bahwa direktur salah satu perusahaan peserta tender merupakan ipar kandungnya. Tindakan yang paling sesuai dengan etika PBJ adalah...',
+            correct: 'Menyatakan adanya pertentangan kepentingan dan mengundurkan diri dari proses pemilihan paket tersebut.',
+            distractors: [
+              'Tetap mengikuti evaluasi selama berjanji akan memberikan nilai yang sama kepada semua peserta.',
+              'Meminta peserta lain untuk mengundurkan diri agar tidak terjadi persaingan tidak sehat.',
+              'Menyimpan informasi hubungan keluarga tersebut sampai kontrak ditandatangani.'
+            ],
+            explanation: 'Etika PBJ mewajibkan pelaku pengadaan menghindari dan mencegah terjadinya pertentangan kepentingan (conflict of interest) pihak-pihak yang terkait langsung maupun tidak langsung dalam proses PBJ.',
+            distractorNotes: 'Menutupi konflik kepentingan atau tetap menilai paket yang melibatkan keluarga dekat melanggar integritas dan etika PBJ.'
+          },
+          {
+            label: 'Variasi B — Kepentingan Saham / Usaha',
+            prompt: 'Seorang PPK memiliki kepemilikan saham signifikan pada badan usaha yang berpotensi menjadi penyedia pada paket yang sedang ia kelola. Menurut etika PBJ, PPK tersebut wajib...',
+            correct: 'Menghindari dan mencegah pertentangan kepentingan serta melaporkannya sesuai ketentuan yang berlaku.',
+            distractors: [
+              'Menetapkan HPS setinggi mungkin agar keuntungan perusahaan tetap terjaga.',
+              'Mengalihkan tugas penyusunan spesifikasi kepada penyedia tersebut secara langsung.',
+              'Mengabaikannya karena kepemilikan saham bersifat privat.'
+            ],
+            explanation: 'Pertentangan kepentingan terjadi ketika pelaku pengadaan memiliki kepentingan ekonomi/pribadi yang dapat memengaruhi objektivitas keputusan PBJ.',
+            distractorNotes: 'Kepentingan pribadi dalam paket yang dikelola bertentangan langsung dengan etika PBJ dan tata kelola keuangan negara.'
+          }
+        ]
+      },
+      {
+        id: 'pe_03',
+        topic: 'prinsip_etika',
+        variants: [
+          {
+            label: 'Variasi A — Bingkisan / Hadiah dari Peserta',
+            prompt: 'Menjelang pengumuman hasil pemilihan penyedia, perwakilan calon penyedia mengirimkan bingkisan bernilai mahal ke kantor unit pemilihan. Sikap yang tepat sesuai etika PBJ adalah...',
+            correct: 'Menolak/mengembalikan pemberian tersebut dan menindaklanjutinya sesuai ketentuan karena dilarang menerima imbalan/hadiah terkait PBJ.',
+            distractors: [
+              'Menerimanya asalkan tidak memengaruhi skor evaluasi administrasi dan teknis.',
+              'Membagikannya secara merata kepada seluruh panitia agar tidak menimbulkan kecemburuan.',
+              'Menyimpannya di loker pribadi sampai proses pengadaan selesai.'
+            ],
+            explanation: 'Etika PBJ secara tegas melarang menerima, menawarkan, atau menjanjikan untuk memberi/menerima hadiah, imbalan, komisi, rabat, atau apa pun yang berkaitan dengan PBJ.',
+            distractorNotes: 'Menerima atau menahan pemberian terkait PBJ merupakan pelanggaran etika dan berisiko pidana korupsi/gratifikasi.'
+          }
+        ]
+      },
+      {
+        id: 'pe_04',
+        topic: 'prinsip_etika',
+        variants: [
+          {
+            label: 'Variasi A — Pembocoran Informasi Evaluasi',
+            prompt: 'Sebelum penetapan pemenang diumumkan secara resmi, seorang pegawai membocorkan informasi rincian evaluasi penawaran peserta kepada pihak luar. Pelanggaran etika yang terjadi adalah...',
+            correct: 'Tidak menjaga kerahasiaan dokumen/informasi yang menurut sifatnya harus dirahasiakan.',
+            distractors: [
+              'Menerapkan prinsip transparansi yang sesuai dengan ketentuan PBJ.',
+              'Melaksanakan prinsip efisiensi waktu pemilihan penyedia.',
+              'Menjalankan fungsi pendampingan usaha mikro secara sah.'
+            ],
+            explanation: 'Keterbukaan informasi dalam PBJ tunduk pada ketentuan peraturan perundang-undangan; informasi tertentu selama proses evaluasi wajib dijaga kerahasiaannya hingga waktunya diumumkan.',
+            distractorNotes: 'Transparansi bukan berarti membocorkan informasi rahasia proses evaluasi sebelum waktunya.'
+          }
+        ]
+      },
+      {
+        id: 'pe_05',
+        topic: 'prinsip_etika',
+        variants: [
+          {
+            label: 'Variasi A — Perlakukan Setara Peserta',
+            prompt: 'Dalam suatu proses pemilihan penyedia, seluruh peserta yang memenuhi persyaratan diberikan informasi jadwal, tata cara pemasukan penawaran, dan kriteria evaluasi yang sama. Prinsip PBJ yang paling menonjol adalah...',
+            correct: 'Adil dan transparan, karena memberikan perlakuan setara serta informasi yang jelas kepada peserta.',
+            distractors: [
+              'Eksklusif dan tertutup, agar hanya peserta tertentu yang memahami aturan.',
+              'Diskriminatif terarah, untuk membatasi peserta yang memenuhi syarat.',
+              'Spekulatif, karena kriteria evaluasi baru ditentukan setelah penawaran masuk.'
+            ],
+            explanation: 'Prinsip adil memberikan perlakuan yang sama bagi semua calon penyedia dan tidak mengarah untuk memberi keuntungan kepada pihak tertentu, didukung transparansi informasi.',
+            distractorNotes: 'Kriteria evaluasi dan informasi proses harus jelas serta diberlakukan setara bagi peserta yang memenuhi syarat.'
+          }
+        ]
+      },
+
+      // --- TOPIK 2: PELAKU PENGADAAN ---
+      {
+        id: 'pl_01',
+        topic: 'pelaku_pengadaan',
+        variants: [
+          {
+            label: 'Variasi A — Penyusun HPS & Spesifikasi',
+            prompt: 'Dalam struktur pelaku PBJ pada K/L/PD, siapa yang bertugas menyusun spesifikasi teknis/KAK, menyusun HPS, menyusun rancangan kontrak, serta mengendalikan pelaksanaan kontrak?',
+            correct: 'PPK (Pejabat Pembuat Komitmen).',
+            distractors: [
+              'Pejabat Pengadaan saja pada seluruh nilai tender terbuka.',
+              'Pokja Pemilihan pada tahap pasca-serah terima akhir pekerjaan.',
+              'Penyedia barang/jasa yang mendaftar pada sistem.'
+            ],
+            explanation: 'PPK memiliki kewenangan melakukan tindakan yang dapat mengakibatkan pengeluaran anggaran belanja, termasuk menyusun spesifikasi teknis/KAK, HPS, rancangan kontrak, dan mengendalikan kontrak.',
+            distractorNotes: 'Pokja Pemilihan melaksanakan pemilihan penyedia (tender/seleksi), sedangkan Pejabat Pengadaan melaksanakan Pengadaan Langsung/E-purchasing sesuai ketentuan.'
+          },
+          {
+            label: 'Variasi B — Pengendalian Kontrak',
+            prompt: 'Setelah kontrak ditandatangani oleh PPK dan Penyedia, terjadi perubahan jadwal pelaksanaan di lapangan yang perlu dikaji kesesuaiannya dengan kontrak. Pelaku pengadaan yang bertanggung jawab mengendalikan pelaksanaan kontrak adalah...',
+            correct: 'PPK (Pejabat Pembuat Komitmen).',
+            distractors: [
+              'Pokja Pemilihan yang dahulu menetapkan pemenang tender.',
+              'Admin SIRUP di bagian perencanaan umum.',
+              'Kelompok masyarakat di luar kontrak.'
+            ],
+            explanation: 'Setelah proses pemilihan penyedia selesai, pengelolaan dan pengendalian kontrak berada pada PPK.',
+            distractorNotes: 'Peran Pokja Pemilihan berakhir pada proses pemilihan penyedia (termasuk sanggah/penunjukan pemenang sesuai alurnya), bukan mengendalikan kontrak.'
+          }
+        ]
+      },
+      {
+        id: 'pl_02',
+        topic: 'pelaku_pengadaan',
+        variants: [
+          {
+            label: 'Variasi A — Pokja vs Pejabat Pengadaan',
+            prompt: 'Pada sebuah K/L/PD, paket pengadaan barang bernilai di atas batas nilai Pengadaan Langsung dilaksanakan melalui metode Tender. Pelaku pemilihan yang melaksanakan proses tender tersebut adalah...',
+            correct: 'Pokja Pemilihan (Kelompok Kerja Pemilihan di UKPBJ).',
+            distractors: [
+              'Pejabat Pengadaan, karena semua metode pemilihan selalu ditangani Pejabat Pengadaan.',
+              'PPK, dengan meniadakan fungsi pemilihan di UKPBJ tanpa dasar aturan.',
+              'Tim Swakelola Tipe I.'
+            ],
+            explanation: 'Pokja Pemilihan pada UKPBJ melaksanakan pemilihan penyedia untuk tender/seleksi/metode tertentu sesuai ketentuan, sedangkan Pejabat Pengadaan menangani Pengadaan Langsung dan E-purchasing sesuai batas nilai yang berlaku.',
+            distractorNotes: 'Membedakan tugas Pokja Pemilihan dan Pejabat Pengadaan adalah materi klasik ujian PBJ Level 1.'
+          }
+        ]
+      },
+      {
+        id: 'pl_03',
+        topic: 'pelaku_pengadaan',
+        variants: [
+          {
+            label: 'Variasi A — Peran PA / KPA',
+            prompt: 'Pemegang kewenangan penggunaan anggaran kementerian/lembaga/perangkat daerah yang menetapkan PPK serta menetapkan/mengumumkan RUP adalah...',
+            correct: 'PA (Pengguna Anggaran) atau KPA sesuai pelimpahan kewenangannya.',
+            distractors: [
+              'Penyedia barang/jasa.',
+              'Tim Teknis Penyedia.',
+              'Operator katalog penyedia.'
+            ],
+            explanation: 'PA adalah pemegang kewenangan penggunaan anggaran K/L/PD, dan KPA memperoleh kuasa dari PA untuk melaksanakan sebagian kewenangan dan tanggung jawab penggunaan anggaran.',
+            distractorNotes: 'KPA bertindak berdasarkan kuasa/pendelegasian dari PA sesuai ketentuan peraturan perundang-undangan.'
+          }
+        ]
+      },
+      {
+        id: 'pl_04',
+        topic: 'pelaku_pengadaan',
+        variants: [
+          {
+            label: 'Variasi A — Fungsi UKPBJ',
+            prompt: 'Unit organisasi pemerintah yang berfungsi melaksanakan pengadaan barang/jasa di lingkungan K/L/PD adalah...',
+            correct: 'UKPBJ (Unit Kerja Pengadaan Barang/Jasa).',
+            distractors: [
+              'Asosiasi Penyedia Jasa Konstruksi.',
+              'Lembaga Penjamin Simpanan.',
+              'Tim Pemeriksa Kualitas Swasta.'
+            ],
+            explanation: 'UKPBJ merupakan unit organisasi pemerintah yang dibentuk untuk menyelenggarakan dukungan pengadaan barang/jasa di K/L/PD.',
+            distractorNotes: 'Di dalam UKPBJ terdapat sumber daya pengadaan termasuk Pokja Pemilihan.'
+          }
+        ]
+      },
+
+      // --- TOPIK 3: PERENCANAAN, RUP, HPS & PDN/UMKK ---
+      {
+        id: 'rn_01',
+        topic: 'perencanaan_nilai',
+        variants: [
+          {
+            label: 'Variasi A — RUP & SIRUP',
+            prompt: 'Setelah anggaran disahkan, rencana kegiatan dan anggaran PBJ yang telah disusun dan ditetapkan oleh PA/KPA diumumkan secara terbuka melalui aplikasi...',
+            correct: 'SIRUP (Sistem Informasi Rencana Umum Pengadaan).',
+            distractors: [
+              'SPSE (Sistem Pengadaan Secara Elektronik) sebagai pengganti pengumuman RUP.',
+              'Aplikasi pelaporan pajak tahunan penyedia.',
+              'Sistem penggajian pegawai negeri.'
+            ],
+            explanation: 'RUP (Rencana Umum Pengadaan) disusun dan ditetapkan oleh PA/KPA, kemudian diumumkan melalui SIRUP agar dapat diketahui publik dan pelaku usaha.',
+            distractorNotes: 'SIRUP khusus untuk mengumumkan RUP, sedangkan SPSE digunakan untuk proses pemilihan penyedia secara elektronik.'
+          }
+        ]
+      },
+      {
+        id: 'rn_02',
+        topic: 'perencanaan_nilai',
+        variants: [
+          {
+            label: 'Variasi A — Fungsi HPS',
+            prompt: 'Dalam persiapan pengadaan melalui penyedia, PPK menyusun HPS (Harga Perkiraan Sendiri). Pernyataan yang paling tepat mengenai HPS adalah...',
+            correct: 'Dihitung secara keahlian berdasarkan data yang dapat dipertanggungjawabkan dan digunakan antara lain untuk menilai kewajaran harga penawaran.',
+            distractors: [
+              'Wajib disusun pada seluruh jenis pengadaan tanpa pengecualian termasuk kondisi darurat.',
+              'Merupakan harga penawaran pasti yang otomatis menjadi nilai kontrak tanpa evaluasi.',
+              'Ditetapkan oleh calon penyedia peserta tender.'
+            ],
+            explanation: 'HPS disusun oleh PPK berdasarkan data yang dapat dipertanggungjawabkan sebagai salah satu alat analisis kewajaran harga penawaran serta dasar penetapan jaminan tertentu sesuai aturan.',
+            distractorNotes: 'HPS bukan penawaran penyedia dan penyusunannya mengikuti ketentuan/pengecualian yang diatur peraturan.'
+          }
+        ]
+      },
+      {
+        id: 'rn_03',
+        topic: 'perencanaan_nilai',
+        variants: [
+          {
+            label: 'Variasi A — TKDN / PDN & UMKK',
+            prompt: 'Suatu instansi pemerintah merencanakan pengadaan seragam kerja dan perlengkapan kantor. Kebijakan keberpihakan dalam PBJ pemerintah mewajibkan prioritas pada...',
+            correct: 'Produk Dalam Negeri (PDN / memenuhi TKDN) serta peran serta Usaha Mikro, Kecil, dan Koperasi (UMKK).',
+            distractors: [
+              'Produk impor bermerek luar negeri meskipun produk dalam negeri yang memenuhi syarat tersedia.',
+              'Hanya usaha besar berskala nasional dan menutup akses usaha kecil.',
+              'Barang bekas pakai tanpa memperhatikan spesifikasi dan standar mutu.'
+            ],
+            explanation: 'PBJ pemerintah mengedepankan penggunaan Produk Dalam Negeri (PDN) dengan nilai TKDN/BMP sesuai ketentuan serta mendorong keterlibatan UMKK.',
+            distractorNotes: 'Keberpihakan terhadap PDN dan UMKK merupakan kebijakan strategis utama dalam PBJ pemerintah.'
+          }
+        ]
+      },
+      {
+        id: 'rn_04',
+        topic: 'perencanaan_nilai',
+        variants: [
+          {
+            label: 'Variasi A — Identifikasi Kebutuhan',
+            prompt: 'Pada tahap awal perencanaan pengadaan, unit kerja melakukan identifikasi kebutuhan. Langkah yang paling tepat dilakukan adalah...',
+            correct: 'Mengaitkan kebutuhan barang/jasa dengan tugas, fungsi, dan permasalahan nyata yang ingin diselesaikan.',
+            distractors: [
+              'Menyalin daftar belanja tahun lalu mentah-mentah tanpa meninjau sisa stok atau kebutuhan aktual.',
+              'Menentukan pemenang penyedia terlebih dahulu sebelum kebutuhan dirumuskan.',
+              'Mengabaikan ketersediaan anggaran dan jadwal pelaksanaan.'
+            ],
+            explanation: 'Identifikasi kebutuhan harus berangkat dari kebutuhan nyata/permasalahan yang perlu ditangani agar pengadaan tepat sasaran dan efektif.',
+            distractorNotes: 'Menyamakan keinginan sesaat atau menyalin tanpa evaluasi kebutuhan berisiko menimbulkan pemborosan.'
+          }
+        ]
+      },
+
+      // --- TOPIK 4: METODE PEMILIHAN PENYEDIA ---
+      {
+        id: 'mp_01',
+        topic: 'metode_pemilihan',
+        variants: [
+          {
+            label: 'Variasi A — Katalog Elektronik',
+            prompt: 'Sebuah dinas ingin membeli laptop standar perkantoran yang sudah tercantum dalam Katalog Elektronik beserta spesifikasi dan harganya sesuai ketentuan. Metode pemilihan penyedia yang tepat adalah...',
+            correct: 'E-purchasing.',
+            distractors: [
+              'Penunjukan Langsung karena barang sudah ada di pasar.',
+              'Sayembara desain arsitektur.',
+              'Swakelola Tipe IV.'
+            ],
+            explanation: 'E-purchasing adalah tata cara pembelian barang/jasa melalui sistem katalog elektronik atau toko daring sesuai ketentuan yang berlaku.',
+            distractorNotes: 'Jika produk sudah tersedia dan memenuhi kebutuhan melalui katalog elektronik, E-purchasing menjadi mekanisme yang efisien dan transparan.'
+          }
+        ]
+      },
+      {
+        id: 'mp_02',
+        topic: 'metode_pemilihan',
+        variants: [
+          {
+            label: 'Variasi A — Penanganan Darurat Bencana',
+            prompt: 'Terjadi banjir bandang yang merusak akses jalan utama dan membutuhkan penanganan darurat segera untuk menyelamatkan keselamatan masyarakat dan memulihkan fungsi vital. Metode pemilihan penyedia yang sesuai untuk keadaan darurat adalah...',
+            correct: 'Penunjukan Langsung (sesuai ketentuan keadaan tertentu / penanganan darurat).',
+            distractors: [
+              'Menunda seluruh penanganan hingga tahun anggaran berikutnya.',
+              'Selalu menggunakan tender terbuka panjang selama berbulan-bulan sebelum bertindak.',
+              'Menyerahkan kepada peserta tanpa kualifikasi apa pun tanpa pertanggungjawaban.'
+            ],
+            explanation: 'Penunjukan Langsung dapat dilakukan dalam keadaan tertentu yang diatur peraturan, seperti penanganan darurat akibat bencana alam/non-alam dengan tetap menjaga akuntabilitas.',
+            distractorNotes: 'Keadaan darurat menuntut kecepatan respons namun tetap wajib dapat dipertanggungjawabkan secara akuntabel.'
+          }
+        ]
+      },
+      {
+        id: 'mp_03',
+        topic: 'metode_pemilihan',
+        variants: [
+          {
+            label: 'Variasi A — Tender vs Seleksi',
+            prompt: 'Dalam pemilihan penyedia dengan kompetisi terbuka, perbedaan umum antara Tender dan Seleksi adalah...',
+            correct: 'Tender umumnya digunakan untuk barang/pekerjaan konstruksi/jasa lainnya, sedangkan Seleksi untuk jasa konsultansi (sesuai ketentuan).',
+            distractors: [
+              'Seleksi hanya digunakan untuk membeli kendaraan dinas dan alat tulis kantor.',
+              'Tender tidak pernah menggunakan sistem pengadaan secara elektronik.',
+              'Keduanya memiliki arti yang sama persis tanpa pembedaan jenis pengadaan.'
+            ],
+            explanation: 'Secara umum, metode pemilihan penyedia melalui kompetisi terdiri dari Tender (umumnya untuk barang, pekerjaan konstruksi, dan jasa lainnya) serta Seleksi (untuk jasa konsultansi).',
+            distractorNotes: 'Jasa konsultansi mengutamakan keahlian olah pikir/profesional sehingga pemilihannya menggunakan mekanisme Seleksi.'
+          }
+        ]
+      },
+      {
+        id: 'mp_04',
+        topic: 'metode_pemilihan',
+        variants: [
+          {
+            label: 'Variasi A — Pengadaan Langsung',
+            prompt: 'Metode pemilihan penyedia barang/pekerjaan konstruksi/jasa lainnya/jasa konsultansi yang bernilai sampai batas tertentu dengan cara langsung meminta penawaran kepada pelaku usaha disebut...',
+            correct: 'Pengadaan Langsung.',
+            distractors: [
+              'Tender Cepat khusus konstruksi bernilai sangat besar.',
+              'Swakelola Tipe II.',
+              'Hibah luar negeri.'
+            ],
+            explanation: 'Pengadaan Langsung dilaksanakan untuk paket dengan nilai tertentu sesuai ketentuan peraturan perundang-undangan melalui permintaan penawaran/negosiasi langsung kepada pelaku usaha.',
+            distractorNotes: 'Pengadaan Langsung tunduk pada batasan nilai dan ketentuan yang berlaku.'
+          }
+        ]
+      },
+
+      // --- TOPIK 5: SWAKELOLA (TIPE I-IV) ---
+      {
+        id: 'sw_01',
+        topic: 'swakelola',
+        variants: [
+          {
+            label: 'Variasi A — Swakelola Tipe I',
+            prompt: 'Suatu perangkat daerah melaksanakan kegiatan pelatihan internal bagi pegawainya menggunakan instruktur dan fasilitas milik sendiri. Mekanisme ini termasuk...',
+            correct: 'Swakelola Tipe I — direncanakan, dilaksanakan, dan diawasi oleh K/L/PD penanggung jawab anggaran.',
+            distractors: [
+              'Swakelola Tipe III — karena dilaksanakan oleh kelompok masyarakat setempat.',
+              'Tender pekerjaan konstruksi.',
+              'E-purchasing katalog konstruksi.'
+            ],
+            explanation: 'Swakelola Tipe I adalah swakelola yang direncanakan, dilaksanakan, dan diawasi oleh K/L/PD penanggung jawab anggaran.',
+            distractorNotes: 'Dalam Swakelola Tipe I, kebutuhan barang/jasa pendukung tertentu tetap dapat diadakan melalui penyedia sesuai aturan.'
+          }
+        ]
+      },
+      {
+        id: 'sw_02',
+        topic: 'swakelola',
+        variants: [
+          {
+            label: 'Variasi A — Swakelola Tipe II',
+            prompt: 'Sebuah kementerian bekerja sama dengan lembaga pemerintah lain yang memiliki kompetensi teknis khusus untuk melaksanakan kajian kebijakan tertentu. Tipe swakelola yang sesuai adalah...',
+            correct: 'Swakelola Tipe II — dilaksanakan oleh K/L/PD lain pelaksana swakelola.',
+            distractors: [
+              'Swakelola Tipe IV — dilaksanakan oleh kelompok masyarakat.',
+              'Pengadaan Langsung kepada badan usaha swasta.',
+              'Kontrak Harga Satuan konstruksi.'
+            ],
+            explanation: 'Swakelola Tipe II direncanakan dan diawasi oleh K/L/PD penanggung jawab anggaran dan dilaksanakan oleh K/L/PD lain pelaksana swakelola.',
+            distractorNotes: 'Pastikan membedakan pelaksana pada Tipe II (K/L/PD lain), Tipe III (Ormas), dan Tipe IV (Kelompok Masyarakat).'
+          }
+        ]
+      },
+      {
+        id: 'sw_03',
+        topic: 'swakelola',
+        variants: [
+          {
+            label: 'Variasi A — Swakelola Tipe III & IV',
+            prompt: 'Suatu kelurahan melaksanakan kegiatan pengelolaan sampah dan penghijauan lingkungan bersama kelompok masyarakat setempat yang memenuhi syarat. Tipe swakelola tersebut adalah...',
+            correct: 'Swakelola Tipe IV — pelaksananya adalah Kelompok Masyarakat.',
+            distractors: [
+              'Swakelola Tipe I — karena pelaksananya wajib perusahaan konsultan.',
+              'Penunjukan Langsung penyedia barang.',
+              'Kontrak Lumsum jasa konsultansi.'
+            ],
+            explanation: 'Swakelola Tipe IV dilaksanakan oleh Kelompok Masyarakat pelaksana swakelola yang memenuhi kriteria sesuai ketentuan.',
+            distractorNotes: 'Ormas masuk pada Swakelola Tipe III, sedangkan Kelompok Masyarakat masuk pada Swakelola Tipe IV.'
+          }
+        ]
+      },
+      {
+        id: 'sw_04',
+        topic: 'swakelola',
+        variants: [
+          {
+            label: 'Variasi A — Struktur Tim Swakelola',
+            prompt: 'Dalam penyelenggaraan swakelola, terdapat pembagian peran tim agar pelaksanaan tertib dan terkendali, yaitu...',
+            correct: 'Tim Persiapan, Tim Pelaksana, dan Tim Pengawas.',
+            distractors: [
+              'Tim Pemenang, Tim Penawar, dan Tim Sanggah.',
+              'Tim Audit Swasta, Tim Notaris, dan Tim Bank.',
+              'Tim Penyedia, Tim Subkontraktor, dan Tim Pemasok.'
+            ],
+            explanation: 'Penyelenggaraan swakelola melibatkan Tim Persiapan, Tim Pelaksana, dan Tim Pengawas sesuai dengan tipe swakelola dan ketentuan yang berlaku.',
+            distractorNotes: 'Masing-masing tim memiliki tugas berbeda (persiapan rencana/jadwal/anggaran, pelaksanaan kegiatan, serta pengawasan fisik/administrasi/keuangan).'
+          }
+        ]
+      },
+
+      // --- TOPIK 6: JENIS PBJ & KONTRAK ---
+      {
+        id: 'jk_01',
+        topic: 'jenis_kontrak',
+        variants: [
+          {
+            label: 'Variasi A — Jasa Konsultansi vs Jasa Lainnya',
+            prompt: 'Penyusunan naskah akademik/kajian kelayakan proyek atau pengawasan teknis konstruksi yang mengutamakan keahlian profesional dan olah pikir termasuk jenis pengadaan...',
+            correct: 'Jasa Konsultansi.',
+            distractors: [
+              'Barang berwujud.',
+              'Jasa Lainnya berupa layanan kebersihan atau keamanan.',
+              'Swakelola Tipe IV.'
+            ],
+            explanation: 'Jasa Konsultansi adalah jasa layanan profesional yang membutuhkan keahlian tertentu di berbagai bidang keilmuan yang mengutamakan adanya olah pikir.',
+            distractorNotes: 'Sebaliknya, jasa kebersihan, keamanan, katering, atau sewa kendaraan/event umumnya masuk kategori Jasa Lainnya.'
+          }
+        ]
+      },
+      {
+        id: 'jk_02',
+        topic: 'jenis_kontrak',
+        variants: [
+          {
+            label: 'Variasi A — Kontrak Lumsum',
+            prompt: 'Sebuah paket pembuatan aplikasi informasi dengan ruang lingkup keluaran dan nilai harga yang pasti dan tetap dalam batas waktu tertentu, tanpa pengukuran volume satuan per item untuk mengubah harga tetapnya, menggunakan jenis kontrak...',
+            correct: 'Kontrak Lumsum.',
+            distractors: [
+              'Kontrak Harga Satuan murni dengan pembayaran per volume opname item.',
+              'Surat Perintah Kerja darurat tanpa batas waktu.',
+              'Kontrak Sewa Lahan.'
+            ],
+            explanation: 'Kontrak Lumsum merupakan kontrak dengan ruang lingkup pekerjaan dan jumlah harga yang pasti dan tetap dalam batas waktu tertentu, dengan risiko tertentu berada pada penyedia sesuai ketentuan.',
+            distractorNotes: 'Pada Kontrak Lumsum, penyedia tidak dapat menuntut tambahan pembayaran hanya karena perkiraan biaya internalnya meleset sepanjang keluaran sesuai kontrak.'
+          }
+        ]
+      },
+      {
+        id: 'jk_03',
+        topic: 'jenis_kontrak',
+        variants: [
+          {
+            label: 'Variasi A — Kontrak Harga Satuan',
+            prompt: 'Dalam kontrak pekerjaan dengan daftar satuan pekerjaan yang memiliki harga satuan tetap per item, sedangkan volume pekerjaan yang tercantum dalam kontrak merupakan perkiraan dan dibayarkan sesuai hasil pengukuran bersama di lapangan, jenis kontrak tersebut adalah...',
+            correct: 'Kontrak Harga Satuan.',
+            distractors: [
+              'Kontrak Lumsum.',
+              'Kontrak Hibah.',
+              'Kontrak E-Katalog tanpa volume.'
+            ],
+            explanation: 'Kontrak Harga Satuan menetapkan harga satuan yang tetap untuk setiap satuan/unsur pekerjaan dengan spesifikasi teknis tertentu, sedangkan volume bersifat perkiraan dan pembayarannya berdasarkan hasil pengukuran bersama.',
+            distractorNotes: 'Perbedaan kunci: harga satuan tetap per item, volume real diukur bersama sesuai ketentuan.'
+          }
+        ]
+      },
+      {
+        id: 'jk_04',
+        topic: 'jenis_kontrak',
+        variants: [
+          {
+            label: 'Variasi A — Bentuk Kontrak SPK',
+            prompt: 'Bentuk kontrak yang digunakan untuk nilai/jenis pengadaan tertentu yang lebih sederhana dibandingkan surat perjanjian lengkap adalah...',
+            correct: 'SPK (Surat Perintah Kerja).',
+            distractors: [
+              'RUP (Rencana Umum Pengadaan).',
+              'SIRUP (Sistem Informasi Rencana Umum Pengadaan).',
+              'HPS (Harga Perkiraan Sendiri).'
+            ],
+            explanation: 'Bentuk kontrak dalam PBJ antara lain bukti pembelian/pembayaran, kuitansi, SPK (Surat Perintah Kerja), dan surat perjanjian sesuai nilai dan jenis pengadaan.',
+            distractorNotes: 'RUP, SIRUP, dan HPS bukan bentuk kontrak.'
+          }
+        ]
+      },
+
+      // --- TOPIK 7: JAMINAN, WANPRESTASI & SANKSI ---
+      {
+        id: 'js_01',
+        topic: 'jaminan_sanksi',
+        variants: [
+          {
+            label: 'Variasi A — Jaminan Uang Muka',
+            prompt: 'Apabila penyedia mengajukan permintaan uang muka pelaksanaan kontrak, jaminan yang wajib diserahkan penyedia adalah...',
+            correct: 'Jaminan Uang Muka (dengan nilai minimal sebesar uang muka yang diberikan).',
+            distractors: [
+              'Jaminan Pemeliharaan sebelum pekerjaan dimulai.',
+              'Jaminan Sanggah Banding dari peserta yang kalah.',
+              'Jaminan Kesanggupan Membayar Pajak.'
+            ],
+            explanation: 'Jaminan Uang Muka diserahkan penyedia apabila mengambil uang muka untuk menjamin pengembalian/penggunaan uang muka sesuai ketentuan kontrak.',
+            distractorNotes: 'Jaminan Pelaksanaan diberikan sebelum penandatanganan kontrak, sedangkan Jaminan Pemeliharaan setelah serah terima pekerjaan pada pekerjaan tertentu.'
+          }
+        ]
+      },
+      {
+        id: 'js_02',
+        topic: 'jaminan_sanksi',
+        variants: [
+          {
+            label: 'Variasi A — Wanprestasi & Denda Keterlambatan',
+            prompt: 'Penyedia tidak mampu menyelesaikan pekerjaan sesuai batas waktu kontrak akibat kelalaiannya sendiri. Kondisi tidak terpenuhinya kewajiban sesuai kontrak disebut wanprestasi, dan konsekuensi finansial yang lazim dikenakan adalah...',
+            correct: 'Denda keterlambatan (serta potensi pemutusan kontrak atau sanksi lain sesuai ketentuan jika pelanggaran berlanjut).',
+            distractors: [
+              'Bonus percepatan otomatis meskipun pekerjaan terlambat.',
+              'Penghapusan seluruh kewajiban penyedia secara serta-merta.',
+              'Kenaikan nilai kontrak sepihak oleh penyedia.'
+            ],
+            explanation: 'Keterlambatan penyelesaian pekerjaan karena kesalahan penyedia merupakan bentuk wanprestasi/kelalaian pelaksanaan kontrak yang dikenai denda keterlambatan dan sanksi sesuai ketentuan.',
+            distractorNotes: 'Keadaan kahar (force majeure) berbeda dengan kelalaian penyedia karena terjadi di luar kehendak para pihak dan diatur secara khusus.'
+          }
+        ]
+      },
+      {
+        id: 'js_03',
+        topic: 'jaminan_sanksi',
+        variants: [
+          {
+            label: 'Variasi A — Daftar Hitam (Blacklist)',
+            prompt: 'Penyedia terbukti melakukan pelanggaran berat (misalnya pemalsuan dokumen kualifikasi atau perbuatan yang dikenai sanksi administratif tegas). Sanksi administratif berupa larangan mengikuti pengadaan di K/L/PD dalam jangka waktu tertentu disebut...',
+            correct: 'Daftar Hitam (Blacklist).',
+            distractors: [
+              'Penetapan sebagai Penyedia Prioritas Nasional.',
+              'Penerbitan RUP baru.',
+              'Pencairan Jaminan Uang Muka tambahan.'
+            ],
+            explanation: 'Daftar Hitam merupakan sanksi administratif yang melarang pelaku usaha tertentu mengikuti pemilihan penyedia di K/L/PD dalam jangka waktu tertentu sesuai ketentuan.',
+            distractorNotes: 'Daftar Hitam bertujuan menjaga integritas dan kualitas pelaku usaha yang berpartisipasi dalam PBJ pemerintah.'
+          }
+        ]
+      },
+      {
+        id: 'js_04',
+        topic: 'jaminan_sanksi',
+        variants: [
+          {
+            label: 'Variasi A — Jaminan Pelaksanaan',
+            prompt: 'Sebelum menandatangani kontrak pada paket yang mempersyaratkan jaminan pelaksanaan, pihak yang wajib menyerahkan Jaminan Pelaksanaan adalah...',
+            correct: 'Pemenang pemilihan / calon penyedia yang akan menandatangani kontrak.',
+            distractors: [
+              'PPK yang menyusun HPS.',
+              'Anggota Pokja Pemilihan.',
+              'Masyarakat sekitar lokasi proyek.'
+            ],
+            explanation: 'Jaminan Pelaksanaan diberikan oleh penyedia/pemenang sebelum penandatanganan kontrak sesuai ketentuan nilai dan jenis pengadaan untuk menjamin penyelesaian pekerjaan.',
+            distractorNotes: 'PPK dan Pokja Pemilihan adalah pelaku pengadaan pemerintah, bukan pihak penjamin kewajiban penyedia.'
+          }
+        ]
+      }
+    ];
+
+    /**
+     * =========================================================================
+     * 2. STATE APLIKASI & GENERATOR SOAL DINAMIS
+     * =========================================================================
+     */
+    const state = {
+      config: {
+        mode: 'simulation', // 'simulation' | 'practice'
+        questionCount: 20,
+        selectedTopics: TOPICS.map(t => t.id)
+      },
+      session: null, // { id, mode, startedAt, durationSec, remainingSec, questions, answers, flags, currentIndex, finished }
+      timerInterval: null,
+      reviewFilter: 'all',
+      currentView: 'setup',
+      previousView: 'setup',
+      cheatsheetCategory: 'all',
+      cheatsheetQuery: ''
+    };
+
+    // Utilitas acak Fisher-Yates
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // Membuat instance soal dinamis dari bank template
+    function generateDynamicQuestions(count, selectedTopicIds) {
+      const activeTopics = selectedTopicIds.length > 0 ? selectedTopicIds : TOPICS.map(t => t.id);
+      const pool = QUESTION_TEMPLATES.filter(q => activeTopics.includes(q.topic));
+      const fallbackPool = pool.length > 0 ? pool : QUESTION_TEMPLATES;
+
+      // Acak urutan template; jika jumlah soal melebihi jumlah template tersedia, ulangi dari pool yang diacak ulang
+      const selectedTemplates = [];
+      while (selectedTemplates.length < count) {
+        const chunk = shuffleArray(fallbackPool);
+        for (const tpl of chunk) {
+          selectedTemplates.push(tpl);
+          if (selectedTemplates.length === count) break;
+        }
+      }
+
+      const finalOrder = shuffleArray(selectedTemplates);
+
+      return finalOrder.map((tpl, idx) => {
+        const variantIdx = Math.floor(Math.random() * tpl.variants.length);
+        const variant = tpl.variants[variantIdx];
+        const topicObj = TOPICS.find(t => t.id === tpl.topic) || { id: tpl.topic, label: tpl.topic };
+
+        // Gabungkan opsi benar + pengecoh lalu acak posisinya
+        const rawOptions = [
+          { text: variant.correct, isCorrect: true },
+          ...variant.distractors.map(d => ({ text: d, isCorrect: false }))
+        ];
+        const shuffledOptions = shuffleArray(rawOptions);
+        const letters = ['A', 'B', 'C', 'D'];
+        const options = shuffledOptions.map((opt, optIdx) => ({
+          id: `opt_${idx}_${optIdx}`,
+          letter: letters[optIdx] || String(optIdx + 1),
+          text: opt.text,
+          isCorrect: opt.isCorrect
+        }));
+
+        const correctOption = options.find(o => o.isCorrect);
+
+        return {
+          uid: `${tpl.id}_${variantIdx}_${idx}_${Math.random().toString(36).slice(2, 6)}`,
+          templateId: tpl.id,
+          number: idx + 1,
+          topicId: topicObj.id,
+          topicLabel: topicObj.label,
+          variantLabel: variant.label,
+          prompt: variant.prompt,
+          options,
+          correctLetter: correctOption ? correctOption.letter : 'A',
+          correctText: variant.correct,
+          explanation: variant.explanation,
+          distractorNotes: variant.distractorNotes
+        };
+      });
+    }
+
+    /**
+     * =========================================================================
+     * 3. MANAJEMEN LOCALSTORAGE RIWAYAT SKOR
+     * =========================================================================
+     */
+    function loadHistory() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_HISTORY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (err) {
+        return [];
+      }
+    }
+
+    function saveHistoryRecord(record) {
+      try {
+        const current = loadHistory();
+        const updated = [record, ...current].slice(0, 30); // Simpan maksimal 30 sesi terakhir
+        localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(updated));
+        updateHistoryBadge();
+        renderLatestScoreCard();
+      } catch (err) {
+        showToast('Gagal menyimpan riwayat ke penyimpanan lokal peramban.', 'warning');
+      }
+    }
+
+    function clearHistory() {
+      try {
+        localStorage.removeItem(STORAGE_KEY_HISTORY);
+        updateHistoryBadge();
+        renderLatestScoreCard();
+        renderHistoryView();
+        showToast('Riwayat ujian berhasil dihapus.', 'info');
+      } catch (err) {
+        showToast('Tidak dapat menghapus riwayat.', 'warning');
+      }
+    }
+
+    function updateHistoryBadge() {
+      const hist = loadHistory();
+      const pill = document.getElementById('historyCountPill');
+      if (pill) pill.textContent = String(hist.length);
+    }
+
+    function renderLatestScoreCard() {
+      const hist = loadHistory();
+      const badge = document.getElementById('latestScoreBadge');
+      const body = document.getElementById('latestScoreBody');
+      if (!badge || !body) return;
+
+      if (hist.length === 0) {
+        badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600';
+        badge.textContent = 'Belum Ada Data';
+        body.innerHTML = 'Belum ada riwayat ujian tersimpan di perangkat ini. Selesaikan satu sesi untuk melihat analisis skor dan kelemahan topik.';
+        return;
+      }
+
+      const last = hist[0];
+      const passed = last.scorePercent >= PASSING_THRESHOLD;
+      badge.className = passed
+        ? 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800'
+        : 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-800';
+      badge.textContent = passed ? `LULUS • ${last.scorePercent}%` : `BELUM LULUS • ${last.scorePercent}%`;
+
+      // Cari topik terlemah jika ada
+      let weakestText = '';
+      if (Array.isArray(last.topicStats) && last.topicStats.length > 0) {
+        const sorted = [...last.topicStats].sort((a, b) => a.percent - b.percent);
+        const weakest = sorted[0];
+        weakestText = `<div class="mt-2 pt-2 border-t border-slate-100 text-xs text-slate-600">Fokus perbaikan: <strong class="text-slate-800">${escapeHtml(weakest.label)}</strong> (${weakest.percent}%)</div>`;
+      }
+
+      body.innerHTML = `
+        <div class="flex items-baseline justify-between">
+          <span class="text-2xl font-extrabold text-slate-900">${last.scorePercent}%</span>
+          <span class="text-xs text-slate-500">${last.correctCount}/${last.totalQuestions} benar • ${last.mode === 'simulation' ? 'Simulasi' : 'Latihan'}</span>
+        </div>
+        <div class="text-[11px] text-slate-400 mt-1">${formatDateId(last.timestamp)}</div>
+        ${weakestText}
+      `;
+    }
+
+    /**
+     * =========================================================================
+     * 4. NAVIGASI TAMPILAN & TOAST NOTIFIKASI
+     * =========================================================================
+     */
+    let toastTimeout = null;
+    function showToast(message, type = 'info') {
+      const banner = document.getElementById('toastBanner');
+      const textEl = document.getElementById('toastText');
+      const iconEl = document.getElementById('toastIcon');
+      if (!banner || !textEl || !iconEl) return;
+
+      textEl.textContent = message;
+      if (type === 'warning') {
+        iconEl.className = 'w-6 h-6 rounded-full bg-amber-500/20 text-amber-300 flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold';
+        iconEl.textContent = '!';
+      } else if (type === 'success') {
+        iconEl.className = 'w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-300 flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold';
+        iconEl.textContent = '✓';
+      } else {
+        iconEl.className = 'w-6 h-6 rounded-full bg-blue-500/20 text-blue-300 flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold';
+        iconEl.textContent = 'i';
+      }
+
+      banner.classList.remove('hidden');
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 4000);
+    }
+
+    function showView(viewName) {
+      if (state.currentView && state.currentView !== viewName && viewName !== 'cheatsheet' && viewName !== 'history') {
+        state.previousView = viewName;
+      } else if ((viewName === 'cheatsheet' || viewName === 'history') && state.currentView !== viewName) {
+        state.previousView = state.currentView || 'setup';
+      }
+      state.currentView = viewName;
+
+      const views = {
+        setup: document.getElementById('setupView'),
+        exam: document.getElementById('examView'),
+        result: document.getElementById('resultView'),
+        history: document.getElementById('historyView'),
+        cheatsheet: document.getElementById('cheatsheetView')
+      };
+
+      Object.entries(views).forEach(([key, el]) => {
+        if (!el) return;
+        if (key === viewName) el.classList.remove('hidden');
+        else el.classList.add('hidden');
+      });
+
+      const timerBadge = document.getElementById('headerTimerBadge');
+      const finishBtn = document.getElementById('headerFinishBtn');
+
+      if (viewName === 'exam') {
+        if (state.session && state.session.mode === 'simulation') {
+          timerBadge.classList.remove('hidden');
+          timerBadge.classList.add('flex');
+        } else {
+          timerBadge.classList.add('hidden');
+          timerBadge.classList.remove('flex');
+        }
+        finishBtn.classList.remove('hidden');
+      } else {
+        timerBadge.classList.add('hidden');
+        timerBadge.classList.remove('flex');
+        finishBtn.classList.add('hidden');
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /**
+     * =========================================================================
+     * 5. INISIALISASI SETUP / KONFIGURASI
+     * =========================================================================
+     */
+    function renderTopicFilter() {
+      const container = document.getElementById('topicFilterContainer');
+      if (!container) return;
+
+      container.innerHTML = TOPICS.map(topic => {
+        const checked = state.config.selectedTopics.includes(topic.id);
+        return `
+          <label class="flex items-start gap-3 p-3 rounded-xl border ${checked ? 'border-blue-500 bg-blue-50/50' : 'border-slate-200 bg-white'} hover:border-blue-300 cursor-pointer transition">
+            <input
+              type="checkbox"
+              value="${topic.id}"
+              ${checked ? 'checked' : ''}
+              class="topic-checkbox mt-1 h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+            />
+            <span class="min-w-0">
+              <span class="block text-xs sm:text-sm font-bold text-slate-900">${escapeHtml(topic.label)}</span>
+              <span class="block text-[11px] text-slate-500 leading-snug mt-0.5">${escapeHtml(topic.desc)}</span>
+            </span>
+          </label>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.topic-checkbox').forEach(cb => {
+        cb.addEventListener('change', () => {
+          const selected = Array.from(container.querySelectorAll('.topic-checkbox:checked')).map(el => el.value);
+          state.config.selectedTopics = selected;
+          renderTopicFilter();
+        });
+      });
+    }
+
+    function syncSetupControlsUI() {
+      // Mode cards
+      document.querySelectorAll('.mode-card').forEach(card => {
+        const isSelected = card.dataset.modeOption === state.config.mode;
+        card.className = isSelected
+          ? 'mode-card text-left p-4 rounded-2xl border-2 border-blue-600 bg-blue-50/60 transition focus:outline-none'
+          : 'mode-card text-left p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-slate-300 transition focus:outline-none';
+      });
+
+      // Question count buttons
+      document.querySelectorAll('.count-btn').forEach(btn => {
+        const count = Number(btn.dataset.count);
+        const active = count === state.config.questionCount;
+        btn.className = active
+          ? 'count-btn py-3 px-4 rounded-xl border-2 border-blue-600 bg-blue-50 font-bold text-sm text-blue-900 transition'
+          : 'count-btn py-3 px-4 rounded-xl border-2 border-slate-200 bg-white hover:border-blue-400 font-bold text-sm text-slate-800 transition';
+      });
+
+      const minutes = Math.round((state.config.questionCount * 90) / 60);
+      const estEl = document.getElementById('estimatedDurationText');
+      if (estEl) {
+        estEl.textContent = state.config.mode === 'simulation'
+          ? `Estimasi waktu simulasi: ${minutes} menit`
+          : 'Mode latihan: tanpa batas waktu ketat';
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 6. LOGIKA SESI UJIAN / LATIHAN & TIMER
+     * =========================================================================
+     */
+    function startNewSession() {
+      if (state.config.selectedTopics.length === 0) {
+        showToast('Pilih minimal satu topik atau klik "Semua Topik (Campuran)".', 'warning');
+        return;
+      }
+
+      stopTimer();
+
+      const count = state.config.questionCount;
+      const questions = generateDynamicQuestions(count, state.config.selectedTopics);
+      const durationSec = count * 90; // 1,5 menit per soal untuk simulasi
+
+      state.session = {
+        id: 'sess_' + Date.now(),
+        mode: state.config.mode,
+        startedAt: Date.now(),
+        durationSec,
+        remainingSec: durationSec,
+        questions,
+        answers: {}, // { [questionUid]: optionId }
+        flags: {},   // { [questionUid]: boolean }
+        currentIndex: 0,
+        finished: false
+      };
+
+      const modePill = document.getElementById('examModePill');
+      if (modePill) {
+        modePill.textContent = state.session.mode === 'simulation' ? 'Mode Simulasi Ujian' : 'Mode Latihan Langsung';
+        modePill.className = state.session.mode === 'simulation'
+          ? 'px-2.5 py-1 rounded-lg text-xs font-bold bg-blue-100 text-blue-800'
+          : 'px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-800';
+      }
+
+      showView('exam');
+      renderExamQuestion();
+      renderQuestionNavGrid();
+      updateExamProgressSummary();
+
+      if (state.session.mode === 'simulation') {
+        updateTimerDisplay();
+        startTimer();
+      }
+
+      showToast('Sesi baru dimulai dengan urutan soal & opsi yang diacak.', 'success');
+    }
+
+    function startTimer() {
+      stopTimer();
+      state.timerInterval = setInterval(() => {
+        if (!state.session || state.session.finished) {
+          stopTimer();
+          return;
+        }
+        state.session.remainingSec -= 1;
+        updateTimerDisplay();
+
+        if (state.session.remainingSec <= 0) {
+          state.session.remainingSec = 0;
+          stopTimer();
+          showToast('Waktu simulasi telah habis. Skor dihitung otomatis.', 'warning');
+          finishExamSession(true);
+        }
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (state.timerInterval) {
+        clearInterval(state.timerInterval);
+        state.timerInterval = null;
+      }
+    }
+
+    function updateTimerDisplay() {
+      const el = document.getElementById('timerDisplay');
+      if (!el || !state.session) return;
+      const sec = Math.max(0, state.session.remainingSec);
+      const mins = Math.floor(sec / 60);
+      const rem = sec % 60;
+      el.textContent = `${String(mins).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+
+      if (sec <= 120) {
+        el.classList.add('text-rose-400');
+        el.classList.remove('text-white');
+      } else {
+        el.classList.remove('text-rose-400');
+        el.classList.add('text-white');
+      }
+    }
+
+    function renderExamQuestion() {
+      if (!state.session) return;
+      const q = state.session.questions[state.session.currentIndex];
+      if (!q) return;
+
+      const selectedOptId = state.session.answers[q.uid] || null;
+      const isFlagged = Boolean(state.session.flags[q.uid]);
+
+      document.getElementById('questionNumberBadge').textContent = `Soal #${q.number} dari ${state.session.questions.length}`;
+      document.getElementById('questionTopicBadge').textContent = q.topicLabel;
+      document.getElementById('questionVariantBadge').textContent = q.variantLabel;
+      document.getElementById('questionPromptText').textContent = q.prompt;
+
+      // Flag button state
+      const flagBtn = document.getElementById('toggleFlagBtn');
+      const flagLabel = document.getElementById('flagBtnLabel');
+      if (isFlagged) {
+        flagBtn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold border border-amber-400 bg-amber-100 text-amber-900 transition flex items-center gap-1.5';
+        flagLabel.textContent = 'Ditandai Ragu-ragu';
+      } else {
+        flagBtn.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-300 text-slate-700 hover:bg-amber-50 hover:border-amber-300 hover:text-amber-800 transition flex items-center gap-1.5';
+        flagLabel.textContent = 'Tandai Ragu-ragu';
+      }
+
+      // Render pilihan jawaban
+      const optionsContainer = document.getElementById('optionsContainer');
+      const isPracticeInstant = state.session.mode === 'practice' && Boolean(selectedOptId);
+
+      optionsContainer.innerHTML = q.options.map(opt => {
+        const isChosen = selectedOptId === opt.id;
+        let cardStyle = 'border-slate-200 bg-white hover:border-blue-400 hover:bg-blue-50/30 text-slate-800';
+        let badgeStyle = 'bg-slate-100 text-slate-700 border-slate-200';
+
+        if (isPracticeInstant) {
+          if (opt.isCorrect) {
+            cardStyle = 'border-emerald-500 bg-emerald-50/80 text-emerald-950';
+            badgeStyle = 'bg-emerald-600 text-white border-emerald-600';
+          } else if (isChosen && !opt.isCorrect) {
+            cardStyle = 'border-rose-500 bg-rose-50/80 text-rose-950';
+            badgeStyle = 'bg-rose-600 text-white border-rose-600';
+          } else {
+            cardStyle = 'border-slate-200 bg-slate-50/60 text-slate-500';
+          }
+        } else if (isChosen) {
+          cardStyle = 'border-blue-600 bg-blue-50/70 text-blue-950 ring-1 ring-blue-600';
+          badgeStyle = 'bg-blue-600 text-white border-blue-600';
+        }
+
+        return `
+          <button
+            type="button"
+            data-option-id="${opt.id}"
+            class="option-choice-btn w-full text-left p-3.5 sm:p-4 rounded-xl border-2 ${cardStyle} transition flex items-start gap-3.5 focus:outline-none"
+          >
+            <span class="w-7 h-7 rounded-lg border ${badgeStyle} font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
+              ${opt.letter}
+            </span>
+            <span class="text-xs sm:text-sm leading-relaxed flex-1">${escapeHtml(opt.text)}</span>
+          </button>
+        `;
+      }).join('');
+
+      optionsContainer.querySelectorAll('.option-choice-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const optId = btn.dataset.optionId;
+          state.session.answers[q.uid] = optId;
+          renderExamQuestion();
+          renderQuestionNavGrid();
+          updateExamProgressSummary();
+        });
+      });
+
+      // Feedback instan pada Mode Latihan Langsung
+      const feedbackBox = document.getElementById('instantFeedbackBox');
+      if (state.session.mode === 'practice' && selectedOptId) {
+        const chosenOpt = q.options.find(o => o.id === selectedOptId);
+        const isRight = Boolean(chosenOpt && chosenOpt.isCorrect);
+
+        feedbackBox.classList.remove('hidden');
+        feedbackBox.className = isRight
+          ? 'rounded-2xl border border-emerald-300 bg-emerald-50/90 p-4 sm:p-5 space-y-2'
+          : 'rounded-2xl border border-rose-300 bg-rose-50/90 p-4 sm:p-5 space-y-2';
+
+        feedbackBox.innerHTML = `
+          <div class="flex items-center gap-2 font-bold text-sm ${isRight ? 'text-emerald-900' : 'text-rose-900'}">
+            <span>${isRight ? '✓ Jawaban Tepat!' : '✕ Jawaban Belum Tepat'}</span>
+            <span class="text-xs font-semibold px-2 py-0.5 rounded bg-white/80 border border-current/20">Kunci: Opsi ${q.correctLetter}</span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-800 leading-relaxed"><strong>Pembahasan:</strong> ${escapeHtml(q.explanation)}</p>
+          <p class="text-xs text-slate-600 leading-relaxed"><strong>Catatan Opsi Lain:</strong> ${escapeHtml(q.distractorNotes)}</p>
+        `;
+      } else {
+        feedbackBox.classList.add('hidden');
+        feedbackBox.innerHTML = '';
+      }
+
+      // Tombol Prev / Next
+      const prevBtn = document.getElementById('prevQuestionBtn');
+      const nextBtn = document.getElementById('nextQuestionBtn');
+      prevBtn.disabled = state.session.currentIndex === 0;
+      nextBtn.disabled = state.session.currentIndex === state.session.questions.length - 1;
+    }
+
+    function renderQuestionNavGrid() {
+      if (!state.session) return;
+      const grid = document.getElementById('questionNavGrid');
+      if (!grid) return;
+
+      grid.innerHTML = state.session.questions.map((q, index) => {
+        const isCurrent = index === state.session.currentIndex;
+        const isAnswered = Boolean(state.session.answers[q.uid]);
+        const isFlagged = Boolean(state.session.flags[q.uid]);
+
+        let btnClass = 'bg-white text-slate-700 border-slate-300 hover:border-blue-400';
+        if (isFlagged) {
+          btnClass = 'bg-amber-400 text-slate-950 border-amber-500 font-extrabold';
+        } else if (isAnswered) {
+          btnClass = 'bg-blue-600 text-white border-blue-600 font-bold';
+        }
+
+        const activeRing = isCurrent ? 'ring-2 ring-slate-900 ring-offset-1' : '';
+
+        return `
+          <button
+            type="button"
+            data-nav-index="${index}"
+            class="h-10 rounded-xl border text-xs transition flex items-center justify-center ${btnClass} ${activeRing}"
+          >
+            ${q.number}
+          </button>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('button[data-nav-index]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.session.currentIndex = Number(btn.dataset.navIndex);
+          renderExamQuestion();
+          renderQuestionNavGrid();
+        });
+      });
+    }
+
+    function updateExamProgressSummary() {
+      if (!state.session) return;
+      const total = state.session.questions.length;
+      const answeredCount = state.session.questions.filter(q => Boolean(state.session.answers[q.uid])).length;
+      const flaggedCount = state.session.questions.filter(q => Boolean(state.session.flags[q.uid])).length;
+
+      document.getElementById('progressSummaryText').textContent = `Terjawab: ${answeredCount} / ${total}`;
+      document.getElementById('flaggedSummaryText').textContent = `Ragu-ragu: ${flaggedCount}`;
+
+      const pct = total > 0 ? Math.round((answeredCount / total) * 100) : 0;
+      document.getElementById('examProgressBar').style.width = `${pct}%`;
+    }
+
+    /**
+     * =========================================================================
+     * 7. PERHITUNGAN SKOR, ANALISIS TOPIK & REVIEW PEMBAHASAN
+     * =========================================================================
+     */
+    function finishExamSession(autoSubmitted = false) {
+      if (!state.session) return;
+      stopTimer();
+      state.session.finished = true;
+
+      const questions = state.session.questions;
+      const total = questions.length;
+      let correctCount = 0;
+
+      // Kumpulkan statistik per topik
+      const topicAccumulator = {};
+
+      const reviewedItems = questions.map(q => {
+        const chosenOptId = state.session.answers[q.uid] || null;
+        const chosenOpt = q.options.find(o => o.id === chosenOptId) || null;
+        const isCorrect = Boolean(chosenOpt && chosenOpt.isCorrect);
+        if (isCorrect) correctCount += 1;
+
+        if (!topicAccumulator[q.topicId]) {
+          topicAccumulator[q.topicId] = {
+            topicId: q.topicId,
+            label: q.topicLabel,
+            correct: 0,
+            total: 0
+          };
+        }
+        topicAccumulator[q.topicId].total += 1;
+        if (isCorrect) topicAccumulator[q.topicId].correct += 1;
+
+        return {
+          question: q,
+          chosenOpt,
+          isCorrect
+        };
+      });
+
+      const scorePercent = total > 0 ? Math.round((correctCount / total) * 100) : 0;
+      const passed = scorePercent >= PASSING_THRESHOLD;
+
+      const topicStats = Object.values(topicAccumulator).map(item => ({
+        ...item,
+        percent: item.total > 0 ? Math.round((item.correct / item.total) * 100) : 0
+      }));
+
+      // Simpan ke riwayat localStorage
+      saveHistoryRecord({
+        id: state.session.id,
+        timestamp: Date.now(),
+        mode: state.session.mode,
+        totalQuestions: total,
+        correctCount,
+        scorePercent,
+        passed,
+        topicStats
+      });
+
+      renderResultView({
+        mode: state.session.mode,
+        total,
+        correctCount,
+        scorePercent,
+        passed,
+        topicStats,
+        reviewedItems,
+        autoSubmitted
+      });
+
+      showView('result');
+    }
+
+    function renderResultView(resultData) {
+      const { mode, total, correctCount, scorePercent, passed, topicStats, reviewedItems } = resultData;
+
+      const passBadge = document.getElementById('resultPassBadge');
+      if (passed) {
+        passBadge.className = 'px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wide bg-emerald-100 text-emerald-800';
+        passBadge.textContent = 'LULUS';
+      } else {
+        passBadge.className = 'px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wide bg-rose-100 text-rose-800';
+        passBadge.textContent = 'BELUM LULUS';
+      }
+
+      document.getElementById('resultModeMeta').textContent =
+        `${mode === 'simulation' ? 'Mode Simulasi Ujian' : 'Mode Latihan Langsung'} • ${total} Soal`;
+
+      const scoreEl = document.getElementById('resultScorePercent');
+      scoreEl.textContent = `${scorePercent}%`;
+      scoreEl.className = passed ? 'text-emerald-700' : 'text-rose-700';
+
+      document.getElementById('resultSummaryDetail').textContent =
+        `Jawaban benar ${correctCount} dari ${total} soal • Ambang batas kelulusan ujian PBJ Level 1: ${PASSING_THRESHOLD}%`;
+
+      // Breakdown per topik
+      const breakdownEl = document.getElementById('topicBreakdownContainer');
+      breakdownEl.innerHTML = topicStats.map(st => {
+        const barColor = st.percent >= PASSING_THRESHOLD ? 'bg-emerald-600' : st.percent >= 50 ? 'bg-amber-500' : 'bg-rose-600';
+        return `
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/60 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs sm:text-sm font-bold text-slate-900">${escapeHtml(st.label)}</span>
+              <span class="text-xs font-extrabold text-slate-800">${st.correct}/${st.total} (${st.percent}%)</span>
+            </div>
+            <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+              <div class="h-full ${barColor}" style="width: ${st.percent}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      state.lastReviewItems = reviewedItems;
+      state.reviewFilter = 'all';
+      syncReviewFilterButtons();
+      renderReviewItems();
+    }
+
+    function syncReviewFilterButtons() {
+      document.querySelectorAll('.review-filter-btn').forEach(btn => {
+        const active = btn.dataset.reviewFilter === state.reviewFilter;
+        btn.className = active
+          ? 'review-filter-btn px-3 py-1.5 rounded-lg bg-white text-slate-900 shadow-xs'
+          : 'review-filter-btn px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900';
+      });
+    }
+
+    function renderReviewItems() {
+      const container = document.getElementById('reviewListContainer');
+      const items = state.lastReviewItems || [];
+      if (!container) return;
+
+      const filtered = items.filter(item => {
+        if (state.reviewFilter === 'correct') return item.isCorrect;
+        if (state.reviewFilter === 'wrong') return !item.isCorrect;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="p-6 text-center rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm text-slate-500">
+            Tidak ada soal yang cocok dengan filter "${state.reviewFilter}".
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(({ question: q, chosenOpt, isCorrect }) => {
+        const statusBadge = isCorrect
+          ? '<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">Benar</span>'
+          : '<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-800">Salah / Belum Dijawab</span>';
+
+        const userAnswerText = chosenOpt
+          ? `Opsi ${chosenOpt.letter} — ${chosenOpt.text}`
+          : 'Tidak dijawab';
+
+        return `
+          <article class="rounded-2xl border ${isCorrect ? 'border-slate-200' : 'border-rose-200'} bg-white p-4 sm:p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-extrabold text-slate-900 bg-slate-100 px-2.5 py-1 rounded-lg">Soal #${q.number}</span>
+                <span class="text-xs font-semibold text-blue-800 bg-blue-50 border border-blue-200 px-2.5 py-0.5 rounded-lg">${escapeHtml(q.topicLabel)}</span>
+              </div>
+              ${statusBadge}
+            </div>
+
+            <p class="text-xs sm:text-sm font-semibold text-slate-900 leading-relaxed whitespace-pre-line">${escapeHtml(q.prompt)}</p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs">
+              <div class="p-3 rounded-xl border ${isCorrect ? 'border-emerald-200 bg-emerald-50/60 text-emerald-950' : 'border-rose-200 bg-rose-50/60 text-rose-950'}">
+                <div class="font-bold mb-0.5">Jawaban Anda:</div>
+                <div>${escapeHtml(userAnswerText)}</div>
+              </div>
+              <div class="p-3 rounded-xl border border-blue-200 bg-blue-50/60 text-blue-950">
+                <div class="font-bold mb-0.5">Kunci Jawaban (Opsi ${q.correctLetter}):</div>
+                <div>${escapeHtml(q.correctText)}</div>
+              </div>
+            </div>
+
+            <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3.5 space-y-1.5 text-xs text-slate-700 leading-relaxed">
+              <div><strong class="text-slate-900">Penjelasan Konsep / Aturan:</strong> ${escapeHtml(q.explanation)}</div>
+              <div><strong class="text-slate-900">Mengapa Opsi Lain Kurang Tepat:</strong> ${escapeHtml(q.distractorNotes)}</div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    /**
+     * =========================================================================
+     * 8. RENDER RIWAYAT UJIAN
+     * =========================================================================
+     */
+    function renderHistoryView() {
+      const container = document.getElementById('historyListContainer');
+      if (!container) return;
+      const hist = loadHistory();
+
+      if (hist.length === 0) {
+        container.innerHTML = `
+          <div class="p-8 text-center rounded-2xl border border-dashed border-slate-300 text-xs sm:text-sm text-slate-500">
+            Belum ada catatan riwayat ujian. Mulai sesi latihan atau simulasi ujian untuk merekam progres Anda.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = hist.map((item, idx) => {
+        const passed = item.scorePercent >= PASSING_THRESHOLD;
+        return `
+          <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-bold text-slate-500">#${hist.length - idx}</span>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold ${passed ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+                  ${passed ? 'LULUS' : 'BELUM LULUS'} • ${item.scorePercent}%
+                </span>
+                <span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">
+                  ${item.mode === 'simulation' ? 'Simulasi Ujian' : 'Latihan Langsung'}
+                </span>
+              </div>
+              <div class="text-xs text-slate-600">
+                Benar <strong>${item.correctCount}</strong> dari <strong>${item.totalQuestions}</strong> soal • ${formatDateId(item.timestamp)}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /**
+     * =========================================================================
+     * 8B. LOGIKA FILTER & PENCARIAN MENU CONTEKAN
+     * =========================================================================
+     */
+    function openCheatSheetView() {
+      // Jeda timer sementara jika sedang dalam simulasi ujian
+      if (state.session && !state.session.finished && state.session.mode === 'simulation') {
+        stopTimer();
+      }
+      const backLabel = document.getElementById('backFromCheatSheetLabel');
+      if (backLabel) {
+        if (state.session && !state.session.finished && state.currentView === 'exam') {
+          backLabel.textContent = 'Kembali ke Soal Ujian';
+        } else {
+          backLabel.textContent = 'Kembali';
+        }
+      }
+      filterCheatSheetSections();
+      showView('cheatsheet');
+    }
+
+    function filterCheatSheetSections() {
+      const sections = document.querySelectorAll('.cs-section');
+      const query = (state.cheatsheetQuery || '').trim().toLowerCase();
+      const cat = state.cheatsheetCategory || 'all';
+      let visibleCount = 0;
+
+      sections.forEach(sec => {
+        const secId = sec.dataset.csSection;
+        const matchesCat = (cat === 'all' || secId === cat);
+        const textContent = sec.textContent.toLowerCase();
+        const matchesQuery = (!query || textContent.includes(query));
+
+        if (matchesCat && matchesQuery) {
+          sec.classList.remove('hidden');
+          visibleCount += 1;
+        } else {
+          sec.classList.add('hidden');
+        }
+      });
+
+      const emptyEl = document.getElementById('cheatsheetEmptyState');
+      if (emptyEl) {
+        if (visibleCount === 0) emptyEl.classList.remove('hidden');
+        else emptyEl.classList.add('hidden');
+      }
+
+      const countEl = document.getElementById('cheatsheetMatchCount');
+      if (countEl) {
+        countEl.textContent = query
+          ? `Ditemukan ${visibleCount} pilar materi untuk "${state.cheatsheetQuery.trim()}"`
+          : `Menampilkan ${visibleCount} pilar materi`;
+      }
+
+      document.querySelectorAll('.cs-cat-btn').forEach(btn => {
+        const active = btn.dataset.csCat === cat;
+        btn.className = active
+          ? 'cs-cat-btn px-3 py-1.5 rounded-lg font-bold bg-amber-400 text-slate-950 transition'
+          : 'cs-cat-btn px-3 py-1.5 rounded-lg font-semibold bg-slate-800 text-slate-200 hover:bg-slate-700 border border-slate-700 transition';
+      });
+    }
+
+    /**
+     * =========================================================================
+     * 9. HELPER FORMAT & EVENT BINDING
+     * =========================================================================
+     */
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatDateId(ts) {
+      try {
+        return new Date(ts).toLocaleString('id-ID', {
+          dateStyle: 'medium',
+          timeStyle: 'short'
+        });
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function bindEvents() {
+      // Mode selection
+      document.querySelectorAll('.mode-card').forEach(card => {
+        card.addEventListener('click', () => {
+          state.config.mode = card.dataset.modeOption;
+          syncSetupControlsUI();
+        });
+      });
+
+      // Question count selection
+      document.querySelectorAll('.count-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.config.questionCount = Number(btn.dataset.count);
+          syncSetupControlsUI();
+        });
+      });
+
+      // Topic helpers
+      document.getElementById('selectAllTopicsBtn').addEventListener('click', () => {
+        state.config.selectedTopics = TOPICS.map(t => t.id);
+        renderTopicFilter();
+      });
+
+      document.getElementById('resetTopicsBtn').addEventListener('click', () => {
+        state.config.selectedTopics = TOPICS.map(t => t.id);
+        renderTopicFilter();
+        showToast('Semua topik diaktifkan untuk sesi campuran.', 'info');
+      });
+
+      // Start session
+      document.getElementById('startExamBtn').addEventListener('click', startNewSession);
+
+      // Exam navigation & flag
+      document.getElementById('prevQuestionBtn').addEventListener('click', () => {
+        if (!state.session || state.session.currentIndex <= 0) return;
+        state.session.currentIndex -= 1;
+        renderExamQuestion();
+        renderQuestionNavGrid();
+      });
+
+      document.getElementById('nextQuestionBtn').addEventListener('click', () => {
+        if (!state.session || state.session.currentIndex >= state.session.questions.length - 1) return;
+        state.session.currentIndex += 1;
+        renderExamQuestion();
+        renderQuestionNavGrid();
+      });
+
+      document.getElementById('toggleFlagBtn').addEventListener('click', () => {
+        if (!state.session) return;
+        const q = state.session.questions[state.session.currentIndex];
+        state.session.flags[q.uid] = !state.session.flags[q.uid];
+        renderExamQuestion();
+        renderQuestionNavGrid();
+        updateExamProgressSummary();
+      });
+
+      // Finish exam buttons
+      document.getElementById('headerFinishBtn').addEventListener('click', () => finishExamSession(false));
+      document.getElementById('submitExamInlineBtn').addEventListener('click', () => finishExamSession(false));
+
+      // Abort session -> setup
+      document.getElementById('abortSessionBtn').addEventListener('click', () => {
+        stopTimer();
+        state.session = null;
+        showView('setup');
+        showToast('Sesi dihentikan. Anda kembali ke pengaturan.', 'info');
+      });
+
+      // Brand button -> home/setup
+      document.getElementById('brandHomeBtn').addEventListener('click', () => {
+        if (state.session && !state.session.finished) {
+          stopTimer();
+          state.session = null;
+        }
+        showView('setup');
+      });
+
+      // History view navigation
+      document.getElementById('headerHistoryBtn').addEventListener('click', () => {
+        renderHistoryView();
+        showView('history');
+      });
+
+      document.getElementById('backFromHistoryBtn').addEventListener('click', () => {
+        if (state.session && !state.session.finished) {
+          if (state.session.mode === 'simulation') startTimer();
+          showView('exam');
+        } else {
+          showView('setup');
+        }
+      });
+
+      document.getElementById('clearHistoryBtn').addEventListener('click', clearHistory);
+
+      // Result actions
+      document.getElementById('newDynamicSessionBtn').addEventListener('click', startNewSession);
+      document.getElementById('backToSetupFromResultBtn').addEventListener('click', () => showView('setup'));
+
+      // Review filter buttons
+      document.querySelectorAll('.review-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.reviewFilter = btn.dataset.reviewFilter;
+          syncReviewFilterButtons();
+          renderReviewItems();
+        });
+      });
+
+      // Menu Contekan navigation & search/filter
+      document.getElementById('headerCheatSheetBtn').addEventListener('click', openCheatSheetView);
+      document.getElementById('setupOpenCheatSheetBtn').addEventListener('click', openCheatSheetView);
+      document.getElementById('examOpenCheatSheetBtn').addEventListener('click', openCheatSheetView);
+
+      document.getElementById('backFromCheatSheetBtn').addEventListener('click', () => {
+        if (state.session && !state.session.finished && state.previousView === 'exam') {
+          if (state.session.mode === 'simulation') startTimer();
+          showView('exam');
+        } else if (state.previousView === 'result' && state.lastReviewItems) {
+          showView('result');
+        } else {
+          showView('setup');
+        }
+      });
+
+      document.getElementById('startFromCheatSheetBtn').addEventListener('click', () => {
+        if (state.session && !state.session.finished) {
+          if (state.session.mode === 'simulation') startTimer();
+          showView('exam');
+        } else {
+          startNewSession();
+        }
+      });
+
+      const csSearchInput = document.getElementById('cheatsheetSearchInput');
+      const csClearBtn = document.getElementById('clearCheatsheetSearchBtn');
+      csSearchInput.addEventListener('input', () => {
+        state.cheatsheetQuery = csSearchInput.value;
+        if (state.cheatsheetQuery.trim().length > 0) {
+          csClearBtn.classList.remove('hidden');
+        } else {
+          csClearBtn.classList.add('hidden');
+        }
+        filterCheatSheetSections();
+      });
+
+      csClearBtn.addEventListener('click', () => {
+        csSearchInput.value = '';
+        state.cheatsheetQuery = '';
+        csClearBtn.classList.add('hidden');
+        filterCheatSheetSections();
+      });
+
+      document.querySelectorAll('.cs-cat-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.cheatsheetCategory = btn.dataset.csCat;
+          filterCheatSheetSections();
+        });
+      });
+
+      // Toast close
+      document.getElementById('toastCloseBtn').addEventListener('click', () => {
+        document.getElementById('toastBanner').classList.add('hidden');
+      });
+    }
+
+    // Boot aplikasi
+    document.addEventListener('DOMContentLoaded', () => {
+      renderTopicFilter();
+      syncSetupControlsUI();
+      updateHistoryBadge();
+      renderLatestScoreCard();
+      bindEvents();
+      showView('setup');
+    });
+  </script>
+</body>
+</html>
