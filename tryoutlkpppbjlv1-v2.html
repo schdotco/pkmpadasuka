@@ -230,7 +230,7 @@
               <label class="block text-sm font-bold text-slate-800">2. Pilih Jumlah Soal</label>
               <span id="estimatedDurationText" class="text-xs font-medium text-slate-500">Estimasi waktu simulasi: 15 menit</span>
             </div>
-            <div class="grid grid-cols-3 gap-3" id="questionCountGroup">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="questionCountGroup">
               <button
                 type="button"
                 data-count="10"
@@ -254,6 +254,14 @@
               >
                 30 Soal
                 <span class="block text-[11px] font-normal text-slate-500">Maraton (45 mnt)</span>
+              </button>
+              <button
+                type="button"
+                data-count="50"
+                class="count-btn py-3 px-4 rounded-xl border-2 border-slate-200 bg-white hover:border-blue-400 font-bold text-sm text-slate-800 transition"
+              >
+                50 Soal
+                <span class="block text-[11px] font-normal text-slate-500">Full Bank (75 mnt)</span>
               </button>
             </div>
           </div>
@@ -1741,6 +1749,348 @@
             ],
             explanation: 'Jaminan Pelaksanaan diberikan oleh penyedia/pemenang sebelum penandatanganan kontrak sesuai ketentuan nilai dan jenis pengadaan untuk menjamin penyelesaian pekerjaan.',
             distractorNotes: 'PPK dan Pokja Pemilihan adalah pelaku pengadaan pemerintah, bukan pihak penjamin kewajiban penyedia.'
+          }
+        ]
+      }
+      ,
+      // === TAMBAHAN BANK SOAL POST-TEST PBJP LEVEL 1 (20 SOAL) ===
+      {
+        id: 'pe_06',
+        topic: 'prinsip_etika',
+        variants: [
+          {
+            prompt: 'Berikut ini yang TIDAK sesuai dengan penerapan etika pengadaan yang dilaksanakan oleh Pokja Pemilihan yaitu....',
+            correct: 'Menjadi pengurus koperasi/perusahaan dan mengikuti proses pemilihan penyedia sekaligus bertindak sebagai Pokja Pemilihan.',
+            distractors: [
+              'Bersikap profesional dan mandiri dalam melaksanakan proses pemilihan.',
+              'Tidak memaksakan calon penyedia yang tidak profesional dan memiliki hubungan kekerabatan dengan pokja untuk dimenangkan.',
+              'Tidak menerima uang atau imbalan dari penyedia agar ditunjuk sebagai pemenang pemilihan.'
+            ],
+            explanation: 'Merangkap sebagai pengurus badan usaha/koperasi peserta pemilihan sekaligus bertindak sebagai Pokja Pemilihan merupakan bentuk pertentangan kepentingan (conflict of interest) langsung yang melanggar etika PBJ dan memicu persaingan usaha tidak sehat.',
+            distractorNotes: 'Bersikap profesional/mandiri, menolak memenangkan kerabat yang tidak kompeten, serta menolak suap dari penyedia merupakan perilaku yang sesuai dengan etika pengadaan.'
+          }
+        ]
+      },
+      {
+        id: 'pe_07',
+        topic: 'prinsip_etika',
+        variants: [
+          {
+            prompt: 'PPK dalam pelaksanaan kontrak paket pembangunan jembatan Sungai Waringin menerima hadiah sebesar Rp300 juta dari penyedia. Tindakan PPK dalam menerima hadiah tersebut merupakan salah satu bentuk pelanggaran dalam aspek hukum....',
+            correct: 'Pidana',
+            distractors: [
+              'Tata Usaha Negara',
+              'Perdata',
+              'Hukum Administrasi Negara'
+            ],
+            explanation: 'Tindakan PPK menerima hadiah atau imbalan sebesar Rp300 juta dari penyedia terkait pelaksanaan kontrak pengadaan merupakan bentuk penerimaan gratifikasi/suap yang melanggar aspek hukum Pidana (tindak pidana korupsi).',
+            distractorNotes: 'Hukum Perdata mengatur hubungan keperdataan atau wanprestasi perjanjian, sedangkan Hukum Administrasi Negara / TUN berkaitan dengan kewenangan dan keputusan administrasi pejabat pemerintahan.'
+          }
+        ]
+      },
+      {
+        id: 'pl_05',
+        topic: 'pelaku_pengadaan',
+        variants: [
+          {
+            prompt: 'Pembentukan UKPBJ Kota XYZ secara struktural dengan nomenklatur berdasarkan kebutuhan dan sesuai ketentuan peraturan perundang-undangan dilakukan oleh....',
+            correct: 'Kepala Daerah',
+            distractors: [
+              'Pengguna Anggaran',
+              'Kuasa Pengguna Anggaran',
+              'Pejabat Pembuat Komitmen'
+            ],
+            explanation: 'Menteri/Kepala Lembaga/Kepala Daerah membentuk UKPBJ yang berbentuk struktural dengan nomenklatur berdasarkan kebutuhan dan sesuai ketentuan peraturan perundang-undangan. Pada tingkat pemerintah daerah (Kota XYZ), kewenangan tersebut berada pada Kepala Daerah.',
+            distractorNotes: 'Pengguna Anggaran (PA), Kuasa Pengguna Anggaran (KPA), dan Pejabat Pembuat Komitmen (PPK) adalah pelaku pengadaan, bukan pejabat yang berwenang membentuk kelembagaan UKPBJ secara struktural.'
+          }
+        ]
+      },
+      {
+        id: 'pl_06',
+        topic: 'pelaku_pengadaan',
+        variants: [
+          {
+            prompt: 'Penetapan pemenang dalam pelaksanaan pemilihan melalui penyedia untuk Perencanaan Pembangunan Jembatan dengan nilai HPS sebesar Rp15 Miliar dilakukan oleh....',
+            correct: 'Pengguna Anggaran (PA)',
+            distractors: [
+              'Kepala UKPBJ',
+              'Pokja Pemilihan',
+              'Pejabat Pembuat Komitmen (PPK)'
+            ],
+            explanation: 'Perencanaan pembangunan jembatan termasuk jenis Jasa Konsultansi. Untuk paket Jasa Konsultansi dengan nilai pagu/HPS di atas Rp10 miliar, kewenangan penetapan pemenang pemilihan berada pada Pengguna Anggaran (PA).',
+            distractorNotes: 'Pokja Pemilihan menetapkan pemenang Jasa Konsultansi hanya untuk nilai paling banyak Rp10 miliar; PPK dan Kepala UKPBJ tidak memiliki kewenangan menetapkan pemenang pemilihan pada seleksi.'
+          }
+        ]
+      },
+      {
+        id: 'rn_05',
+        topic: 'perencanaan_nilai',
+        variants: [
+          {
+            prompt: 'Segmen Manajemen Rantai Pasok terbagi atas beberapa bagian. Segmen berikut ini yang BUKAN termasuk segmen Manajemen Rantai Pasok yaitu....',
+            correct: 'Rantai Pasok Distribusi (Distribution Supply Chain)',
+            distractors: [
+              'Rantai Pasok Hulu (Upstream Supply Chain)',
+              'Rantai Pasok Hilir (Downstream Supply Chain)',
+              'Rantai Pasok Internal (Internal Supply Chain)'
+            ],
+            explanation: 'Hanya terdapat tiga segmen dalam Manajemen Rantai Pasok, yaitu Rantai Pasok Hulu (Upstream Supply Chain), Rantai Pasok Internal (Internal Supply Chain), dan Rantai Pasok Hilir (Downstream Supply Chain). Rantai Pasok Distribusi bukan merupakan segmen tersendiri.',
+            distractorNotes: 'Rantai Pasok Hulu, Internal, dan Hilir adalah tiga komponen utama yang membentuk keseluruhan siklus Manajemen Rantai Pasok.'
+          }
+        ]
+      },
+      {
+        id: 'rn_06',
+        topic: 'perencanaan_nilai',
+        variants: [
+          {
+            prompt: 'Strategi pengadaan yang dapat dikembangkan dari kebijakan memberikan kesempatan kepada Usaha Mikro, Kecil, dan Menengah yaitu....',
+            correct: 'Mengalokasikan paling sedikit 40% dari nilai anggaran belanja barang/jasa untuk produk usaha kecil',
+            distractors: [
+              'Mempertimbangkan nilai TKDN dan nilai BMP',
+              'Pemanfaatan katalog elektronik sektoral',
+              'Meningkatkan kesadaran potensi industri kreatif'
+            ],
+            explanation: 'Mengalokasikan paling sedikit 40% dari nilai anggaran belanja barang/jasa untuk produk usaha kecil merupakan strategi pengadaan yang dikembangkan dari kebijakan memberikan kesempatan kepada Usaha Mikro, Kecil, dan Menengah (UMKM).',
+            distractorNotes: 'Mempertimbangkan nilai TKDN dan BMP merupakan strategi kebijakan penggunaan produk dalam negeri/SNI; pemanfaatan katalog elektronik merupakan strategi pengembangan e-marketplace; meningkatkan kesadaran potensi industri kreatif merupakan strategi dorongan penelitian dan industri kreatif.'
+          }
+        ]
+      },
+      {
+        id: 'rn_07',
+        topic: 'perencanaan_nilai',
+        variants: [
+          {
+            prompt: 'Mengidentifikasi pelaksana pekerjaan sesuai dengan karakteristik barang/jasa merupakan upaya penanganan risiko pada tahapan....',
+            correct: 'Penetapan cara pengadaan',
+            distractors: [
+              'Penyusunan spesifikasi teknis',
+              'Penetapan jenis barang/jasa',
+              'Penyusunan harga perkiraan'
+            ],
+            explanation: 'Penanganan risiko dalam tahapan penetapan cara pengadaan (melalui swakelola atau penyedia) dilakukan dengan mengidentifikasi pelaksana pekerjaan yang potensial dan sesuai dengan karakteristik barang/jasa.',
+            distractorNotes: 'Penanganan risiko pada penetapan jenis barang/jasa yaitu melibatkan ahli pengadaan; pada penyusunan spesifikasi teknis yaitu melakukan analisis pasar; pada penyusunan harga perkiraan yaitu melakukan survei harga dan melibatkan tenaga ahli.'
+          }
+        ]
+      },
+      {
+        id: 'rn_08',
+        topic: 'perencanaan_nilai',
+        variants: [
+          {
+            prompt: 'Berikut ini yang perlu diperhatikan dalam melakukan reviu spesifikasi teknis/KAK pada dokumen persiapan pengadaan yaitu ketentuan mengenai....',
+            correct: 'Tingkat Komponen Dalam Negeri (TKDN)',
+            distractors: [
+              'Denda Keterlambatan',
+              'Pemberian Uang Muka',
+              'Penyesuaian Harga'
+            ],
+            explanation: 'Dalam melakukan reviu terhadap dokumen persiapan pengadaan berupa spesifikasi teknis/KAK, hal yang perlu diperhatikan antara lain pemenuhan ketentuan mengenai Tingkat Komponen Dalam Negeri (TKDN) / Produk Dalam Negeri serta standar yang berlaku.',
+            distractorNotes: 'Denda keterlambatan, pemberian uang muka, dan penyesuaian harga merupakan substansi yang direviu pada Rancangan Kontrak, bukan pada spesifikasi teknis/KAK.'
+          }
+        ]
+      },
+      {
+        id: 'rn_09',
+        topic: 'perencanaan_nilai',
+        variants: [
+          {
+            prompt: 'Dinas Pemuda dan Olahraga Provinsi XYZ melaksanakan pengadaan makan minum untuk kegiatan rapat. Kegiatan pengadaan barang/jasa tersebut termasuk jenis kegiatan....',
+            correct: 'PBJP Rutin',
+            distractors: [
+              'PBJP Tanggap Darurat',
+              'PBJP Internasional',
+              'PBJP Proyek'
+            ],
+            explanation: 'Pengadaan makan minum rapat pada OPD merupakan kegiatan operasional yang dilakukan secara teratur dan berulang untuk mendukung kelancaran kegiatan program yang sedang berlangsung, sehingga dikategorikan sebagai PBJP Rutin.',
+            distractorNotes: 'PBJP Proyek bersifat sementara dengan target keluaran unik; PBJP Tanggap Darurat dilakukan akibat keadaan darurat/bencana; PBJP Internasional melibatkan pendanaan atau perjanjian internasional.'
+          }
+        ]
+      },
+      {
+        id: 'rn_10',
+        topic: 'perencanaan_nilai',
+        variants: [
+          {
+            prompt: 'Penyusunan perencanaan pengadaan pada Kementerian XYZ yang sumber dananya berasal dari APBN dilaksanakan bersamaan dengan pembahasan....',
+            correct: 'RUU APBN dan Nota Keuangan',
+            distractors: [
+              'Rancangan Awal RKP dan SB Pagu Indikatif',
+              'UU APBN dan Alokasi Anggaran',
+              'DIPA dan Pemutakhiran RKP'
+            ],
+            explanation: 'Penyusunan perencanaan pengadaan yang sumber dananya berasal dari APBN (pada Kementerian/Lembaga) dilaksanakan bersamaan dengan pembahasan RUU APBN dan Nota Keuangan.',
+            distractorNotes: 'Rancangan Awal RKP dan SB Pagu Indikatif dibahas pada bulan Maret sebelum pembahasan RUU APBN; penetapan UU APBN dan Alokasi Anggaran dilakukan setelahnya (November); dan DIPA/Pemutakhiran RKP pada bulan Desember.'
+          }
+        ]
+      },
+      {
+        id: 'rn_11',
+        topic: 'perencanaan_nilai',
+        variants: [
+          {
+            prompt: 'Pengadaan barang/jasa di bawah ini yang TIDAK dapat menyebutkan merek dalam penyusunan spesifikasi teknisnya yaitu....',
+            correct: 'Pengadaan kapal perikanan 5GT melalui tender',
+            distractors: [
+              'Pengadaan server melalui e-purchasing',
+              'Pengadaan cartridge untuk printer EFG',
+              'Penggantian bagian automatic rescue device (ARD) pada lift'
+            ],
+            explanation: 'Dalam penyusunan spesifikasi teknis, penyebutan merek hanya diperbolehkan untuk komponen barang/jasa, suku cadang, bagian dari satu sistem yang sudah ada, atau barang/jasa dalam katalog elektronik/toko daring. Pengadaan kapal perikanan 5GT bukan komponen/suku cadang sehingga tidak boleh menyebutkan merek.',
+            distractorNotes: 'Cartridge printer merupakan bagian dari sistem mesin pencetak, ARD lift merupakan suku cadang sistem lift, dan server melalui e-purchasing menggunakan katalog elektronik sehingga ketiganya diperbolehkan menyebut merek.'
+          }
+        ]
+      },
+      {
+        id: 'rn_12',
+        topic: 'perencanaan_nilai',
+        variants: [
+          {
+            prompt: 'Komposisi Biaya Langsung Personel dan Biaya Langsung Non Personel terhadap total biaya pada penyusunan perkiraan harga pengadaan jasa konsultansi yaitu....',
+            correct: 'Paling sedikit 60% : tidak melebihi 40%',
+            distractors: [
+              'Paling sedikit 30% : tidak melebihi 70%',
+              'Paling sedikit 20% : tidak melebihi 80%',
+              'Paling sedikit 40% : tidak melebihi 60%'
+            ],
+            explanation: 'Pada penyusunan perkiraan harga (HPS/RAB) pengadaan Jasa Konsultansi, komposisi Biaya Langsung Personel (remunerasi tenaga ahli/pendukung) adalah paling sedikit 60% dari total biaya, sedangkan Biaya Langsung Non Personel tidak melebihi 40% dari total biaya.',
+            distractorNotes: 'Apabila Biaya Langsung Non Personel mencapai batas 60%, 70%, atau 80%, komposisi tersebut melanggar ketentuan batas maksimal 40% pada pengadaan jasa konsultansi.'
+          }
+        ]
+      },
+      {
+        id: 'mp_05',
+        topic: 'metode_pemilihan',
+        variants: [
+          {
+            prompt: 'Pokja Pemilihan akan menetapkan Metode Pemilihan untuk pengadaan pembangunan gedung sederhana dengan nilai Rp300 juta di mana spesifikasi dan volumenya sudah dapat ditentukan secara rinci dan Pelaku Usahanya telah terkualifikasi dalam Sistem Informasi Kinerja Penyedia (SIKAP). Metode Pemilihan yang digunakan yaitu....',
+            correct: 'Tender Cepat',
+            distractors: [
+              'Seleksi',
+              'Penunjukan Langsung',
+              'Pengadaan Langsung'
+            ],
+            explanation: 'Tender Cepat digunakan untuk pengadaan barang/pekerjaan konstruksi/jasa lainnya di atas Rp200 juta dalam hal Pelaku Usaha telah terkualifikasi dalam SIKAP dan spesifikasi serta volume pekerjaannya sudah dapat ditentukan secara rinci (atau dimungkinkan menyebutkan merek suku cadang/bagian sistem yang sudah ada).',
+            distractorNotes: 'Pengadaan Langsung untuk pekerjaan konstruksi maksimal Rp200 juta; Seleksi digunakan untuk Jasa Konsultansi; Penunjukan Langsung hanya untuk keadaan tertentu yang dikecualikan.'
+          }
+        ]
+      },
+      {
+        id: 'mp_06',
+        topic: 'metode_pemilihan',
+        variants: [
+          {
+            prompt: 'Negosiasi dalam Pengadaan Barang/Jasa Pemerintah TIDAK dapat dilakukan oleh Pokja Pemilihan atau Pejabat Pengadaan pada....',
+            correct: 'Tender Cepat dengan jumlah peserta yang memasukkan penawaran harga hanya 1 (satu) peserta',
+            distractors: [
+              'Seleksi Penyedia Jasa Konsultansi',
+              'Tender dengan jumlah peserta yang memasukkan penawaran dan lulus evaluasi teknis hanya 1 (satu) peserta',
+              'Penunjukan Langsung dan Pengadaan Langsung dengan bentuk Surat Perintah Kerja'
+            ],
+            explanation: 'Dalam metode Tender Cepat, evaluasi dilakukan secara otomatis berdasarkan harga terendah tanpa negosiasi teknis maupun harga, termasuk apabila peserta yang memasukkan penawaran harga hanya 1 (satu) peserta.',
+            distractorNotes: 'Negosiasi justru dapat dilakukan pada Seleksi Jasa Konsultansi, Penunjukan Langsung, Pengadaan Langsung dengan bentuk kontrak SPK, serta Tender (barang/jasa lainnya/konstruksi) apabila peserta yang lulus evaluasi teknis hanya 1 (satu) peserta.'
+          }
+        ]
+      },
+      {
+        id: 'sw_05',
+        topic: 'swakelola',
+        variants: [
+          {
+            prompt: 'Salah satu tugas Tim Persiapan pada swakelola pelatihan teknologi tepat guna yang dilaksanakan oleh kelompok masyarakat Desa XYZ (Swakelola Tipe IV) yaitu melakukan reviu....',
+            correct: 'Proposal Tim Pelaksana',
+            distractors: [
+              'Rancangan kontrak',
+              'Dokumen penetapan tipe swakelola',
+              'Rencana dan jadwal kegiatan'
+            ],
+            explanation: 'Pada Swakelola Tipe II, III, dan IV, Tim Persiapan bertugas melakukan reviu atas proposal Tim Pelaksana untuk menyesuaikan target/sasaran KAK perencanaan swakelola dengan anggaran yang tercantum dalam DIPA/DPA.',
+            distractorNotes: 'Tim Persiapan menyusun rencana dan jadwal kegiatan serta menyusun rancangan kontrak bersama Tim Pelaksana (bukan mereviunya), sedangkan penetapan tipe swakelola merupakan kewenangan PA/KPA.'
+          }
+        ]
+      },
+      {
+        id: 'sw_06',
+        topic: 'swakelola',
+        variants: [
+          {
+            prompt: 'Salah satu perbedaan ketentuan dalam pelaksanaan Swakelola Tipe I dan Swakelola Tipe IV yaitu mengenai....',
+            correct: 'Sanksi',
+            distractors: [
+              'Serah terima pekerjaan',
+              'Pihak yang menerima laporan',
+              'Cara pembayaran'
+            ],
+            explanation: 'Pada Swakelola Tipe I, pelanggaran oleh ASN pelaksana dikenai sanksi sesuai peraturan perundang-undangan tentang disiplin ASN. Sebaliknya, pada Swakelola Tipe IV yang dilaksanakan Kelompok Masyarakat melalui kontrak swakelola, wanprestasi dikenai sanksi sesuai ketentuan yang tercantum dalam kontrak.',
+            distractorNotes: 'Ketentuan mengenai cara pembayaran, serah terima pekerjaan, serta pihak penerima laporan (PPK) berlaku sama pada semua tipe swakelola.'
+          }
+        ]
+      },
+      {
+        id: 'jk_05',
+        topic: 'jenis_kontrak',
+        variants: [
+          {
+            prompt: 'Berdasarkan Pasal 1320 KUH Perdata, suatu perjanjian dikatakan sah apabila memenuhi syarat antara lain sebagai berikut....',
+            correct: 'Kecakapan untuk membuat suatu perikatan',
+            distractors: [
+              'Kedua belah pihak tidak sepakat untuk melakukan perikatan',
+              'Tidak berdasarkan hal tertentu',
+              'Suatu sebab dinyatakan haram'
+            ],
+            explanation: 'Menurut Pasal 1320 KUH Perdata, terdapat 4 syarat sahnya suatu perjanjian: (1) sepakat mereka yang mengikatkan dirinya; (2) kecakapan untuk membuat suatu perikatan; (3) suatu hal tertentu; dan (4) suatu sebab yang halal.',
+            distractorNotes: 'Ketidaksepakatan, ketidakjelasan hal tertentu, maupun sebab yang tidak halal/haram justru mengakibatkan perjanjian tidak sah (dapat dibatalkan atau batal demi hukum).'
+          }
+        ]
+      },
+      {
+        id: 'jk_06',
+        topic: 'jenis_kontrak',
+        variants: [
+          {
+            prompt: 'Memastikan bahwa sasaran atau target yang ditetapkan di dalam kontrak pengadaan Barang/Jasa akan tercapai sesuai yang direncanakan merupakan tujuan dari....',
+            correct: 'Pengendalian kontrak',
+            distractors: [
+              'Serah terima barang',
+              'Perumusan kontrak',
+              'Evaluasi kinerja penyedia'
+            ],
+            explanation: 'Tujuan utama pengendalian pelaksanaan kontrak PBJP adalah memastikan bahwa sasaran atau target kualitas, kuantitas, waktu, dan biaya yang ditetapkan di dalam kontrak tercapai sesuai dengan yang direncanakan.',
+            distractorNotes: 'Perumusan kontrak terjadi sebelum penandatanganan kontrak; serah terima barang adalah tahap penyerahan hasil pekerjaan; evaluasi kinerja penyedia dilakukan setelah pelaksanaan pekerjaan untuk menilai performa penyedia.'
+          }
+        ]
+      },
+      {
+        id: 'jk_07',
+        topic: 'jenis_kontrak',
+        variants: [
+          {
+            prompt: 'Pengadaan kapal dengan metode pemilihan e-purchasing yang akan dibagikan kepada nelayan termasuk jenis pengadaan....',
+            correct: 'Barang',
+            distractors: [
+              'Jasa lainnya',
+              'Pekerjaan Konstruksi',
+              'Jasa konsultansi'
+            ],
+            explanation: 'Definisi Barang dalam PBJP adalah setiap benda baik berwujud maupun tidak berwujud, bergerak maupun tidak bergerak, yang dapat diperdagangkan, dipakai, dipergunakan, atau dimanfaatkan oleh pengguna barang. Kapal merupakan benda berwujud bergerak sehingga masuk kategori Barang.',
+            distractorNotes: 'Pekerjaan Konstruksi berkaitan dengan bangunan fisik/sipil; Jasa Konsultansi mengutamakan keahlian olah pikir; Jasa Lainnya adalah jasa non-konsultansi.'
+          }
+        ]
+      },
+      {
+        id: 'js_05',
+        topic: 'jaminan_sanksi',
+        variants: [
+          {
+            prompt: 'Salah satu risiko dalam Serah Terima Hasil Pengadaan pada pekerjaan Pembangunan Ruang Kelas Baru (RKB) Sekolah Dasar Negeri 2 Kota PQR dengan HPS senilai Rp1,2 Miliar yaitu keterlambatan serah terima hasil pekerjaan. Penanganan yang dapat dilakukan terhadap risiko tersebut yaitu....',
+            correct: 'Mengenakan sanksi keterlambatan kepada Penyedia',
+            distractors: [
+              'Mengenakan sanksi Ganti Rugi kepada Penyedia',
+              'Memberikan surat pemberitahuan kepada Penyedia untuk mengganti dengan barang/jasa yang sesuai',
+              'Meningkatkan kompetensi tentang evaluasi kinerja penyedia bagi Pejabat Penandatangan Kontrak'
+            ],
+            explanation: 'Berdasarkan tabel risiko dan penanganan dalam pengelolaan kontrak PBJP, apabila terjadi keterlambatan serah terima hasil pekerjaan akibat kelalaian penyedia, penanganan yang tepat adalah mengenakan sanksi denda keterlambatan kepada Penyedia sesuai ketentuan kontrak.',
+            distractorNotes: 'Penggantian barang/jasa dilakukan apabila hasil pekerjaan tidak sesuai spesifikasi teknis/cacat mutu, sedangkan keterlambatan waktu penyerahan ditangani melalui pengenaan sanksi keterlambatan.'
           }
         ]
       }
