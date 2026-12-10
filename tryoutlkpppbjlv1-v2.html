@@ -230,7 +230,7 @@
               <label class="block text-sm font-bold text-slate-800">2. Pilih Jumlah Soal</label>
               <span id="estimatedDurationText" class="text-xs font-medium text-slate-500">Estimasi waktu simulasi: 15 menit</span>
             </div>
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="questionCountGroup">
+            <div class="grid grid-cols-3 gap-3" id="questionCountGroup">
               <button
                 type="button"
                 data-count="10"
@@ -254,14 +254,6 @@
               >
                 30 Soal
                 <span class="block text-[11px] font-normal text-slate-500">Maraton (45 mnt)</span>
-              </button>
-              <button
-                type="button"
-                data-count="50"
-                class="count-btn py-3 px-4 rounded-xl border-2 border-slate-200 bg-white hover:border-blue-400 font-bold text-sm text-slate-800 transition"
-              >
-                50 Soal
-                <span class="block text-[11px] font-normal text-slate-500">Full Bank (75 mnt)</span>
               </button>
             </div>
           </div>
@@ -1759,6 +1751,7 @@
         topic: 'prinsip_etika',
         variants: [
           {
+            label: 'Variasi A — Rangkap Jabatan Pokja & Peserta',
             prompt: 'Berikut ini yang TIDAK sesuai dengan penerapan etika pengadaan yang dilaksanakan oleh Pokja Pemilihan yaitu....',
             correct: 'Menjadi pengurus koperasi/perusahaan dan mengikuti proses pemilihan penyedia sekaligus bertindak sebagai Pokja Pemilihan.',
             distractors: [
@@ -1776,6 +1769,7 @@
         topic: 'prinsip_etika',
         variants: [
           {
+            label: 'Variasi A — Pelanggaran Hukum Penerimaan Hadiah',
             prompt: 'PPK dalam pelaksanaan kontrak paket pembangunan jembatan Sungai Waringin menerima hadiah sebesar Rp300 juta dari penyedia. Tindakan PPK dalam menerima hadiah tersebut merupakan salah satu bentuk pelanggaran dalam aspek hukum....',
             correct: 'Pidana',
             distractors: [
@@ -1793,6 +1787,7 @@
         topic: 'pelaku_pengadaan',
         variants: [
           {
+            label: 'Variasi A — Kewenangan Pembentukan UKPBJ',
             prompt: 'Pembentukan UKPBJ Kota XYZ secara struktural dengan nomenklatur berdasarkan kebutuhan dan sesuai ketentuan peraturan perundang-undangan dilakukan oleh....',
             correct: 'Kepala Daerah',
             distractors: [
@@ -1810,6 +1805,7 @@
         topic: 'pelaku_pengadaan',
         variants: [
           {
+            label: 'Variasi A — Penetapan Pemenang Konsultansi > Rp10 M',
             prompt: 'Penetapan pemenang dalam pelaksanaan pemilihan melalui penyedia untuk Perencanaan Pembangunan Jembatan dengan nilai HPS sebesar Rp15 Miliar dilakukan oleh....',
             correct: 'Pengguna Anggaran (PA)',
             distractors: [
@@ -1827,6 +1823,7 @@
         topic: 'perencanaan_nilai',
         variants: [
           {
+            label: 'Variasi A — Segmen Manajemen Rantai Pasok',
             prompt: 'Segmen Manajemen Rantai Pasok terbagi atas beberapa bagian. Segmen berikut ini yang BUKAN termasuk segmen Manajemen Rantai Pasok yaitu....',
             correct: 'Rantai Pasok Distribusi (Distribution Supply Chain)',
             distractors: [
@@ -1844,6 +1841,7 @@
         topic: 'perencanaan_nilai',
         variants: [
           {
+            label: 'Variasi A — Alokasi Belanja Produk Usaha Kecil',
             prompt: 'Strategi pengadaan yang dapat dikembangkan dari kebijakan memberikan kesempatan kepada Usaha Mikro, Kecil, dan Menengah yaitu....',
             correct: 'Mengalokasikan paling sedikit 40% dari nilai anggaran belanja barang/jasa untuk produk usaha kecil',
             distractors: [
@@ -1861,6 +1859,7 @@
         topic: 'perencanaan_nilai',
         variants: [
           {
+            label: 'Variasi A — Identifikasi Pelaksana & Jenis Pengadaan',
             prompt: 'Mengidentifikasi pelaksana pekerjaan sesuai dengan karakteristik barang/jasa merupakan upaya penanganan risiko pada tahapan....',
             correct: 'Penetapan cara pengadaan',
             distractors: [
@@ -1878,6 +1877,7 @@
         topic: 'perencanaan_nilai',
         variants: [
           {
+            label: 'Variasi A — Reviu Spesifikasi Teknis/KAK',
             prompt: 'Berikut ini yang perlu diperhatikan dalam melakukan reviu spesifikasi teknis/KAK pada dokumen persiapan pengadaan yaitu ketentuan mengenai....',
             correct: 'Tingkat Komponen Dalam Negeri (TKDN)',
             distractors: [
@@ -1895,6 +1895,7 @@
         topic: 'perencanaan_nilai',
         variants: [
           {
+            label: 'Variasi A — Pemaketan Jasa Katering',
             prompt: 'Dinas Pemuda dan Olahraga Provinsi XYZ melaksanakan pengadaan makan minum untuk kegiatan rapat. Kegiatan pengadaan barang/jasa tersebut termasuk jenis kegiatan....',
             correct: 'PBJP Rutin',
             distractors: [
@@ -1912,6 +1913,7 @@
         topic: 'perencanaan_nilai',
         variants: [
           {
+            label: 'Variasi A — Waktu Perencanaan Pengadaan APBN',
             prompt: 'Penyusunan perencanaan pengadaan pada Kementerian XYZ yang sumber dananya berasal dari APBN dilaksanakan bersamaan dengan pembahasan....',
             correct: 'RUU APBN dan Nota Keuangan',
             distractors: [
@@ -1929,6 +1931,7 @@
         topic: 'perencanaan_nilai',
         variants: [
           {
+            label: 'Variasi A — Larangan Penyebutan Merek',
             prompt: 'Pengadaan barang/jasa di bawah ini yang TIDAK dapat menyebutkan merek dalam penyusunan spesifikasi teknisnya yaitu....',
             correct: 'Pengadaan kapal perikanan 5GT melalui tender',
             distractors: [
@@ -1946,6 +1949,7 @@
         topic: 'perencanaan_nilai',
         variants: [
           {
+            label: 'Variasi A — Komposisi Biaya Jasa Konsultansi',
             prompt: 'Komposisi Biaya Langsung Personel dan Biaya Langsung Non Personel terhadap total biaya pada penyusunan perkiraan harga pengadaan jasa konsultansi yaitu....',
             correct: 'Paling sedikit 60% : tidak melebihi 40%',
             distractors: [
@@ -1963,6 +1967,7 @@
         topic: 'metode_pemilihan',
         variants: [
           {
+            label: 'Variasi A — Metode Pemilihan Konstruksi Rp250 Juta',
             prompt: 'Pokja Pemilihan akan menetapkan Metode Pemilihan untuk pengadaan pembangunan gedung sederhana dengan nilai Rp300 juta di mana spesifikasi dan volumenya sudah dapat ditentukan secara rinci dan Pelaku Usahanya telah terkualifikasi dalam Sistem Informasi Kinerja Penyedia (SIKAP). Metode Pemilihan yang digunakan yaitu....',
             correct: 'Tender Cepat',
             distractors: [
@@ -1980,6 +1985,7 @@
         topic: 'metode_pemilihan',
         variants: [
           {
+            label: 'Variasi A — Batasan Negosiasi Pokja Pemilihan',
             prompt: 'Negosiasi dalam Pengadaan Barang/Jasa Pemerintah TIDAK dapat dilakukan oleh Pokja Pemilihan atau Pejabat Pengadaan pada....',
             correct: 'Tender Cepat dengan jumlah peserta yang memasukkan penawaran harga hanya 1 (satu) peserta',
             distractors: [
@@ -1997,6 +2003,7 @@
         topic: 'swakelola',
         variants: [
           {
+            label: 'Variasi A — Tugas Tim Persiapan Swakelola',
             prompt: 'Salah satu tugas Tim Persiapan pada swakelola pelatihan teknologi tepat guna yang dilaksanakan oleh kelompok masyarakat Desa XYZ (Swakelola Tipe IV) yaitu melakukan reviu....',
             correct: 'Proposal Tim Pelaksana',
             distractors: [
@@ -2014,6 +2021,7 @@
         topic: 'swakelola',
         variants: [
           {
+            label: 'Variasi A — Perbedaan Swakelola Tipe I & Tipe IV',
             prompt: 'Salah satu perbedaan ketentuan dalam pelaksanaan Swakelola Tipe I dan Swakelola Tipe IV yaitu mengenai....',
             correct: 'Sanksi',
             distractors: [
@@ -2031,6 +2039,7 @@
         topic: 'jenis_kontrak',
         variants: [
           {
+            label: 'Variasi A — Syarat Sah Perjanjian (Pasal 1320 KUHPer)',
             prompt: 'Berdasarkan Pasal 1320 KUH Perdata, suatu perjanjian dikatakan sah apabila memenuhi syarat antara lain sebagai berikut....',
             correct: 'Kecakapan untuk membuat suatu perikatan',
             distractors: [
@@ -2048,6 +2057,7 @@
         topic: 'jenis_kontrak',
         variants: [
           {
+            label: 'Variasi A — Tujuan Pengendalian Kontrak',
             prompt: 'Memastikan bahwa sasaran atau target yang ditetapkan di dalam kontrak pengadaan Barang/Jasa akan tercapai sesuai yang direncanakan merupakan tujuan dari....',
             correct: 'Pengendalian kontrak',
             distractors: [
@@ -2065,6 +2075,7 @@
         topic: 'jenis_kontrak',
         variants: [
           {
+            label: 'Variasi A — Kategori Jenis Pengadaan Kapal',
             prompt: 'Pengadaan kapal dengan metode pemilihan e-purchasing yang akan dibagikan kepada nelayan termasuk jenis pengadaan....',
             correct: 'Barang',
             distractors: [
@@ -2082,6 +2093,7 @@
         topic: 'jaminan_sanksi',
         variants: [
           {
+            label: 'Variasi A — Penanganan Risiko Keterlambatan Serah Terima',
             prompt: 'Salah satu risiko dalam Serah Terima Hasil Pengadaan pada pekerjaan Pembangunan Ruang Kelas Baru (RKB) Sekolah Dasar Negeri 2 Kota PQR dengan HPS senilai Rp1,2 Miliar yaitu keterlambatan serah terima hasil pekerjaan. Penanganan yang dapat dilakukan terhadap risiko tersebut yaitu....',
             correct: 'Mengenakan sanksi keterlambatan kepada Penyedia',
             distractors: [
@@ -2171,7 +2183,7 @@
           number: idx + 1,
           topicId: topicObj.id,
           topicLabel: topicObj.label,
-          variantLabel: variant.label,
+          variantLabel: variant.label || 'Variasi A',
           prompt: variant.prompt,
           options,
           correctLetter: correctOption ? correctOption.letter : 'A',
