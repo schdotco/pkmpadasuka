@@ -163,7 +163,7 @@
               Simulasi Ujian &amp; Latihan Soal PBJ Level 1 LKPP
             </h1>
             <p class="text-sm sm:text-base text-slate-600 leading-relaxed max-w-3xl">
-              Latihan terstruktur dengan gabungan bank soal konsep, studi kasus K/L/PD, dan soal Post-Test / Try Out LKPP yang diacak urutan soal, diacak posisi opsi A–D, serta dilengkapi <strong>Trik Cepat</strong> dan <strong>Menu Contekan 7 Pilar</strong>.
+              Latihan terstruktur dengan gabungan bank soal konsep, studi kasus K/L/PD, dan soal Post-Test / Try Out LKPP yang diacak urutan soal, diacak posisi opsi A–D, serta dilengkapi <strong>Trik Cepat</strong> dan <strong>Menu Contekan 8 Pilar</strong>.
             </p>
           </div>
           <div class="lg:col-span-4 grid grid-cols-2 gap-3 bg-slate-50 p-4 rounded-2xl border border-slate-200/80">
@@ -270,6 +270,42 @@
               >
                 100 Soal
                 <span class="block text-[11px] font-normal text-slate-500">Full LKPP (120 mnt)</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 2b. Pilih Bank Soal -->
+          <div class="space-y-3">
+            <label class="block text-sm font-bold text-slate-800">2b. Pilih Bank Soal</label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <button
+                type="button"
+                data-bank="gabungan"
+                id="bankGabunganBtn"
+                class="bank-btn text-left p-4 rounded-2xl border-2 border-blue-600 bg-blue-50/60 transition focus:outline-none"
+              >
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="font-bold text-sm text-blue-900">Bank Soal Gabungan (Lama + Terbaru)</span>
+                  <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-blue-600 text-white">Default</span>
+                </div>
+                <p class="text-xs text-slate-600 leading-relaxed">
+                  Menggabungkan bank soal konsep, studi kasus K/L/PD, dan Post-Test/Try Out LKPP lama maupun terbaru. Variasi soal maksimal, cocok untuk simulasi menyeluruh.
+                </p>
+              </button>
+
+              <button
+                type="button"
+                data-bank="terbaru"
+                id="bankTerbaruBtn"
+                class="bank-btn text-left p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-emerald-400 transition focus:outline-none"
+              >
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="font-bold text-sm text-slate-900">Bank Soal Terbaru (Fokus Update)</span>
+                  <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-100 text-emerald-800">Fokus Baru</span>
+                </div>
+                <p class="text-xs text-slate-600 leading-relaxed">
+                  Hanya menggunakan variasi soal terbaru (Post-Test/Try Out LKPP terupdate, studi kasus K/L/PD terkini). Cocok untuk latihan fokus pola soal terkini.
+                </p>
               </button>
             </div>
           </div>
@@ -667,13 +703,13 @@
               </button>
             </div>
             <div id="cheatsheetMatchCount" class="text-xs text-slate-300 flex items-center px-1">
-              Menampilkan 7 pilar materi
+              Menampilkan 8 pilar materi
             </div>
           </div>
 
           <!-- Category Filter Pills -->
           <div id="cheatsheetTabGroup" class="flex flex-wrap gap-2 text-xs">
-            <button type="button" data-cs-cat="all" class="cs-cat-btn px-3 py-1.5 rounded-lg font-bold bg-amber-400 text-slate-950 transition">Semua Materi (7 Pilar)</button>
+            <button type="button" data-cs-cat="all" class="cs-cat-btn px-3 py-1.5 rounded-lg font-bold bg-amber-400 text-slate-950 transition">Semua Materi (8 Pilar)</button>
             <button type="button" data-cs-cat="cs_prinsip" class="cs-cat-btn px-3 py-1.5 rounded-lg font-semibold bg-slate-800 text-slate-200 hover:bg-slate-700 border border-slate-700 transition">1. Prinsip &amp; Etika</button>
             <button type="button" data-cs-cat="cs_pelaku" class="cs-cat-btn px-3 py-1.5 rounded-lg font-semibold bg-slate-800 text-slate-200 hover:bg-slate-700 border border-slate-700 transition">2. Peta Pelaku</button>
             <button type="button" data-cs-cat="cs_perencanaan" class="cs-cat-btn px-3 py-1.5 rounded-lg font-semibold bg-slate-800 text-slate-200 hover:bg-slate-700 border border-slate-700 transition">3. RUP, HPS &amp; PDN/UMKK</button>
@@ -681,6 +717,7 @@
             <button type="button" data-cs-cat="cs_swakelola" class="cs-cat-btn px-3 py-1.5 rounded-lg font-semibold bg-slate-800 text-slate-200 hover:bg-slate-700 border border-slate-700 transition">5. Swakelola I–IV</button>
             <button type="button" data-cs-cat="cs_jaminan" class="cs-cat-btn px-3 py-1.5 rounded-lg font-semibold bg-slate-800 text-slate-200 hover:bg-slate-700 border border-slate-700 transition">6. Jaminan &amp; Sanksi</button>
             <button type="button" data-cs-cat="cs_algoritma" class="cs-cat-btn px-3 py-1.5 rounded-lg font-semibold bg-slate-800 text-slate-200 hover:bg-slate-700 border border-slate-700 transition">7. Algoritma 4 Langkah</button>
+            <button type="button" data-cs-cat="cs_dinamika" class="cs-cat-btn px-3 py-1.5 rounded-lg font-semibold bg-slate-800 text-slate-200 hover:bg-slate-700 border border-slate-700 transition">8. Dinamika &amp; Trik</button>
           </div>
         </div>
       </div>
@@ -691,7 +728,7 @@
         <p class="text-xs text-slate-500">Coba gunakan istilah umum seperti "PPK", "HPS", "80%", "Tender", "Swakelola", atau "Kahar".</p>
       </div>
 
-      <!-- KONTEN CONTEKAN (7 PILAR) -->
+      <!-- KONTEN CONTEKAN (8 PILAR) -->
       <div id="cheatsheetCardsContainer" class="space-y-6">
 
         <!-- PILAR 1: PRINSIP & ETIKA -->
@@ -1114,6 +1151,238 @@
             >
               Mulai Latihan Soal Sekarang &rarr;
             </button>
+          </div>
+        </article>
+
+        <!-- PILAR 8: DINAMIKA SOAL, ANALISA TIPUAN SOAL, & TRIK MENGINGAT -->
+        <article data-cs-section="cs_dinamika" class="cs-section bg-white rounded-2xl border-2 border-purple-200 shadow-sm p-5 sm:p-7 space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3.5">
+            <div class="flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-xl bg-purple-700 text-white font-extrabold text-sm flex items-center justify-center shrink-0">8</span>
+              <div>
+                <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Dinamika Soal, Analisa Tipuan Soal, &amp; Trik Mengingat</h3>
+                <p class="text-xs text-slate-500">Pola soal terkini, jebakan logika frekuen, dan mnemonic cepat untuk exam browser</p>
+              </div>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-purple-50 text-purple-900 border border-purple-200 text-xs font-bold">Strategi Menaklukkan Soal</span>
+          </div>
+
+          <!-- TABEL 1: DINAMIKA SOAL -->
+          <div class="space-y-4">
+            <h4 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-lg bg-purple-100 text-purple-800 flex items-center justify-center text-xs font-bold">1</span>
+              Dinamika Soal (Pola &amp; Tren Terbaru)
+            </h4>
+            <div class="overflow-x-auto">
+              <table class="w-full min-w-[600px] text-xs sm:text-sm border border-slate-200 rounded-lg overflow-hidden">
+                <thead class="bg-purple-50 border-b border-slate-200">
+                  <tr>
+                    <th class="px-3 py-2 text-left font-bold text-slate-900 border-r border-slate-200">Aspek</th>
+                    <th class="px-3 py-2 text-left font-bold text-slate-900 border-r border-slate-200">Pola Lama (Bank Gabungan)</th>
+                    <th class="px-3 py-2 text-left font-bold text-slate-900">Pola Terbaru (Post-Test LKPP / Try Out Terkini)</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  <tr class="hover:bg-slate-50">
+                    <td class="px-3 py-2 font-medium text-slate-800 border-r border-slate-200">Studi Kasus</td>
+                    <td class="px-3 py-2 text-slate-700 border-r border-slate-200">Narasi pendek, fokus 1 poin regulasi (mis. batas angka 10jt/50jt/100jt)</td>
+                    <td class="px-3 py-2 text-slate-700">Narasi panjang &amp; multi-layer: gabungan 2-3 topik (mis. Swakelola + Jaminan + PDN/UMKK), butuh <strong>Algoritma 4 Langkah</strong> untuk pecah</td>
+                  </tr>
+                  <tr class="hover:bg-slate-50">
+                    <td class="px-3 py-2 font-medium text-slate-800 border-r border-slate-200">Opsi Jawaban</td>
+                    <td class="px-3 py-2 text-slate-700 border-r border-slate-200">2 opsi jelas salah, 1 opsi "hampir benar", 1 benar</td>
+                    <td class="px-3 py-2 text-slate-700">3 opsi "plausible" (masuk akal), 1 benar. Sering pakai <strong>parafrase regulasi</strong> yang mengubah nuansa arti</td>
+                  </tr>
+                  <tr class="hover:bg-slate-50">
+                    <td class="px-3 py-2 font-medium text-slate-800 border-r border-slate-200">Fokus Pengujian</td>
+                    <td class="px-3 py-2 text-slate-700 border-r border-slate-200">Hafal angka, prosedur statis, definisi buku</td>
+                    <td class="px-3 py-2 text-slate-700"><strong>Penerapan kompas etika</strong> (E-E-T-T-B-A-A), <strong>penalaran lintas bab</strong>, prioritas PDN/UMKK, integritas PPK/Penyedia</td>
+                  </tr>
+                  <tr class="hover:bg-slate-50">
+                    <td class="px-3 py-2 font-medium text-slate-800 border-r border-slate-200">Topik "Hot" Terbaru</td>
+                    <td class="px-3 py-2 text-slate-700 border-r border-slate-200">Swakelola I-IV, Jaminan 5%, Kontrak, Sanksi Admin</td>
+                    <td class="px-3 py-2 text-slate-700"><strong>E-Katalog &amp; Belanja Langsung</strong> (threshold 10jt/50jt/200jt), <strong>PPN/PPh final</strong> di PBJ, <strong>Kontrak Berbasis Kinerja</strong>, <strong>PBJ Elektronik end-to-end</strong>, <strong>Kriteria Ketidakmampuan Penyedia</strong> (Pasal 121-122), <strong>Penyesuaian Harga Kontrak</strong> (Eskalasi/Deskalasi)</td>
+                  </tr>
+                  <tr class="hover:bg-slate-50">
+                    <td class="px-3 py-2 font-medium text-slate-800 border-r border-slate-200">Gaya Soal "Tricky"</td>
+                    <td class="px-3 py-2 text-slate-700 border-r border-slate-200">Negasi sederhana ("Yang TIDAK benar...")</td>
+                    <td class="px-3 py-2 text-slate-700"><strong>Double negasi</strong> ("Yang <strong>bukan</strong> bukan kewajiban..."), <strong>kondisional bersarang</strong> ("Jika X maka Y, kecuali jika Z"), <strong>perbandingan absolut vs relatis</strong> ("paling tepat" vs "dapat dilakukan")</td>
+                  </tr>
+                  <tr class="hover:bg-slate-50">
+                    <td class="px-3 py-2 font-medium text-slate-800 border-r border-slate-200">Distribusi Topik</td>
+                    <td class="px-3 py-2 text-slate-700 border-r border-slate-200">Merata 7 pilar</td>
+                    <td class="px-3 py-2 text-slate-700">Condong ke <strong>Perencanaan (RUP/HPS/PDN), Metode Pemilihan kompleks, Swakelola, Jaminan &amp; Sanksi</strong>. Prinsip &amp; Etika jadi "filter" di semua soal studi kasus</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- TABEL 2: ANALISA TIPUAN SOAL -->
+          <div class="space-y-4 pt-4 border-t border-slate-100">
+            <h4 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-lg bg-red-100 text-red-800 flex items-center justify-center text-xs font-bold">2</span>
+              Analisa Tipuan Soal (Jebakan Frekuen &amp; Cara Menembaknya)
+            </h4>
+            <div class="overflow-x-auto">
+              <table class="w-full min-w-[600px] text-xs sm:text-sm border border-slate-200 rounded-lg overflow-hidden">
+                <thead class="bg-red-50 border-b border-slate-200">
+                  <tr>
+                    <th class="px-3 py-2 text-left font-bold text-slate-900 border-r border-slate-200">Jenis Tipuan</th>
+                    <th class="px-3 py-2 text-left font-bold text-slate-900 border-r border-slate-200">Ciri-ciri / Contoh Frasa</th>
+                    <th class="px-3 py-2 text-left font-bold text-slate-900">Konter &amp; Cara Menembak</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  <tr class="hover:bg-slate-50">
+                    <td class="px-3 py-2 font-medium text-red-700 border-r border-slate-200">1. Swap Subjek (Lintas Wewenang)</td>
+                    <td class="px-3 py-2 text-slate-700 border-r border-slate-200">Soal tanya tugas PPK, opsi isi tugas Pokja/PA/KPA/Penyedia. Contoh: "PPK menentukan HPS" (salah, itu Pokja)</td>
+                    <td class="px-3 py-2 text-slate-700"><strong>LANGKAH 1:</strong> Lingkari subjek soal. Coret opsi yang tugasnya bukan milik subjek tsb. Ingat: PA=Kebijakan, PPK=Eksekusi, Pokja=Teknis, Penyedia=Pelaksana</td>
+                  </tr>
+                  <tr class="hover:bg-slate-50">
+                    <td class="px-3 py-2 font-medium text-red-700 border-r border-slate-200">2. Swap Tahap (Lintas Siklus)</td>
+                    <td class="px-3 py-2 text-slate-700 border-r border-slate-200">Soal tahap Pemilihan, opsi isi prosedur Perencanaan/Pelaksanaan. Contoh: "Pada tahap tender, PPK membuat RUP" (salah, RUP di Perencanaan)</td>
+                    <td class="px-3 py-2 text-slate-700"><strong>LANGKAH 2:</strong> Tentukan titik siklus soal. Coret opsi yang prosedurnya di tahap lain. Perencanaan→Persiapan→Pemilihan→Pelaksanaan→Swakelola</td>
+                  </tr>
+                  <tr class="hover:bg-slate-50">
+                    <td class="px-3 py-2 font-medium text-red-700 border-r border-slate-200">3. Swap Jenis Pengadaan (Angka Sakti)</td>
+                    <td class="px-3 py-2 text-slate-700 border-r border-slate-200">Soal Jasa Konsultansi, opsi pakai threshold Barang (10jt/50jt/200jt/100jt). Contoh: "Jasa Konsultansi &lt;50jt = Belanja Langsung" (salah, JK threshold 100jt)</td>
+                    <td class="px-3 py-2 text-slate-700"><strong>LANGKAH 3:</strong> Identifikasi JENIS pengadaan dulu: Jasa Konsultansi (100jt) vs Barang/Konstruksi/Jasa Lainnya (10/50/200/10M/15M/100M). Tulis angkanya di kertas kerap</td>
+                  </tr>
+                  <tr class="hover:bg-slate-50">
+                    <td class="px-3 py-2 font-medium text-red-700 border-r border-slate-200">4. Parafrase Mengubah Nuansa (Hampir Benar)</td>
+                    <td class="px-3 py-2 text-slate-700 border-r border-slate-200">Opsi pakai kata "harus", "wajib", "dilarang" tapi konteksnya longgar. Contoh: "PPK wajib meminta persetujuan PA untuk setiap perubahan kontrak" (salah, cuma perubahan tertentu)</td>
+                    <td class="px-3 py-2 text-slate-700">Cek <strong>kata kualifikator</strong>: "setiap", "selalu", "semua", "mutlak" → hampir pasti jebakan. Carikan <strong>eksepsi</strong> di regulasi. Pilih opsi dengan kata "dapat", "boleh", "sesuai ketentuan", "dengan pertimbangan"</td>
+                  </tr>
+                  <tr class="hover:bg-slate-50">
+                    <td class="px-3 py-2 font-medium text-red-700 border-r border-slate-200">5. Angka "Mirip" (Off by One / Satuan)</td>
+                    <td class="px-3 py-2 text-slate-700 border-r border-slate-200">Opsi: 5%, 50%, 500jt, 5M. Soal tanya jaminan penawaran (2%), opsi ada 2%, 5%, 10%, 20%</td>
+                    <td class="px-3 py-2 text-slate-700">Hafal <strong>pasangan angka</strong>: Jaminan Penawaran 2%, Jaminan Pelaksanaan 5%, Jaminan Pemeliharaan 5%, UMKK 10-20%. Tandai angka di soal, cocokkan pasangannya</td>
+                  </tr>
+                  <tr class="hover:bg-slate-50">
+                    <td class="px-3 py-2 font-medium text-red-700 border-r border-slate-200">6. "Yang TIDAK / BUKAN / KECUALI" (Negasi)</td>
+                    <td class="px-3 py-2 text-slate-700 border-r border-slate-200">3 opsi BENAR per regulasi, 1 opsi SALAH. Otak otomatis cari yg benar → salah pilih</td>
+                    <td class="px-3 py-2 text-slate-700"><strong>Trik:</strong> Tutup soal, baca opsi dulu. Tandai ✓ (benar) / ✗ (salah) per opsi. Pilih yang ✗. Untuk double negasi: "Yang <strong>bukan</strong> bukan kewajiban" = cari yg BUKAN kewajiban = cari yg ✗</td>
+                  </tr>
+                  <tr class="hover:bg-slate-50">
+                    <td class="px-3 py-2 font-medium text-red-700 border-r border-slate-200">7. Opsi "Paling Tepat / Paling Prioritas"</td>
+                    <td class="px-3 py-2 text-slate-700 border-r border-slate-200">2 opsi legal/formal benar. Contoh: "Langkah PPK saat penyedia wanprestasi: (A) Terbitkan SPHP, (B) Tegur tertulis, (C) Putus kontrak, (D) Blacklist"</td>
+                    <td class="px-3 py-2 text-slate-700"><strong>LANGKAH 4 (Kompas):</strong> Urutkan: Tegur → SPHP → Putus → Blacklist. "Paling tepat" = langkah PERTAMA yang proporsional. "Paling prioritas" = yang nyambung ke <strong>manfaat publik &amp; efisiensi</strong></td>
+                  </tr>
+                  <tr class="hover:bg-slate-50">
+                    <td class="px-3 py-2 font-medium text-red-700 border-r border-slate-200">8. Jebakan PDN / UMKK / Koperasi</td>
+                    <td class="px-3 py-2 text-slate-700 border-r border-slate-200">Soal: "Penyedia adalah Koperasi, otomatis dapat preferensi 7.5%". (Salah, harus memenuhi kriteria Pasal 18-20 PP 12/2021)</td>
+                    <td class="px-3 py-2 text-slate-700">Preferensi PDN/UMKK <strong>BUKAN otomatis</strong>. Syarat: (1) Terdaftar di direktorat PDN, (2) Memenuhi kriteria teknis/keuangan, (3) Bukan affiliasi dgn pejabat. Cek opsi apakah menyebut "memenuhi ketentuan" atau "secara otomatis"</td>
+                  </tr>
+                  <tr class="hover:bg-slate-50">
+                    <td class="px-3 py-2 font-medium text-red-700 border-r border-slate-200">9. Jebakan Swakelola (KPA vs PPK)</td>
+                    <td class="px-3 py-2 text-slate-700 border-r border-slate-200">Soal Swakelola tanya "siapa yang menandatangani BAST?" Opsi: PPK / KPA / PA / Penyedia</td>
+                    <td class="px-3 py-2 text-slate-700">Swakelola: <strong>KPA = PPK setara</strong>. KPA tandatangan BAST, KPA terbitkan SPP/SP2D. Jangan pilih PPK untuk Swakelola. Ingat: Swakelola I-II (KPA), III-IV (KPA + Pokja)</td>
+                  </tr>
+                  <tr class="hover:bg-slate-50">
+                    <td class="px-3 py-2 font-medium text-red-700 border-r border-slate-200">10. Jebakan E-Katalog / Belanja Langsung</td>
+                    <td class="px-3 py-2 text-slate-700 border-r border-slate-200">Soal: "Barang di E-Katalog &lt;200jt = Belanja Langsung". (Salah, E-Katalog punya prosedur sendiri, bukan Belanja Langsung murni)</td>
+                    <td class="px-3 py-2 text-slate-700">Unutkan: <strong>E-Katalog</strong> = Belanja melalui katalog elektronik (threshold 200jt Barang/Jasa Lainnya, 100jt JK). <strong>Belanja Langsung</strong> = Langsung ke penyedia (threshold 10jt/50jt/200jt). Jangan campur!</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- TABEL 3: TRIK MENGINGAT (MNEMONIC) -->
+          <div class="space-y-4 pt-4 border-t border-slate-100">
+            <h4 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center text-xs font-bold">3</span>
+              Trik Mengingat (Mnemonic &amp; Akronim Cepat)
+            </h4>
+            <div class="overflow-x-auto">
+              <table class="w-full min-w-[600px] text-xs sm:text-sm border border-slate-200 rounded-lg overflow-hidden">
+                <thead class="bg-emerald-50 border-b border-slate-200">
+                  <tr>
+                    <th class="px-3 py-2 text-left font-bold text-slate-900 border-r border-slate-200">Materi</th>
+                    <th class="px-3 py-2 text-left font-bold text-slate-900 border-r border-slate-200">Mnemonic / Akronim</th>
+                    <th class="px-3 py-2 text-left font-bold text-slate-900">Artinya / Cara Pakai</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  <tr class="hover:bg-slate-50">
+                    <td class="px-3 py-2 font-medium text-slate-800 border-r border-slate-200">7 Prinsip PBJ</td>
+                    <td class="px-3 py-2 font-mono text-emerald-700 border-r border-slate-200"><strong>E - E - T - T - B - A - A</strong></td>
+                    <td class="px-3 py-2 text-slate-700"><strong>E</strong>fisiien, <strong>E</strong>fektif, <strong>T</strong>ransparan, <strong>T</strong>ertib, <strong>B</strong>ersaing, <strong>A</strong>kuntabel, <strong>A</strong>dalah. Haal: "EE TT BAA" (Eeet Baa = itikad baik)</td>
+                  </tr>
+                  <tr class="hover:bg-slate-50">
+                    <td class="px-3 py-2 font-medium text-slate-800 border-r border-slate-200">Urutan Siklus PBJ</td>
+                    <td class="px-3 py-2 font-mono text-emerald-700 border-r border-slate-200"><strong>P - P - P - P - S</strong></td>
+                    <td class="px-3 py-2 text-slate-700"><strong>P</strong>erencanaan → <strong>P</strong>ersiapan → <strong>P</strong>emilihan → <strong>P</strong>elaksanaan → <strong>S</strong>wakelola. Haal: "4P + S" (Empat P tambah Es)</td>
+                  </tr>
+                  <tr class="hover:bg-slate-50">
+                    <td class="px-3 py-2 font-medium text-slate-800 border-r border-slate-200">Threshold Jasa Konsultansi</td>
+                    <td class="px-3 py-2 font-mono text-emerald-700 border-r border-slate-200"><strong>JK = 100 Juta</strong></td>
+                    <td class="px-3 py-2 text-slate-700">Hanya 1 angka: <strong>100jt</strong> (Belanja Langsung, Tender Cepat, Swakelola). Sisanya pakai threshold Barang/Konstruksi</td>
+                  </tr>
+                  <tr class="hover:bg-slate-50">
+                    <td class="px-3 py-2 font-medium text-slate-800 border-r border-slate-200">Threshold Barang/Konstruksi/Jasa Lainnya</td>
+                    <td class="px-3 py-2 font-mono text-emerald-700 border-r border-slate-200"><strong>10 - 50 - 200 - 10M - 15M - 100M</strong></td>
+                    <td class="px-3 py-2 text-slate-700">Haal: "<strong>10-50-200</strong> (ratusan juta) → <strong>10-15-100</strong> (miliar)". Bedakan satuan: 3 angka pertama = juta, 3 angka terakhir = miliar</td>
+                  </tr>
+                  <tr class="hover:bg-slate-50">
+                    <td class="px-3 py-2 font-medium text-slate-800 border-r border-slate-200">Jaminan: Penawaran - Pelaksanaan - Pemeliharaan</td>
+                    <td class="px-3 py-2 font-mono text-emerald-700 border-r border-slate-200"><strong>2 - 5 - 5</strong></td>
+                    <td class="px-3 py-2 text-slate-700">Haal: "<strong>2-5-5</strong>" (Dua lima lima). Penawaran 2%, Pelaksanaan 5%, Pemeliharaan 5%. Persen dari nilai kontrak</td>
+                  </tr>
+                  <tr class="hover:bg-slate-50">
+                    <td class="px-3 py-2 font-medium text-slate-800 border-r border-slate-200">Metode Pemilihan (Tender - Seleksi - Langsung)</td>
+                    <td class="px-3 py-2 font-mono text-emerald-700 border-r border-slate-200"><strong>T - S - L</strong> → <strong>T</strong>erhitung, <strong>S</strong>eimbang, <strong>L</strong>angsung</td>
+                    <td class="px-3 py-2 text-slate-700">Tender = Persaingan terbuka (terhitung). Seleksi = Terbatas/tertentu (seimbang). Belanja Langsung = Langsung ke penyedia. E-Katalog &amp; Tender Cepat = varian Tender</td>
+                  </tr>
+                  <tr class="hover:bg-slate-50">
+                    <td class="px-3 py-2 font-medium text-slate-800 border-r border-slate-200">Swakelola I - II - III - IV</td>
+                    <td class="px-3 py-2 font-mono text-emerald-700 border-r border-slate-200"><strong>S - K - P - K</strong> (Subjek KPA/Pokja)</td>
+                    <td class="px-3 py-2 text-slate-700"><strong>I:</strong> KPA sendiri (Sederhana) → <strong>II:</strong> KPA + K3 (Kecil) → <strong>III:</strong> KPA + Pokja (Perlu teknis) → <strong>IV:</strong> KPA + Pokja + Pengawas (Kompleks). Haal: "Semakin kompleks, semakin banyak orang"</td>
+                  </tr>
+                  <tr class="hover:bg-slate-50">
+                    <td class="px-3 py-2 font-medium text-slate-800 border-r border-slate-200">Sanksi Admin: Tegur - Denda - Sementara - Blacklist</td>
+                    <td class="px-3 py-2 font-mono text-emerald-700 border-r border-slate-200"><strong>T - D - S - B</strong> → <strong>T</strong>egur, <strong>D</strong>enda, <strong>S</strong>ementara, <strong>B</strong>lacklist</td>
+                    <td class="px-3 py-2 text-slate-700">Bertingkat: Ringan → Berat. Haal: "TDS B" (Tidak Bisa). Blacklist 1-2 thn, Daftar Hitam 1-2 thn (lebih berat, lintas K/L)</td>
+                  </tr>
+                  <tr class="hover:bg-slate-50">
+                    <td class="px-3 py-2 font-medium text-slate-800 border-r border-slate-200">PPK vs KPA (Siapa yang Bertanggung Jawab?)</td>
+                    <td class="px-3 py-2 font-mono text-emerald-700 border-r border-slate-200"><strong>PPK = Pengadaan</strong>, <strong>KPA = Keuangan/Anggaran</strong></td>
+                    <td class="px-3 py-2 text-slate-700">PPK urus: RUP, HPS, Tender, Kontrak, BAST (sisi pengadaan). KPA urus: SPP, SP2D, SPM, Anggaran, Kas (sisi uang). <strong>Swakelola = KPA ganti PPK</strong></td>
+                  </tr>
+                  <tr class="hover:bg-slate-50">
+                    <td class="px-3 py-2 font-medium text-slate-800 border-r border-slate-200">PDN/UMKK Preferensi</td>
+                    <td class="px-3 py-2 font-mono text-emerald-700 border-r border-slate-200"><strong>P - D - N</strong> → <strong>P</strong>roduk, <strong>D</strong>alam, <strong>N</strong>egeri / <strong>U</strong>MK <strong>K</strong>operasi</td>
+                    <td class="px-3 py-2 text-slate-700">Preferensi 7.5% (Barang) / 5% (Jasa/Konstruksi) / 10% (Koperasi). <strong>Syarat wajib:</strong> Terdaftar, Memenuhi kriteria, Non-affiliasi. "PDN UMKK = Harus Daftar &amp; Memenuhi"</td>
+                  </tr>
+                  <tr class="hover:bg-slate-50">
+                    <td class="px-3 py-2 font-medium text-slate-800 border-r border-slate-200">Algoritma 4 Langkah (Exam Browser)</td>
+                    <td class="px-3 py-2 font-mono text-emerald-700 border-r border-slate-200"><strong>S - T - J - K</strong> → <strong>S</strong>ubjek, <strong>T</strong>ahap, <strong>J</strong>enis/Angka, <strong>K</strong>ompas</td>
+                    <td class="px-3 py-2 text-slate-700">Haal: "<strong>STJK</strong>" (Setujuk = Setuju). 1) Lingkari <strong>S</strong>ubjek (PA/PPK/Pokja/Penyedia) 2) Tentukan <strong>T</strong>ahap siklus 3) Cek <strong>J</strong>enis &amp; <strong>A</ngka 4) Gunakan <strong>K</strong>ompas Etika</td>
+                  </tr>
+                  <tr class="hover:bg-slate-50">
+                    <td class="px-3 py-2 font-medium text-slate-800 border-r border-slate-200">Kontrak: Harga Satuan - Harga Total - Penyesuaian</td>
+                    <td class="px-3 py-2 font-mono text-emerald-700 border-r border-slate-200"><strong>HS - HT - PH</strong></td>
+                    <td class="px-3 py-2 text-slate-700"><strong>HS</strong> (Harga Satuan) = volume x harga satuan. <strong>HT</strong> (Harga Total) = plafond kontrak. <strong>PH</strong> (Penyesuaian Harga) = Eskalasi/Deskalasi max 10% per tahun, max 20% total. Haal: "HS HT PH" (Hah Es Te Pe Ha)</td>
+                  </tr>
+                  <tr class="hover:bg-slate-50">
+                    <td class="px-3 py-2 font-medium text-slate-800 border-r border-slate-200">Dokumen Tender Wajib (Kelengkapan)</td>
+                    <td class="px-3 py-2 font-mono text-emerald-700 border-r border-slate-200"><strong>I - H - K - R - S</strong></td>
+                    <td class="px-3 py-2 text-slate-700"><strong>I</strong>IU (Ikatan Integritas), <strong>H</strong>PS, <strong>K</strong>ontrak (Draf), <strong>R</strong>AB/Daftar Harga, <strong>S</strong>pesifikasi Teknis. Haal: "IHKRS" (Ih Keres). Kocok urutan: HS → Spesifikasi → RAB → Kontrak → IU</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="pt-4 border-t border-slate-200 bg-purple-50/30 rounded-xl p-4 text-xs sm:text-sm space-y-2">
+            <p class="font-bold text-purple-900">💡 Tips Eksekusi di Exam Browser:</p>
+            <ul class="space-y-1 text-slate-800 ml-4 list-disc">
+              <li>Sediakan <strong>kertas kerap</strong> (disediakan panitia). Tulis: <strong>2-5-5, 10-50-200-10M-15M-100M, 100jt(JK), EETTBAA, STJK</strong> sebelum mulai.</li>
+              <li>Baca soal sambil <strong>coret opsi di kertas</strong> pakai metode STJK, jadi di layar hanya klik opsi yang tersisa.</li>
+              <li>Jika ragu 2 opsi: <strong>pilih yang pro-PDN/UMKK, pro-persaingan, pro-integritas, pro-manfaat publik</strong> (Kompas LKPP).</li>
+              <li>Waktu habis 15 menit: <strong>tebak tertutup</strong> (sudah coret 2 opsi peluang 50%), jangan kosong.</li>
+            </ul>
           </div>
         </article>
 
@@ -2209,7 +2478,8 @@
       config: {
         mode: 'simulation', // 'simulation' | 'practice'
         questionCount: 20,
-        selectedTopics: TOPICS.map(t => t.id)
+        selectedTopics: TOPICS.map(t => t.id),
+        selectedBank: 'gabungan' // 'gabungan' | 'terbaru'
       },
       session: null,
       timerInterval: null,
@@ -2229,22 +2499,50 @@
       return copy;
     }
 
-    function generateDynamicQuestions(count, selectedTopicIds) {
+    function generateDynamicQuestions(count, selectedTopicIds, selectedBank = 'gabungan') {
       const activeTopics = selectedTopicIds.length > 0 ? selectedTopicIds : TOPICS.map(t => t.id);
       const pool = QUESTION_TEMPLATES.filter(q => activeTopics.includes(q.topic));
       const fallbackPool = pool.length > 0 ? pool : QUESTION_TEMPLATES;
+
+      // Filter variants based on bank selection
+      // "terbaru" bank: prioritize variants with labels containing "Post-Test LKPP", "Post-Test", "Try Out", "Update", "Terbaru"
+      // "gabungan" bank: use all variants
+      const isTerbaruBank = selectedBank === 'terbaru';
+
+      const isTerbaruVariant = (variant) => {
+        const label = (variant.label || '').toLowerCase();
+        return label.includes('post-test lkpp') ||
+               label.includes('post-test') ||
+               label.includes('try out') ||
+               label.includes('update') ||
+               label.includes('terbaru') ||
+               label.includes('terkini');
+      };
 
       // Kumpulkan seluruh varian yang tersedia agar paket 50 & 100 soal mengambil variasi semaksimal mungkin
       const expandedPool = [];
       fallbackPool.forEach(tpl => {
         tpl.variants.forEach((v, vIdx) => {
-          expandedPool.push({ tpl, variant: v, variantIdx: vIdx });
+          if (!isTerbaruBank || isTerbaruVariant(v)) {
+            expandedPool.push({ tpl, variant: v, variantIdx: vIdx });
+          }
         });
       });
 
+      // If terbaru bank has no variants for selected topics, fall back to all variants
+      const finalPool = expandedPool.length > 0 ? expandedPool : (() => {
+        const all = [];
+        fallbackPool.forEach(tpl => {
+          tpl.variants.forEach((v, vIdx) => {
+            all.push({ tpl, variant: v, variantIdx: vIdx });
+          });
+        });
+        return all;
+      })();
+
       const selectedItems = [];
       while (selectedItems.length < count) {
-        const chunk = shuffleArray(expandedPool);
+        const chunk = shuffleArray(finalPool);
         for (const item of chunk) {
           selectedItems.push(item);
           if (selectedItems.length === count) break;
@@ -2504,6 +2802,23 @@
           : `count-btn${spanFull} py-3 px-3 rounded-xl border-2 border-slate-200 bg-white hover:border-blue-400 font-bold text-sm text-slate-800 transition`;
       });
 
+      document.querySelectorAll('.bank-btn').forEach(btn => {
+        const isSelected = btn.dataset.bank === state.config.selectedBank;
+        if (isSelected) {
+          if (btn.dataset.bank === 'gabungan') {
+            btn.className = 'bank-btn text-left p-4 rounded-2xl border-2 border-blue-600 bg-blue-50/60 transition focus:outline-none';
+          } else {
+            btn.className = 'bank-btn text-left p-4 rounded-2xl border-2 border-emerald-600 bg-emerald-50/60 transition focus:outline-none';
+          }
+        } else {
+          if (btn.dataset.bank === 'gabungan') {
+            btn.className = 'bank-btn text-left p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-blue-400 transition focus:outline-none';
+          } else {
+            btn.className = 'bank-btn text-left p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-emerald-400 transition focus:outline-none';
+          }
+        }
+      });
+
       const minutes = getSimulationMinutes(state.config.questionCount);
       const estEl = document.getElementById('estimatedDurationText');
       if (estEl) {
@@ -2527,7 +2842,7 @@
       stopTimer();
 
       const count = state.config.questionCount;
-      const questions = generateDynamicQuestions(count, state.config.selectedTopics);
+      const questions = generateDynamicQuestions(count, state.config.selectedTopics, state.config.selectedBank);
       const durationSec = getSimulationMinutes(count) * 60;
 
       state.session = {
@@ -3091,6 +3406,13 @@
       document.querySelectorAll('.count-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           state.config.questionCount = Number(btn.dataset.count);
+          syncSetupControlsUI();
+        });
+      });
+
+      document.querySelectorAll('.bank-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.config.selectedBank = btn.dataset.bank;
           syncSetupControlsUI();
         });
       });
