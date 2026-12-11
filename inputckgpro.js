@@ -1298,8 +1298,8 @@ async function autoContinueForm() {
             currentId = 'kanker_usus'; updateStatus('MENGISI TAHAP: PEMERIKSAAN LANJUTAN KANKER USUS');
             const sudahSubmit = await handleKankerUsus(data);
             if (sudahSubmit) {
-                // handleKankerUsus sudah submit sendiri, skip klikKirim
-                addCompleted('kanker_usus');
+                addCompleted('kanker_usus');        // ← LINE 1: Mark complete
+                LAST_SUBMIT = Date.now();           // ← LINE 2: Set cooldown
                 updateStatus('Menunggu sistem pindah halaman...');
                 return;
             }
