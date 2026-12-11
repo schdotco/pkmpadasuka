@@ -1299,6 +1299,7 @@ async function autoContinueForm() {
             const sudahSubmit = await handleKankerUsus(data);
             if (sudahSubmit) {
                 // handleKankerUsus sudah submit sendiri, skip klikKirim
+                addCompleted('kanker_usus');
                 updateStatus('Menunggu sistem pindah halaman...');
                 return;
             }
