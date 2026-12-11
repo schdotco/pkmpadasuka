@@ -2577,11 +2577,7 @@
           {
             isTryoutTerakhir: true,
             label: 'Try Out Terakhir — Segmen Rantai Pasok Pengadaan Bibit',
-            prompt: 'Dinas Pertanian melaksanakan pengadaan bibit tanaman melalui penyedia untuk kemudian disalurkan kepada kelompok petani. Perhatikan pihak-pihak berikut:
-I. Penyedia bibit
-II. Dinas Pertanian
-III. Petani
-Dari sudut pandang Dinas Pertanian sebagai instansi pelaksana pengadaan, pihak yang termasuk dalam segmen Rantai Pasok Hulu (Upstream) adalah...',
+            prompt: 'Dinas Pertanian melaksanakan pengadaan bibit tanaman melalui penyedia untuk kemudian disalurkan kepada kelompok petani. Perhatikan pihak-pihak berikut:\nI. Penyedia bibit\nII. Dinas Pertanian\nIII. Petani\nDari sudut pandang Dinas Pertanian sebagai instansi pelaksana pengadaan, pihak yang termasuk dalam segmen Rantai Pasok Hulu (Upstream) adalah...',
             correct: 'I',
             distractors: [
               'II',
@@ -2666,7 +2662,7 @@ Dari sudut pandang Dinas Pertanian sebagai instansi pelaksana pengadaan, pihak y
         mode: 'simulation', // 'simulation' | 'practice'
         questionCount: 20,
         selectedTopics: TOPICS.map(t => t.id),
-        selectedBank: 'gabungan' // 'gabungan' | 'terbaru'
+        selectedBank: 'gabungan' // 'gabungan' | 'terbaru' | 'tryout_terakhir'
       },
       session: null,
       timerInterval: null,
@@ -2700,10 +2696,6 @@ Dari sudut pandang Dinas Pertanian sebagai instansi pelaksana pengadaan, pihak y
             : QUESTION_TEMPLATES);
       const fallbackPool = pool.length > 0 ? pool : QUESTION_TEMPLATES;
 
-      // Filter variants based on bank selection
-      // "tryout_terakhir" bank: khusus 10 soal Try Out Terakhir
-      // "terbaru" bank: prioritize variants with labels containing "Post-Test LKPP", "Post-Test", "Try Out", "Update", "Terbaru"
-      // "gabungan" bank: use all variants
       const isTerbaruBank = selectedBank === 'terbaru';
 
       const isTryoutTerakhirVariant = (variant) => {
@@ -2722,7 +2714,6 @@ Dari sudut pandang Dinas Pertanian sebagai instansi pelaksana pengadaan, pihak y
                label.includes('terkini');
       };
 
-      // Kumpulkan seluruh varian yang tersedia agar paket 50 & 100 soal mengambil variasi semaksimal mungkin
       const expandedPool = [];
       fallbackPool.forEach(tpl => {
         tpl.variants.forEach((v, vIdx) => {
@@ -2736,7 +2727,6 @@ Dari sudut pandang Dinas Pertanian sebagai instansi pelaksana pengadaan, pihak y
         });
       });
 
-      // If terbaru bank has no variants for selected topics, fall back to all variants
       const finalPool = expandedPool.length > 0 ? expandedPool : (() => {
         const all = [];
         fallbackPool.forEach(tpl => {
