@@ -146,7 +146,6 @@ const TARGETS = [
     { id: 'periodontal', txt: 'periodontal' },
     { id: 'puma', txt: 'puma' },
     { id: 'apcs', txt: 'apcs' },
-    { id: 'kolorektal', txt: 'kolorektal' },
     { id: 'kanker_paru', txt: 'skrining kanker paru' },
     { id: 'skilas_kog', txt: 'penurunan kognitif' },
     { id: 'skilas_mob', txt: 'mobilisasi' },
