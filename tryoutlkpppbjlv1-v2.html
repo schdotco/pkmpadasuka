@@ -277,19 +277,19 @@
           <!-- 2b. Pilih Bank Soal -->
           <div class="space-y-3">
             <label class="block text-sm font-bold text-slate-800">2b. Pilih Bank Soal</label>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <button
                 type="button"
                 data-bank="gabungan"
                 id="bankGabunganBtn"
                 class="bank-btn text-left p-4 rounded-2xl border-2 border-blue-600 bg-blue-50/60 transition focus:outline-none"
               >
-                <div class="flex items-center justify-between mb-1.5">
+                <div class="flex items-center justify-between mb-1.5 gap-1">
                   <span class="font-bold text-sm text-blue-900">Bank Soal Gabungan (Lama + Terbaru)</span>
-                  <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-blue-600 text-white">Default</span>
+                  <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-blue-600 text-white shrink-0">Default</span>
                 </div>
                 <p class="text-xs text-slate-600 leading-relaxed">
-                  Menggabungkan bank soal konsep, studi kasus K/L/PD, dan Post-Test/Try Out LKPP lama maupun terbaru. Variasi soal maksimal, cocok untuk simulasi menyeluruh.
+                  Menggabungkan bank soal konsep, studi kasus K/L/PD, Post-Test/Try Out LKPP, serta soal Try Out terakhir. Variasi soal maksimal untuk simulasi menyeluruh.
                 </p>
               </button>
 
@@ -299,12 +299,27 @@
                 id="bankTerbaruBtn"
                 class="bank-btn text-left p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-emerald-400 transition focus:outline-none"
               >
-                <div class="flex items-center justify-between mb-1.5">
+                <div class="flex items-center justify-between mb-1.5 gap-1">
                   <span class="font-bold text-sm text-slate-900">Bank Soal Terbaru (Fokus Update)</span>
-                  <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-100 text-emerald-800">Fokus Baru</span>
+                  <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-100 text-emerald-800 shrink-0">Fokus Baru</span>
                 </div>
                 <p class="text-xs text-slate-600 leading-relaxed">
-                  Hanya menggunakan variasi soal terbaru (Post-Test/Try Out LKPP terupdate, studi kasus K/L/PD terkini). Cocok untuk latihan fokus pola soal terkini.
+                  Hanya menggunakan variasi soal terbaru (Post-Test/Try Out LKPP terupdate, studi kasus K/L/PD terkini, termasuk Try Out terakhir).
+                </p>
+              </button>
+
+              <button
+                type="button"
+                data-bank="tryout_terakhir"
+                id="bankTryoutTerakhirBtn"
+                class="bank-btn text-left p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-amber-400 transition focus:outline-none"
+              >
+                <div class="flex items-center justify-between mb-1.5 gap-1">
+                  <span class="font-bold text-sm text-slate-900">Bank Soal Try Out Terakhir</span>
+                  <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-amber-100 text-amber-900 shrink-0">10 Soal Khusus</span>
+                </div>
+                <p class="text-xs text-slate-600 leading-relaxed">
+                  Khusus menampilkan 10 soal dari Try Out terakhir lengkap dengan kunci jawaban terkoreksi, trik cepat, dan pembahasan detail.
                 </p>
               </button>
             </div>
@@ -654,16 +669,16 @@
       <div class="bg-gradient-to-br from-slate-900 via-slate-800 to-blue-950 text-white rounded-2xl border border-slate-700 shadow-sm p-5 sm:p-8">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
           <div class="space-y-2.5 max-w-3xl">
-            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/30 text-amber-200 text-xs font-semibold">
+            <div class="inline-flex flex-wrap items-center gap-2 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/30 text-amber-200 text-xs font-semibold">
               <span>Intisari Modul PBJP Level 1 LKPP</span>
               <span>•</span>
-              <span>Pola Pikir &amp; Matriks Aturan Kunci</span>
+              <span>Definisi, Penjelasan Kriteria &amp; Logika Jawaban</span>
             </div>
             <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-snug">
-              Menu Contekan: Mindset &amp; Peta Aturan PBJP Level 1
+              Menu Contekan: Pemahaman Jawaban, Definisi &amp; Kriteria PBJP Level 1
             </h2>
             <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-              Pola pikir utama modul LKPP bukan sekadar mencari harga termurah, melainkan mewujudkan <strong>Value for Money</strong> (kualitas, kuantitas, waktu, tempat, biaya, dan penyedia tepat), menjaga <strong>pemisahan kewenangan (Check &amp; Balance)</strong>, mengutamakan <strong>PDN &amp; UMKK</strong>, serta menempatkan kasus pada titik siklus yang tepat.
+              Disusun agar langsung tertuju pada <strong>cara menentukan jawaban yang benar</strong> berdasarkan <strong>definisi resmi</strong> dan <strong>penjelasan kriteria/syarat berlakunya</strong> (Perpres No. 16 Tahun 2018 jo. Perpres No. 12 Tahun 2021 serta Peraturan LKPP terkait): mewujudkan <em>Value for Money</em>, menjaga pemisahan wewenang, dan memprioritaskan PDN &amp; UMKK.
             </p>
           </div>
           <div class="flex flex-wrap items-center gap-2.5 shrink-0">
@@ -691,7 +706,7 @@
               <input
                 id="cheatsheetSearchInput"
                 type="text"
-                placeholder="Cari kata kunci cepat: misal '80%', 'PPK', '200 juta', 'Lumsum', 'Swakelola', 'Kahar', 'Efektif'..."
+                placeholder="Cari konsep, definisi, atau kriteria: misal '80%', 'Hulu', 'Merek', 'Sistem Nilai', 'Swakelola', '60%', '25%'..."
                 class="w-full pl-10 pr-20 py-2.5 rounded-xl bg-slate-800/90 border border-slate-600 text-white placeholder-slate-400 text-xs sm:text-sm focus:outline-none focus:border-amber-400"
               />
               <button
@@ -712,12 +727,12 @@
             <button type="button" data-cs-cat="all" class="cs-cat-btn px-3 py-1.5 rounded-lg font-bold bg-amber-400 text-slate-950 transition">Semua Materi (8 Pilar)</button>
             <button type="button" data-cs-cat="cs_prinsip" class="cs-cat-btn px-3 py-1.5 rounded-lg font-semibold bg-slate-800 text-slate-200 hover:bg-slate-700 border border-slate-700 transition">1. Prinsip &amp; Etika</button>
             <button type="button" data-cs-cat="cs_pelaku" class="cs-cat-btn px-3 py-1.5 rounded-lg font-semibold bg-slate-800 text-slate-200 hover:bg-slate-700 border border-slate-700 transition">2. Peta Pelaku</button>
-            <button type="button" data-cs-cat="cs_perencanaan" class="cs-cat-btn px-3 py-1.5 rounded-lg font-semibold bg-slate-800 text-slate-200 hover:bg-slate-700 border border-slate-700 transition">3. RUP, HPS &amp; PDN/UMKK</button>
+            <button type="button" data-cs-cat="cs_perencanaan" class="cs-cat-btn px-3 py-1.5 rounded-lg font-semibold bg-slate-800 text-slate-200 hover:bg-slate-700 border border-slate-700 transition">3. RUP, HPS, SCM &amp; PDN</button>
             <button type="button" data-cs-cat="cs_metode" class="cs-cat-btn px-3 py-1.5 rounded-lg font-semibold bg-slate-800 text-slate-200 hover:bg-slate-700 border border-slate-700 transition">4. Metode &amp; Kontrak</button>
             <button type="button" data-cs-cat="cs_swakelola" class="cs-cat-btn px-3 py-1.5 rounded-lg font-semibold bg-slate-800 text-slate-200 hover:bg-slate-700 border border-slate-700 transition">5. Swakelola I–IV</button>
             <button type="button" data-cs-cat="cs_jaminan" class="cs-cat-btn px-3 py-1.5 rounded-lg font-semibold bg-slate-800 text-slate-200 hover:bg-slate-700 border border-slate-700 transition">6. Jaminan &amp; Sanksi</button>
             <button type="button" data-cs-cat="cs_algoritma" class="cs-cat-btn px-3 py-1.5 rounded-lg font-semibold bg-slate-800 text-slate-200 hover:bg-slate-700 border border-slate-700 transition">7. Algoritma 4 Langkah</button>
-            <button type="button" data-cs-cat="cs_dinamika" class="cs-cat-btn px-3 py-1.5 rounded-lg font-semibold bg-slate-800 text-slate-200 hover:bg-slate-700 border border-slate-700 transition">8. Dinamika &amp; Trik</button>
+            <button type="button" data-cs-cat="cs_dinamika" class="cs-cat-btn px-3 py-1.5 rounded-lg font-semibold bg-slate-800 text-slate-200 hover:bg-slate-700 border border-slate-700 transition">8. Jebakan &amp; Kriteria Kunci</button>
           </div>
         </div>
       </div>
@@ -725,7 +740,7 @@
       <!-- Empty Search State -->
       <div id="cheatsheetEmptyState" class="hidden bg-white rounded-2xl border border-slate-200 p-8 text-center space-y-2">
         <p class="text-sm font-bold text-slate-800">Kata kunci tidak ditemukan pada contekan.</p>
-        <p class="text-xs text-slate-500">Coba gunakan istilah umum seperti "PPK", "HPS", "80%", "Tender", "Swakelola", atau "Kahar".</p>
+        <p class="text-xs text-slate-500">Coba gunakan istilah umum seperti "PPK", "HPS", "80%", "Tender Cepat", "Swakelola", "Merek", atau "Kahar".</p>
       </div>
 
       <!-- KONTEN CONTEKAN (8 PILAR) -->
@@ -737,55 +752,75 @@
             <div class="flex items-center gap-2.5">
               <span class="w-8 h-8 rounded-xl bg-blue-700 text-white font-extrabold text-sm flex items-center justify-center shrink-0">1</span>
               <div>
-                <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Kompas Utama: Pola Pikir &amp; 7 Prinsip PBJ (E-E-T-T-B-A-A)</h3>
-                <p class="text-xs text-slate-500">Landasan filosofis setiap jawaban studi kasus integritas &amp; pengambilan keputusan</p>
+                <h3 class="text-base sm:text-lg font-extrabold text-slate-900">7 Prinsip PBJ (E-E-T-T-B-A-A) &amp; Etika Pengadaan</h3>
+                <p class="text-xs text-slate-500">Definisi setiap prinsip, pembeda kriteria di soal kasus, serta batas etika &amp; aspek hukum</p>
               </div>
             </div>
-            <span class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-800 border border-blue-200 text-xs font-bold">Core Mindset</span>
+            <span class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-800 border border-blue-200 text-xs font-bold">Pasal 6 &amp; Pasal 7 Perpres 16/2018</span>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div class="p-4 rounded-xl border-2 border-amber-300 bg-amber-50/50 space-y-2">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-extrabold uppercase tracking-wide text-amber-900">Jebakan Klasik #1: Efisien vs. Efektif</span>
-              </div>
-              <ul class="space-y-1.5 text-xs sm:text-sm text-slate-800 leading-relaxed">
-                <li><strong>• Efisien (Fokus Input):</strong> Menggunakan dana, waktu, dan daya seminimal mungkin untuk mencapai sasaran yang ditetapkan.</li>
-                <li><strong>• Efektif (Fokus Output/Manfaat):</strong> Sesuai kebutuhan riil yang ditetapkan dan memberikan manfaat sebesar-besarnya.</li>
-                <li class="text-amber-950 font-medium bg-amber-100/80 p-2 rounded-lg text-xs">
-                  <strong>Kunci Soal:</strong> Membeli server/aplikasi berfitur mewah namun fitur utamanya menganggur tidak terpakai = melanggar prinsip <strong>EFEKTIF</strong>.
-                </li>
-              </ul>
-            </div>
+          <div class="overflow-x-auto rounded-xl border border-slate-200">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-slate-900 text-white">
+                  <th class="p-3 font-bold w-36">Prinsip PBJ</th>
+                  <th class="p-3 font-bold">Definisi Resmi (Perpres 16/2018)</th>
+                  <th class="p-3 font-bold">Kriteria &amp; Logika Menjawab Soal Kasus</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                <tr class="bg-white">
+                  <td class="p-3 font-bold text-blue-900 align-top">1. Efisien</td>
+                  <td class="p-3 text-slate-700 align-top">PBJ harus diusahakan dengan menggunakan dana dan daya yang minimum untuk mencapai kualitas dan sasaran dalam waktu yang ditetapkan, atau menggunakan dana yang telah ditetapkan untuk mencapai hasil dan sasaran dengan kualitas maksimum.</td>
+                  <td class="p-3 text-slate-800"><strong>Fokus pada INPUT (biaya, waktu, tenaga):</strong> Jika soal menyoroti pemborosan anggaran, proses berbelit yang memakan waktu/biaya tinggi padahal target sama bisa dicapai lebih hemat → prinsip <strong>Efisien</strong>.</td>
+                </tr>
+                <tr class="bg-amber-50/50">
+                  <td class="p-3 font-bold text-amber-900 align-top">2. Efektif</td>
+                  <td class="p-3 text-slate-700 align-top">PBJ harus sesuai dengan kebutuhan dan sasaran yang telah ditetapkan serta memberikan manfaat yang sebesar-besarnya.</td>
+                  <td class="p-3 text-slate-800"><strong>Fokus pada OUTPUT &amp; MANFAAT NYATA:</strong> Jika soal menyebut instansi membeli server/aplikasi/alat canggih yang fiturnya menganggur atau tidak menjawab masalah riil organisasi → melanggar prinsip <strong>Efektif</strong>.</td>
+                </tr>
+                <tr class="bg-white">
+                  <td class="p-3 font-bold text-slate-900 align-top">3. Transparan</td>
+                  <td class="p-3 text-slate-700 align-top">Semua ketentuan dan informasi mengenai PBJ bersifat jelas dan dapat diketahui secara luas oleh penyedia barang/jasa yang berminat serta oleh masyarakat pada umumnya.</td>
+                  <td class="p-3 text-slate-800"><strong>Keterbukaan aturan &amp; syarat sejak awal:</strong> Pengumuman RUP di SIRUP, syarat kualifikasi, dan bobot evaluasi diumumkan jelas. <em>Catatan:</em> Rincian evaluasi penawaran sebelum penetapan pemenang bersifat <strong>rahasia</strong> (bukan objek transparansi).</td>
+                </tr>
+                <tr class="bg-slate-50/70">
+                  <td class="p-3 font-bold text-slate-900 align-top">4. Terbuka</td>
+                  <td class="p-3 text-slate-700 align-top">PBJ dapat diikuti oleh semua penyedia barang/jasa yang memenuhi persyaratan/kriteria tertentu berdasarkan ketentuan dan prosedur yang jelas.</td>
+                  <td class="p-3 text-slate-800"><strong>Akses kepesertaan:</strong> Tidak boleh membatasi peserta secara diskriminatif (mis. syarat domisili lokal tanpa dasar aturan) bagi pelaku usaha yang memenuhi syarat.</td>
+                </tr>
+                <tr class="bg-white">
+                  <td class="p-3 font-bold text-slate-900 align-top">5. Bersaing</td>
+                  <td class="p-3 text-slate-700 align-top">PBJ harus dilakukan melalui persaingan yang sehat di antara sebanyak mungkin penyedia barang/jasa yang setara dan memenuhi persyaratan, sehingga dapat diperoleh barang/jasa yang ditawarkan secara kompetitif dan tidak ada intervensi yang mengganggu terciptanya mekanisme pasar.</td>
+                  <td class="p-3 text-slate-800"><strong>Kompetisi sehat tanpa intervensi/kolusi:</strong> Memecah paket agar tidak ditenderkan atau mengatur peserta pendamping (arisan tender) melanggar prinsip <strong>Bersaing</strong>.</td>
+                </tr>
+                <tr class="bg-slate-50/70">
+                  <td class="p-3 font-bold text-slate-900 align-top">6. Adil</td>
+                  <td class="p-3 text-slate-700 align-top">Memberikan perlakuan yang sama bagi semua calon penyedia barang/jasa dan tidak mengarah untuk memberi keuntungan kepada pihak tertentu, dengan tetap memperhatikan kepentingan nasional.</td>
+                  <td class="p-3 text-slate-800"><strong>Kesetaraan perlakuan &amp; objektivitas:</strong> Memberi waktu penjelasan/aanwijzing atau kesempatan klarifikasi yang sama, serta tidak mengunci spesifikasi ke merek tertentu tanpa alasan sah.</td>
+                </tr>
+                <tr class="bg-white">
+                  <td class="p-3 font-bold text-slate-900 align-top">7. Akuntabel</td>
+                  <td class="p-3 text-slate-700 align-top">Harus sesuai dengan aturan dan ketentuan yang terkait dengan PBJ sehingga dapat dipertanggungjawabkan.</td>
+                  <td class="p-3 text-slate-800"><strong>Kepatuhan regulasi &amp; bukti audit:</strong> Setiap keputusan (penetapan HPS, adendum kontrak, pembayaran, keadaan darurat) didukung dasar hukum dan dokumen pertanggungjawaban lengkap.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
 
-            <div class="p-4 rounded-xl border-2 border-blue-200 bg-blue-50/40 space-y-2">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-extrabold uppercase tracking-wide text-blue-900">Jebakan Klasik #2: Transparan vs. Rahasia</span>
-              </div>
-              <ul class="space-y-1.5 text-xs sm:text-sm text-slate-800 leading-relaxed">
-                <li><strong>• Transparan:</strong> Semua ketentuan, syarat, dan kriteria evaluasi jelas sejak awal bagi peserta &amp; publik.</li>
-                <li><strong>• Batas Kerahasiaan:</strong> Rincian evaluasi penawaran sebelum penetapan pemenang wajib dirahasiakan.</li>
-                <li class="text-blue-950 font-medium bg-blue-100/80 p-2 rounded-lg text-xs">
-                  <strong>Kunci Soal:</strong> Membocorkan hasil evaluasi sebelum diumumkan = pelanggaran <strong>etika kerahasiaan dokumen</strong>, bukan transparansi.
-                </li>
-              </ul>
-            </div>
-
-            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/70 space-y-1.5">
-              <div class="text-xs font-extrabold uppercase tracking-wide text-slate-800">4 Prinsip Penjaga Kompetisi &amp; Tata Kelola</div>
-              <ul class="space-y-1.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
-                <li><strong>• Terbuka:</strong> Memberi akses bagi semua penyedia yang memenuhi persyaratan.</li>
-                <li><strong>• Bersaing:</strong> Persaingan sehat antar-penyedia tanpa persekongkolan/intervensi.</li>
-                <li><strong>• Adil:</strong> Perlakuan setara &amp; kriteria objektif tanpa mengarahkan merek/pihak tertentu.</li>
-                <li><strong>• Akuntabel:</strong> Sesuai aturan sehingga dapat dipertanggungjawabkan secara fisik, administrasi, dan keuangan.</li>
-              </ul>
-            </div>
-
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
             <div class="p-4 rounded-xl border-2 border-rose-200 bg-rose-50/50 space-y-1.5">
-              <div class="text-xs font-extrabold uppercase tracking-wide text-rose-900">Garis Merah Etika PBJ (Zero Tolerance)</div>
-              <ul class="space-y-1.5 text-xs sm:text-sm text-slate-800 leading-relaxed">
-                <li><strong>• Pertentangan Kepentingan (Conflict of Interest):</strong> Jika memiliki hubungan keluarga (ipar/saudara), afiliasi, atau kepemilikan saham dengan peserta/penyedia pada paket yang dikelola → wajib menyatakan dan <strong>mengundurkan diri</strong> dari proses paket tersebut.</li>
-                <li><strong>• Larangan Gratifikasi:</strong> Dilarang menerima, menawarkan, atau menjanjikan hadiah, komisi, rabat, maupun bingkisan apa pun terkait PBJ (harus ditolak/dikembalikan &amp; dilaporkan).</li>
+              <div class="text-xs font-extrabold uppercase tracking-wide text-rose-900">Kriteria Pertentangan Kepentingan (Conflict of Interest)</div>
+              <ul class="space-y-1.5 text-slate-800 leading-relaxed">
+                <li><strong>• Definisi &amp; Kriteria:</strong> Terjadi apabila pelaku pengadaan memiliki hubungan keluarga sedarah/semenda (mis. ipar/saudara), afiliasi kepengurusan, atau kepemilikan saham/modal dengan peserta/penyedia pada paket yang sedang diproses.</li>
+                <li><strong>• Jawaban Tepat di Soal:</strong> Pelaku pengadaan (PPK/Pokja/Pejabat Pengadaan) <strong>wajib menyatakan secara terbuka dan mengundurkan diri</strong> dari proses paket tersebut (bukan tetap menilai dengan janji objektif).</li>
+              </ul>
+            </div>
+            <div class="p-4 rounded-xl border-2 border-indigo-200 bg-indigo-50/50 space-y-1.5">
+              <div class="text-xs font-extrabold uppercase tracking-wide text-indigo-900">Larangan Gratifikasi &amp; Kualifikasi Aspek Hukum</div>
+              <ul class="space-y-1.5 text-slate-800 leading-relaxed">
+                <li><strong>• Gratifikasi/Suap:</strong> Dilarang menerima, menawarkan, atau menjanjikan hadiah/imbalan/komisi apa pun terkait PBJ → wajib <strong>ditolak/dikembalikan dan dilaporkan</strong>.</li>
+                <li><strong>• Aspek Hukum Pelanggaran:</strong> Menerima hadiah/uang dari penyedia terkait kontrak = pelanggaran <strong>Hukum Pidana</strong> (tindak pidana korupsi/gratifikasi). Sengketa pelaksanaan isi perjanjian = <strong>Hukum Perdata</strong>. Cacat kewenangan/prosedur keputusan pejabat = <strong>Hukum Administrasi Negara / TUN</strong>.</li>
               </ul>
             </div>
           </div>
@@ -797,95 +832,117 @@
             <div class="flex items-center gap-2.5">
               <span class="w-8 h-8 rounded-xl bg-blue-700 text-white font-extrabold text-sm flex items-center justify-center shrink-0">2</span>
               <div>
-                <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Peta Kewenangan Pelaku Pengadaan (Check &amp; Balance)</h3>
-                <p class="text-xs text-slate-500">Pemisahan tegas antara otoritas anggaran, pemilik paket/kontrak, dan pelaksana pemilihan</p>
+                <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Peta Kewenangan Pelaku Pengadaan (Definisi &amp; Batas Tugas)</h3>
+                <p class="text-xs text-slate-500">Kunci subjek pelaku di soal untuk langsung mengeliminasi opsi yang menyalahi pembagian wewenang</p>
               </div>
             </div>
-            <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold">Prinsip: PPK Tidak Tender, Pokja Tidak Kontrak</span>
+            <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold">Prinsip: PPK Tidak Tender • Pokja Tidak Kontrak</span>
           </div>
 
           <div class="overflow-x-auto rounded-xl border border-slate-200">
             <table class="w-full text-left border-collapse text-xs sm:text-sm">
               <thead>
                 <tr class="bg-slate-900 text-white">
-                  <th class="p-3 font-bold">Pelaku Pengadaan</th>
-                  <th class="p-3 font-bold">Peran &amp; Mindset Utama</th>
-                  <th class="p-3 font-bold">Kewenangan Kunci yang Sering Diujikan</th>
+                  <th class="p-3 font-bold">Pelaku / Pejabat</th>
+                  <th class="p-3 font-bold">Definisi &amp; Kedudukan</th>
+                  <th class="p-3 font-bold">Kriteria Kewenangan Kunci (Jawaban Soal)</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-slate-200">
                 <tr class="bg-white">
-                  <td class="p-3 font-bold text-slate-900 align-top">PA / KPA</td>
-                  <td class="p-3 text-slate-600 align-top">Pemegang otoritas penggunaan anggaran K/L/PD</td>
-                  <td class="p-3 text-slate-800">Menetapkan perencanaan pengadaan, menetapkan &amp; mengumumkan <strong>RUP</strong>, menetapkan PPK &amp; Pejabat Pengadaan, serta menetapkan pemenang paket besar: Barang/Konstruksi/Jasa Lainnya <strong>&gt; Rp100 miliar</strong>; Jasa Konsultansi <strong>&gt; Rp10 miliar</strong>.</td>
+                  <td class="p-3 font-bold text-slate-900 align-top">Kepala Daerah / Menteri / Kepala Lembaga</td>
+                  <td class="p-3 text-slate-600 align-top">Pimpinan K/L/PD</td>
+                  <td class="p-3 text-slate-800">Membentuk <strong>UKPBJ secara struktural</strong> dengan nomenklatur sesuai kebutuhan dan peraturan perundang-undangan (Pasal 75 Perpres PBJP), serta menetapkan sanksi Daftar Hitam atas usulan PA/KPA.</td>
                 </tr>
                 <tr class="bg-slate-50/70">
-                  <td class="p-3 font-bold text-blue-900 align-top">PPK<br><span class="text-[11px] font-normal text-slate-500">(Pejabat Pembuat Komitmen)</span></td>
-                  <td class="p-3 text-slate-600 align-top">"Pemilik paket" &amp; pengendali kontrak dari persiapan s.d. serah terima</td>
-                  <td class="p-3 text-slate-800">Menyusun perencanaan, menetapkan <strong>Spesifikasi Teknis/KAK</strong>, menetapkan <strong>HPS</strong>, menetapkan <strong>Rancangan Kontrak</strong>, menerbitkan SPPBJ, menandatangani &amp; <strong>mengendalikan pelaksanaan kontrak</strong>, menilai kinerja penyedia.</td>
+                  <td class="p-3 font-bold text-slate-900 align-top">PA / KPA<br><span class="text-[11px] font-normal text-slate-500">(Pengguna / Kuasa Pengguna Anggaran)</span></td>
+                  <td class="p-3 text-slate-600 align-top">Pejabat pemegang kewenangan penggunaan anggaran K/L/PD (KPA menerima kuasa dari PA)</td>
+                  <td class="p-3 text-slate-800">Menetapkan perencanaan pengadaan, menetapkan &amp; mengumumkan <strong>RUP</strong>, menetapkan PPK &amp; Pejabat Pengadaan, menetapkan tipe Swakelola, serta <strong>menetapkan pemenang pemilihan</strong> untuk paket besar: Barang/Konstruksi/Jasa Lainnya <strong>&gt; Rp100 miliar</strong> dan Jasa Konsultansi <strong>&gt; Rp10 miliar</strong>.</td>
                 </tr>
                 <tr class="bg-white">
-                  <td class="p-3 font-bold text-slate-900 align-top">UKPBJ</td>
-                  <td class="p-3 text-slate-600 align-top">Pusat keunggulan pengadaan di K/L/PD</td>
-                  <td class="p-3 text-slate-800">Unit organisasi struktural penyelenggara dukungan PBJ yang menaungi Pokja Pemilihan dan Pejabat Pengadaan.</td>
+                  <td class="p-3 font-bold text-blue-900 align-top">PPK<br><span class="text-[11px] font-normal text-slate-500">(Pejabat Pembuat Komitmen)</span></td>
+                  <td class="p-3 text-slate-600 align-top">Pejabat yang diberi kewenangan oleh PA/KPA untuk mengambil keputusan dan/atau melakukan tindakan yang dapat mengakibatkan pengeluaran anggaran belanja negara/daerah</td>
+                  <td class="p-3 text-slate-800">Menyusun perencanaan pengadaan, menetapkan <strong>Spesifikasi Teknis/KAK</strong>, menetapkan <strong>HPS</strong>, menetapkan <strong>Rancangan Kontrak</strong>, menerbitkan SPPBJ, menandatangani &amp; <strong>mengendalikan pelaksanaan kontrak</strong>, menandatangani <strong>BAST</strong> (termasuk BAST Swakelola setelah BA Pemeriksaan Tim Pengawas), dan menilai kinerja penyedia.</td>
                 </tr>
                 <tr class="bg-slate-50/70">
-                  <td class="p-3 font-bold text-emerald-900 align-top">Pokja Pemilihan</td>
-                  <td class="p-3 text-slate-600 align-top">Eksekutor kompetisi terbuka di UKPBJ</td>
-                  <td class="p-3 text-slate-800">Melaksanakan persiapan &amp; pemilihan penyedia melalui <strong>Tender, Seleksi, Tender Cepat, dan Penunjukan Langsung</strong> (di atas batas nilai Pengadaan Langsung). Tugasnya selesai setelah penetapan/penunjukan pemenang sesuai alurnya.</td>
+                  <td class="p-3 font-bold text-emerald-900 align-top">Pokja Pemilihan<br><span class="text-[11px] font-normal text-slate-500">(di dalam UKPBJ)</span></td>
+                  <td class="p-3 text-slate-600 align-top">Sumber daya manusia yang ditetapkan oleh kepala UKPBJ untuk mengelola pemilihan penyedia</td>
+                  <td class="p-3 text-slate-800">Melaksanakan persiapan &amp; pemilihan penyedia melalui <strong>Tender, Seleksi, Tender Cepat, dan Penunjukan Langsung</strong> (di atas batas nilai Pengadaan Langsung), serta menetapkan pemenang untuk paket ≤ Rp100 miliar (Barang/Konstruksi/JL) atau ≤ Rp10 miliar (Jasa Konsultansi).</td>
                 </tr>
                 <tr class="bg-white">
                   <td class="p-3 font-bold text-slate-900 align-top">Pejabat Pengadaan</td>
-                  <td class="p-3 text-slate-600 align-top">Eksekutor paket bernilai kecil / rutin</td>
-                  <td class="p-3 text-slate-800">Melaksanakan <strong>Pengadaan Langsung</strong> (Barang/Konstruksi/Jasa Lainnya ≤ Rp200 juta; Konsultansi ≤ Rp100 juta), <strong>Penunjukan Langsung</strong> nilai kecil, dan <strong>E-Purchasing</strong> sesuai batas nilai ketentuan.</td>
+                  <td class="p-3 text-slate-600 align-top">Pejabat administrasi/fungsional/personel yang bertugas melaksanakan Pengadaan Langsung, Penunjukan Langsung, dan E-Purchasing</td>
+                  <td class="p-3 text-slate-800">Melaksanakan <strong>Pengadaan Langsung</strong> (Barang/Konstruksi/JL ≤ Rp200 juta; Jasa Konsultansi ≤ Rp100 juta), <strong>Penunjukan Langsung</strong> nilai kecil, dan <strong>E-Purchasing</strong> sesuai batas nilai kewenangannya.</td>
                 </tr>
               </tbody>
             </table>
           </div>
         </article>
 
-        <!-- PILAR 3: PERENCANAAN, RUP, HPS & PDN/UMKK -->
+        <!-- PILAR 3: PERENCANAAN, RUP, HPS, SCM & PDN/UMKK -->
         <article data-cs-section="cs_perencanaan" class="cs-section bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-7 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3.5">
             <div class="flex items-center gap-2.5">
               <span class="w-8 h-8 rounded-xl bg-blue-700 text-white font-extrabold text-sm flex items-center justify-center shrink-0">3</span>
               <div>
-                <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Perencanaan, RUP/SIRUP, HPS &amp; Keberpihakan PDN/UMKK</h3>
-                <p class="text-xs text-slate-500">Fondasi kualitas paket sebelum masuk ke pemilihan penyedia</p>
+                <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Perencanaan, RUP/SIRUP, HPS, Rantai Pasok &amp; PDN/UMKK</h3>
+                <p class="text-xs text-slate-500">Definisi, kriteria wajib vs pengecualian, dan proporsi angka strategis</p>
               </div>
             </div>
-            <span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-800 border border-indigo-200 text-xs font-bold">Angka Kunci: 80% HPS • TKDN 40% • UMKK 15M</span>
+            <span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-800 border border-indigo-200 text-xs font-bold">Kriteria: 80% HPS • TKDN+BMP 40% • UMKM 40% / ≤15M</span>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
             <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2">
-              <div class="font-extrabold text-slate-900">Identifikasi Kebutuhan &amp; SIRUP vs. SPSE</div>
+              <div class="font-extrabold text-slate-900">Perencanaan, RUP (SIRUP) vs Pemilihan (SPSE)</div>
               <ul class="space-y-1.5 text-slate-700 leading-relaxed">
-                <li><strong>• Identifikasi Kebutuhan:</strong> Berangkat dari tugas/fungsi dan masalah riil organisasi (cek sisa stok/aset eksisting, jangan asal salin belanja tahun lalu).</li>
-                <li><strong>• SIRUP:</strong> Aplikasi untuk mengumumkan <strong>RUP (Rencana Umum Pengadaan)</strong> secara terbuka setelah ditetapkan PA/KPA.</li>
-                <li><strong>• SPSE:</strong> Aplikasi untuk melaksanakan proses pemilihan penyedia secara elektronik.</li>
+                <li><strong>• Identifikasi Kebutuhan:</strong> Disusun berangkat dari tugas/fungsi dan masalah riil organisasi (meninjau stok/aset eksisting). Hasil identifikasi kebutuhan ini menjadi <strong>dasar utama PPK menyusun Spesifikasi Teknis/KAK</strong>.</li>
+                <li><strong>• Waktu Penyusunan Perencanaan:</strong> Sumber dana <strong>APBN</strong> disusun bersamaan dengan pembahasan <strong>RUU APBN dan Nota Keuangan</strong>; sumber dana <strong>APBD</strong> bersamaan dengan pembahasan RKA Perangkat Daerah.</li>
+                <li><strong>• SIRUP vs SPSE:</strong> <strong>SIRUP</strong> = aplikasi mengumumkan <strong>RUP</strong> secara terbuka setelah ditetapkan PA/KPA. <strong>SPSE</strong> = aplikasi melaksanakan proses pemilihan penyedia secara elektronik.</li>
               </ul>
             </div>
 
             <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2">
-              <div class="font-extrabold text-slate-900">Aturan &amp; Pengecualian HPS (Harga Perkiraan Sendiri)</div>
+              <div class="font-extrabold text-slate-900">Definisi, Fungsi &amp; Kriteria Pengecualian HPS</div>
               <ul class="space-y-1.5 text-slate-700 leading-relaxed">
-                <li><strong>• Penyusun:</strong> Ditetapkan oleh <strong>PPK</strong> secara keahlian (sudah termasuk keuntungan, overhead, dan PPN).</li>
-                <li><strong>• Fungsi:</strong> Menilai kewajaran harga penawaran, batas tertinggi penawaran sah (pada pengadaan tertentu), dan dasar hitung Jaminan Pelaksanaan jika penawaran terkoreksi <strong>&lt; 80% HPS</strong>.</li>
-                <li><strong>• Pengecualian (Tidak Wajib HPS):</strong> Pagu paling banyak <strong>Rp10 juta</strong>, <strong>E-Purchasing</strong>, dan <strong>Tender pekerjaan terintegrasi</strong>.</li>
+                <li><strong>• Definisi HPS:</strong> Perkiraan harga barang/jasa yang ditetapkan oleh <strong>PPK</strong> berdasarkan data yang dapat dipertanggungjawabkan (sudah memperhitungkan keuntungan, biaya tidak langsung/overhead, dan PPN).</li>
+                <li><strong>• Fungsi &amp; Batas:</strong> Alat menilai kewajaran harga penawaran, <strong>batas tertinggi penawaran sah</strong> pada pengadaan barang/konstruksi/jasa lainnya (hasil negosiasi tidak boleh melampaui HPS), dan dasar hitung Jaminan Pelaksanaan 5% HPS jika penawaran terkoreksi <strong>&lt; 80% HPS</strong>.</li>
+                <li><strong>• 3 Pengecualian (Tidak Wajib HPS):</strong> (1) Pagu anggaran paling banyak <strong>Rp10 juta</strong>, (2) <strong>E-Purchasing</strong>, dan (3) <strong>Tender pekerjaan terintegrasi</strong>.</li>
+              </ul>
+            </div>
+
+            <div class="p-4 rounded-xl border border-blue-200 bg-blue-50/40 space-y-2">
+              <div class="font-extrabold text-blue-950">3 Segmen Manajemen Rantai Pasok (SCM) LKPP</div>
+              <ul class="space-y-1.5 text-slate-800 leading-relaxed">
+                <li><strong>• Hanya ada 3 segmen</strong> (<em>Rantai Pasok Distribusi bukan segmen tersendiri</em>), dilihat dari sudut pandang instansi pemerintah pelaksana pengadaan:</li>
+                <li><strong>1. Hulu (Upstream):</strong> Pemasok / penyedia barang/jasa yang menyuplai kebutuhan ke instansi (contoh: penyedia bibit bagi Dinas Pertanian).</li>
+                <li><strong>2. Internal (Internal):</strong> Proses pengadaan/pengelolaan di dalam organisasi pemerintah itu sendiri (contoh: Dinas Pertanian).</li>
+                <li><strong>3. Hilir (Downstream):</strong> Distribusi keluaran hingga diterima pengguna/penerima manfaat akhir (contoh: kelompok petani penerima bibit).</li>
+              </ul>
+            </div>
+
+            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2">
+              <div class="font-extrabold text-slate-900">Kriteria Pemaketan &amp; Larangan Penyebutan Merek</div>
+              <ul class="space-y-1.5 text-slate-700 leading-relaxed">
+                <li><strong>• Pemaketan:</strong> Mengelompokkan PBJ sejenis berdasarkan karakteristik barang dan segmentasi pelaku usaha (contoh: Alkes Rp10 M dan BMHP Rp1 M dipisah menjadi <strong>2 paket</strong> karena beda segmentasi penyedia dan masing-masing ≤ Rp15 M untuk Usaha Kecil).</li>
+                <li><strong>• Penyebutan Merek (Pasal 19):</strong> Dilarang menyebut merek, <strong>KECUALI untuk 4 kriteria</strong>: (1) komponen barang/jasa, (2) suku cadang, (3) bagian dari satu sistem yang sudah ada, atau (4) barang/jasa dalam Katalog Elektronik / Toko Daring.</li>
               </ul>
             </div>
 
             <div class="md:col-span-2 p-4 rounded-xl border-2 border-emerald-200 bg-emerald-50/50 space-y-2">
-              <div class="font-extrabold text-emerald-950">Kebijakan Keberpihakan Strategis Negara (PDN &amp; UMKK)</div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-slate-800 leading-relaxed">
+              <div class="font-extrabold text-emerald-950">Kebijakan &amp; Kriteria Keberpihakan PDN, Preferensi Harga &amp; UMKK</div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-slate-800 leading-relaxed">
                 <div class="bg-white p-3 rounded-lg border border-emerald-200">
-                  <strong class="text-emerald-900 block mb-1">1. Produk Dalam Negeri (PDN / TKDN):</strong>
-                  Wajib menggunakan PDN apabila terdapat peserta yang menawarkan barang/jasa dengan nilai penjumlahan <strong>TKDN + BMP minimal 40%</strong> (dengan ketentuan TKDN barang minimal <strong>25%</strong>).
+                  <strong class="text-emerald-900 block mb-1">1. Kewajiban Produk Dalam Negeri (PDN):</strong>
+                  Wajib menggunakan PDN apabila terdapat peserta yang menawarkan barang/jasa dengan nilai penjumlahan <strong>TKDN + BMP minimal 40%</strong> (dengan syarat nilai <strong>TKDN barang minimal 25%</strong>).
                 </div>
                 <div class="bg-white p-3 rounded-lg border border-emerald-200">
-                  <strong class="text-emerald-900 block mb-1">2. Usaha Mikro, Kecil &amp; Koperasi (UMKK):</strong>
-                  Paket Barang/Pekerjaan Konstruksi/Jasa Lainnya dengan nilai pagu anggaran sampai dengan <strong>Rp15 miliar</strong> wajib dialokasikan untuk usaha kecil/koperasi (kecuali menuntut kemampuan teknis yang tidak dapat dipenuhi usaha kecil).
+                  <strong class="text-emerald-900 block mb-1">2. Preferensi Harga PDN (Pasal 67):</strong>
+                  Berlaku untuk pengadaan bernilai <strong>di atas Rp1 miliar</strong>; diberikan koefisien preferensi harga <strong>paling tinggi 25%</strong> bagi barang/jasa dengan <strong>TKDN paling sedikit 25%</strong>.
+                </div>
+                <div class="bg-white p-3 rounded-lg border border-emerald-200">
+                  <strong class="text-emerald-900 block mb-1">3. Keberpihakan UMKK &amp; Koperasi:</strong>
+                  Wajib mengalokasikan <strong>paling sedikit 40%</strong> nilai anggaran belanja barang/jasa untuk produk usaha kecil/koperasi, serta paket Barang/Konstruksi/JL <strong>sampai dengan Rp15 miliar</strong> wajib diperuntukkan bagi usaha kecil/koperasi (kecuali menuntut kompetensi teknis khusus).
                 </div>
               </div>
             </div>
@@ -898,29 +955,29 @@
             <div class="flex items-center gap-2.5">
               <span class="w-8 h-8 rounded-xl bg-blue-700 text-white font-extrabold text-sm flex items-center justify-center shrink-0">4</span>
               <div>
-                <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Matriks Jenis PBJ, Metode Pemilihan &amp; Bentuk Kontrak</h3>
-                <p class="text-xs text-slate-500">Hafalan wajib batas angka Rupiah &amp; perbedaan jenis kontrak</p>
+                <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Jenis PBJ, Metode Pemilihan, Evaluasi &amp; Bentuk/Jenis Kontrak</h3>
+                <p class="text-xs text-slate-500">Definisi pembeda, batas nilai Rupiah, serta kriteria pemilihan metode dan jenis kontrak</p>
               </div>
             </div>
-            <span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-xs font-bold">Batas Sakti: 10jt • 50jt • 100jt • 200jt</span>
+            <span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-xs font-bold">Batas Nilai: 10jt • 50jt • 100jt • 200jt</span>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
             <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50">
               <div class="font-extrabold text-slate-900 mb-1">1. Barang</div>
-              <p class="text-slate-600 leading-relaxed">Benda berwujud maupun tidak berwujud (ATK, laptop, alkes, kendaraan, lisensi software siap pakai).</p>
+              <p class="text-slate-600 leading-relaxed">Setiap benda baik berwujud maupun tidak berwujud, bergerak maupun tidak bergerak (ATK, laptop, kapal, alkes, kendaraan, lisensi software).</p>
             </div>
             <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50">
               <div class="font-extrabold text-slate-900 mb-1">2. Pekerjaan Konstruksi</div>
-              <p class="text-slate-600 leading-relaxed">Pembangunan, pengoperasian, pemeliharaan, pembongkaran, dan pembangunan kembali bangunan.</p>
+              <p class="text-slate-600 leading-relaxed">Keseluruhan atau sebagian kegiatan yang meliputi pembangunan, pengoperasian, pemeliharaan, pembongkaran, dan pembangunan kembali suatu bangunan.</p>
             </div>
             <div class="p-3.5 rounded-xl border-2 border-blue-200 bg-blue-50/50">
               <div class="font-extrabold text-blue-900 mb-1">3. Jasa Konsultansi (Olah Pikir)</div>
-              <p class="text-slate-700 leading-relaxed">Keahlian profesional berbasis <strong>olah pikir</strong>: desain arsitektur/DED, pengawasan konstruksi, kajian studi kelayakan, naskah akademik.</p>
+              <p class="text-slate-700 leading-relaxed">Jasa layanan profesional berbasis keahlian dan <strong>olah pikir</strong> (perencanaan/DED, pengawasan konstruksi, studi kelayakan, naskah akademik). Komposisi biaya: <strong>Personel ≥ 60% : Non-Personel ≤ 40%</strong>.</p>
             </div>
             <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50">
               <div class="font-extrabold text-slate-900 mb-1">4. Jasa Lainnya</div>
-              <p class="text-slate-600 leading-relaxed">Non-konsultansi / keterampilan &amp; peralatan: katering, satpam, cleaning service, sewa kendaraan/event, percetakan.</p>
+              <p class="text-slate-600 leading-relaxed">Jasa non-konsultansi atau jasa yang membutuhkan peralatan/metodologi khusus &amp; keterampilan (katering/makan minum rapat, satpam, cleaning service, sewa event, percetakan).</p>
             </div>
           </div>
 
@@ -929,22 +986,22 @@
               <thead>
                 <tr class="bg-slate-900 text-white">
                   <th class="p-3 font-bold">Kategori Pengadaan</th>
-                  <th class="p-3 font-bold">Batas Nilai / Kondisi</th>
-                  <th class="p-3 font-bold">Metode Pemilihan</th>
+                  <th class="p-3 font-bold">Kriteria Nilai / Kondisi</th>
+                  <th class="p-3 font-bold">Metode Pemilihan &amp; Ciri Kunci</th>
                   <th class="p-3 font-bold">Bentuk Kontrak</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-slate-200">
                 <tr class="bg-emerald-50/40">
-                  <td class="p-3 font-bold text-emerald-950">Semua Jenis (Ada di Katalog)</td>
-                  <td class="p-3 text-slate-700">Tersedia di Katalog Elektronik / Toko Daring</td>
-                  <td class="p-3 font-bold text-emerald-800">E-Purchasing (Prioritas)</td>
+                  <td class="p-3 font-bold text-emerald-950">Semua Jenis (Produk Katalog)</td>
+                  <td class="p-3 text-slate-700">Tersedia di Katalog Elektronik / Toko Daring (<strong>tanpa batas atas nilai</strong>)</td>
+                  <td class="p-3 font-bold text-emerald-800">E-Purchasing (Prioritas utama)</td>
                   <td class="p-3 font-semibold text-slate-900">Surat Pesanan</td>
                 </tr>
                 <tr class="bg-white">
                   <td class="p-3 font-semibold text-slate-900">Barang / Konstruksi / Jasa Lainnya</td>
                   <td class="p-3 text-slate-700">Paling banyak <strong>Rp10 juta</strong></td>
-                  <td class="p-3 text-slate-800">Pengadaan Langsung</td>
+                  <td class="p-3 text-slate-800">Pengadaan Langsung (tidak wajib HPS)</td>
                   <td class="p-3 font-semibold text-slate-900">Bukti Pembelian / Pembayaran</td>
                 </tr>
                 <tr class="bg-slate-50/70">
@@ -956,13 +1013,13 @@
                 <tr class="bg-white">
                   <td class="p-3 font-semibold text-slate-900">Barang / Konstruksi / Jasa Lainnya</td>
                   <td class="p-3 text-slate-700">Di atas Rp50 juta s.d. <strong>Rp200 juta</strong></td>
-                  <td class="p-3 font-bold text-blue-800">Pengadaan Langsung</td>
+                  <td class="p-3 font-bold text-blue-800">Pengadaan Langsung (ada negosiasi)</td>
                   <td class="p-3 font-semibold text-slate-900">SPK (Surat Perintah Kerja)</td>
                 </tr>
                 <tr class="bg-slate-50/70">
                   <td class="p-3 font-semibold text-slate-900">Barang / Konstruksi / Jasa Lainnya</td>
                   <td class="p-3 text-slate-700">Di atas <strong>Rp200 juta</strong></td>
-                  <td class="p-3 font-bold text-blue-800">Tender / Tender Cepat</td>
+                  <td class="p-3 text-slate-800"><strong class="text-blue-800">Tender</strong> atau <strong class="text-blue-800">Tender Cepat</strong> (jika spek &amp; volume rinci + pelaku usaha terkualifikasi di SIKAP; <em>tanpa negosiasi</em>)</td>
                   <td class="p-3 font-semibold text-slate-900">Surat Perjanjian</td>
                 </tr>
                 <tr class="bg-white">
@@ -974,12 +1031,12 @@
                 <tr class="bg-slate-50/70">
                   <td class="p-3 font-semibold text-indigo-900">Jasa Konsultansi</td>
                   <td class="p-3 text-slate-700">Di atas <strong>Rp100 juta</strong></td>
-                  <td class="p-3 font-bold text-indigo-800">Seleksi</td>
+                  <td class="p-3 text-slate-800"><strong class="text-indigo-800">Seleksi</strong> (klarifikasi &amp; negosiasi teknis/biaya dengan Direktur penyedia untuk meyakinkan kejelasan substansi teknis, metode, dan biaya)</td>
                   <td class="p-3 font-semibold text-slate-900">Surat Perjanjian</td>
                 </tr>
                 <tr class="bg-white">
                   <td class="p-3 font-semibold text-amber-900">Keadaan Tertentu (Semua Jenis)</td>
-                  <td class="p-3 text-slate-700">Darurat bencana, rahasia negara, hak paten/tunggal, lanjutan tak terpisahkan</td>
+                  <td class="p-3 text-slate-700">Penanganan darurat bencana, rahasia negara, hak paten/penyedia tunggal, pekerjaan lanjutan tak terpisahkan</td>
                   <td class="p-3 font-bold text-amber-800">Penunjukan Langsung</td>
                   <td class="p-3 text-slate-800">Menyesuaikan nilai paket</td>
                 </tr>
@@ -987,13 +1044,18 @@
             </table>
           </div>
 
-          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/80 space-y-2 text-xs sm:text-sm">
-            <div class="font-extrabold text-slate-900">Perbedaan Jenis Kontrak Berdasarkan Cara Pembayaran &amp; Lingkup:</div>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-slate-700">
-              <div><strong>• Kontrak Lumsum:</strong> Ruang lingkup &amp; jumlah harga <strong>pasti dan tetap</strong> dalam batas waktu tertentu; risiko biaya pada penyedia; bayar berbasis tahapan produk/output.</div>
-              <div><strong>• Kontrak Harga Satuan:</strong> Harga satuan <strong>tetap per item</strong>, namun <strong>volume masih perkiraan</strong>; bayar sesuai hasil pengukuran bersama realisasi volume di lapangan.</div>
-              <div><strong>• Gabungan Lumsum &amp; Harga Satuan:</strong> Sebagian item pasti (lumsum), sebagian item volumenya perkiraan (harga satuan) dalam 1 kontrak.</div>
-              <div><strong>• Kontrak Payung &amp; Waktu Penugasan:</strong> <em>Payung</em> = harga satuan untuk kebutuhan berulang yang volume/waktunya belum pasti. <em>Waktu Penugasan</em> = khusus Jasa Konsultansi dibayar berdasar waktu kehadiran tenaga ahli.</div>
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/80 space-y-2.5 text-xs sm:text-sm">
+            <div class="font-extrabold text-slate-900">Definisi &amp; Kriteria Jenis Kontrak, Evaluasi Terintegrasi, serta Syarat Sah Perjanjian:</div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-slate-700 leading-relaxed">
+              <div><strong>• Kontrak Lumsum:</strong> Ruang lingkup dan jumlah harga <strong>pasti dan tetap</strong> dalam batas waktu tertentu; risiko biaya ditanggung penyedia; pembayaran berbasis tahapan produk/keluaran (output).</div>
+              <div><strong>• Kontrak Harga Satuan:</strong> Harga satuan <strong>tetap per item</strong> pekerjaan, sedangkan <strong>volume masih bersifat perkiraan</strong>; pembayaran didasarkan pada hasil pengukuran bersama realisasi volume di lapangan.</div>
+              <div><strong>• Gabungan Lumsum &amp; Harga Satuan:</strong> Sebagian lingkup pasti tetap (lumsum) dan sebagian lain volumenya perkiraan (harga satuan) dalam satu kontrak.</div>
+              <div><strong>• Kontrak Putar Kunci (Turnkey):</strong> Pembangunan proyek hingga siap dioperasikan secara keseluruhan dengan jumlah harga pasti tetap sampai seluruh pekerjaan selesai.</div>
+              <div><strong>• Kontrak Payung &amp; Waktu Penugasan:</strong> <em>Kontrak Payung</em> = kontrak harga satuan untuk barang/jasa berulang yang volume/waktunya belum pasti. <em>Waktu Penugasan</em> = khusus Jasa Konsultansi yang pembayarannya berdasarkan waktu kehadiran tenaga ahli.</div>
+              <div><strong>• Evaluasi Pekerjaan Terintegrasi (Design &amp; Build):</strong> Menggunakan metode evaluasi <strong>Sistem Nilai</strong> dengan bobot <strong>Teknis 60%–70% dan Harga 30%–40%</strong> (contoh: Teknis 60% dan Harga 40%).</div>
+              <div class="md:col-span-2 bg-white p-3 rounded-lg border border-slate-200">
+                <strong>• 4 Syarat Sah Perjanjian (Pasal 1320 KUHPerdata) &amp; Serah Terima:</strong> (1) Sepakat mereka yang mengikatkan diri, (2) <strong>Kecakapan</strong> membuat suatu perikatan, (3) Suatu hal tertentu, dan (4) Suatu sebab yang halal. Saat serah terima, jika hasil pemeriksaan/pengujian barang tidak sesuai kontrak, PPK <strong>menolak BAST dan meminta penyedia memperbaiki/mengganti</strong>.
+              </div>
             </div>
           </div>
         </article>
@@ -1004,8 +1066,8 @@
             <div class="flex items-center gap-2.5">
               <span class="w-8 h-8 rounded-xl bg-blue-700 text-white font-extrabold text-sm flex items-center justify-center shrink-0">5</span>
               <div>
-                <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Swakelola (Tipe I – IV) &amp; 3 Tim Penyelenggara</h3>
-                <p class="text-xs text-slate-500">Cocokkan siapa pemilik anggaran dengan siapa eksekutor pelaksananya</p>
+                <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Swakelola (Tipe I – IV): Definisi Pelaksana, Tim &amp; Perbedaan Sanksi</h3>
+                <p class="text-xs text-slate-500">Cara memperoleh barang/jasa yang dikerjakan sendiri oleh K/L/PD, instansi lain, Ormas, atau Kelompok Masyarakat</p>
               </div>
             </div>
             <span class="px-2.5 py-1 rounded-lg bg-purple-50 text-purple-800 border border-purple-200 text-xs font-bold">Sendiri • K/L/PD Lain • Ormas • Pokmas</span>
@@ -1013,28 +1075,28 @@
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs sm:text-sm">
             <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-1">
-              <div class="font-extrabold text-blue-900">Swakelola Tipe I</div>
-              <p class="text-slate-700 leading-relaxed">Direncanakan, dilaksanakan, dan diawasi oleh <strong>K/L/PD penanggung jawab anggaran sendiri</strong> (contoh: diklat internal memakai narasumber &amp; fasilitas milik instansi sendiri).</p>
+              <div class="font-extrabold text-blue-900">Swakelola Tipe I (Oleh Instansi Sendiri)</div>
+              <p class="text-slate-700 leading-relaxed"><strong>Kriteria:</strong> Direncanakan, dilaksanakan, dan diawasi oleh <strong>K/L/PD penanggung jawab anggaran sendiri</strong> (contoh: diklat internal memakai narasumber dan fasilitas milik sendiri). Pelanggaran ASN pelaksana dikenai <strong>sanksi disiplin ASN</strong>.</p>
             </div>
             <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-1">
-              <div class="font-extrabold text-blue-900">Swakelola Tipe II</div>
-              <p class="text-slate-700 leading-relaxed">Direncanakan &amp; diawasi K/L/PD penanggung jawab anggaran, tetapi <strong>dilaksanakan oleh K/L/PD lain</strong> pelaksana swakelola (contoh: Pemda bekerja sama dengan Perguruan Tinggi Negeri / BPKP).</p>
+              <div class="font-extrabold text-blue-900">Swakelola Tipe II (Oleh K/L/PD Lain)</div>
+              <p class="text-slate-700 leading-relaxed"><strong>Kriteria:</strong> Direncanakan dan diawasi oleh K/L/PD penanggung jawab anggaran, tetapi <strong>dilaksanakan oleh K/L/PD lain</strong> pelaksana swakelola (contoh: Pemda bekerja sama dengan Perguruan Tinggi Negeri / BPKP).</p>
             </div>
             <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-1">
-              <div class="font-extrabold text-blue-900">Swakelola Tipe III</div>
-              <p class="text-slate-700 leading-relaxed">Direncanakan &amp; diawasi K/L/PD penanggung jawab anggaran, dan <strong>dilaksanakan oleh Organisasi Kemasyarakatan (Ormas)</strong> berbadan hukum yang memenuhi syarat.</p>
+              <div class="font-extrabold text-blue-900">Swakelola Tipe III (Oleh Ormas)</div>
+              <p class="text-slate-700 leading-relaxed"><strong>Kriteria:</strong> Direncanakan dan diawasi oleh K/L/PD penanggung jawab anggaran, dan <strong>dilaksanakan oleh Organisasi Kemasyarakatan (Ormas)</strong> berbadan hukum yang memenuhi syarat.</p>
             </div>
             <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-1">
-              <div class="font-extrabold text-blue-900">Swakelola Tipe IV</div>
-              <p class="text-slate-700 leading-relaxed">Direncanakan oleh K/L/PD penanggung jawab anggaran (dapat dari usulan warga), serta <strong>dilaksanakan dan diawasi oleh Kelompok Masyarakat (Pokmas)</strong> setempat.</p>
+              <div class="font-extrabold text-blue-900">Swakelola Tipe IV (Oleh Kelompok Masyarakat)</div>
+              <p class="text-slate-700 leading-relaxed"><strong>Kriteria:</strong> Direncanakan oleh K/L/PD penanggung jawab anggaran (dapat berdasarkan usulan warga), serta <strong>dilaksanakan dan diawasi oleh Kelompok Masyarakat (Pokmas)</strong> setempat. Sanksi mengikuti <strong>ketentuan dalam Kontrak Swakelola</strong>.</p>
             </div>
           </div>
 
-          <div class="p-4 rounded-xl bg-blue-50/70 border border-blue-200 text-xs sm:text-sm text-slate-800">
-            <strong class="text-blue-950 block mb-1">3 Tim Penyelenggara Swakelola:</strong>
-            <span class="block">1. <strong>Tim Persiapan:</strong> Menyusun sasaran, rencana kegiatan, jadwal pelaksanaan, dan RAB (serta mereviu proposal pada Tipe II–IV).</span>
-            <span class="block">2. <strong>Tim Pelaksana:</strong> Melaksanakan, mencatat, mengevaluasi, dan melaporkan kemajuan fisik serta penyerapan anggaran.</span>
-            <span class="block">3. <strong>Tim Pengawas:</strong> Mengawasi persiapan dan pelaksanaan fisik maupun administrasi/keuangan swakelola.</span>
+          <div class="p-4 rounded-xl bg-blue-50/70 border border-blue-200 text-xs sm:text-sm text-slate-800 space-y-1.5">
+            <strong class="text-blue-950 block">Peran 3 Tim Penyelenggara &amp; Alur Serah Terima Swakelola:</strong>
+            <span class="block">1. <strong>Tim Persiapan:</strong> Menyusun sasaran, rencana kegiatan, jadwal, dan RAB. Pada Tipe II, III, dan IV, Tim Persiapan bertugas melakukan <strong>reviu atas Proposal Tim Pelaksana</strong> agar selaras dengan KAK dan anggaran DIPA/DPA.</span>
+            <span class="block">2. <strong>Tim Pelaksana:</strong> Melaksanakan pekerjaan, mencatat, mengevaluasi, dan melaporkan kemajuan fisik serta penyerapan anggaran.</span>
+            <span class="block">3. <strong>Tim Pengawas &amp; Alur BAST:</strong> Tim Pengawas mengawasi fisik maupun administrasi/keuangan, lalu membuat <strong>Berita Acara Pemeriksaan oleh Tim Pengawas</strong> sebagai dasar sebelum <strong>PPK</strong> menerima hasil pekerjaan dan menandatangani BAST.</span>
           </div>
         </article>
 
@@ -1044,11 +1106,11 @@
             <div class="flex items-center gap-2.5">
               <span class="w-8 h-8 rounded-xl bg-blue-700 text-white font-extrabold text-sm flex items-center justify-center shrink-0">6</span>
               <div>
-                <h3 class="text-base sm:text-lg font-extrabold text-slate-900">5 Jenis Jaminan, Wanprestasi vs. Keadaan Kahar &amp; Sanksi</h3>
-                <p class="text-xs text-slate-500">Perlindungan risiko keuangan negara &amp; penegakan disiplin kontrak</p>
+                <h3 class="text-base sm:text-lg font-extrabold text-slate-900">5 Jenis Jaminan, Penyesuaian Harga, Wanprestasi &amp; Sanksi</h3>
+                <p class="text-xs text-slate-500">Definisi jaminan, rumus syarat nilai, dan pembeda kelalaian penyedia vs keadaan kahar</p>
               </div>
             </div>
-            <span class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-800 border border-rose-200 text-xs font-bold">Denda 1‰/hari • Blacklist 1–2 Tahun</span>
+            <span class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-800 border border-rose-200 text-xs font-bold">Denda 1‰/hari • Daftar Hitam 1–2 Tahun</span>
           </div>
 
           <div class="overflow-x-auto rounded-xl border border-slate-200">
@@ -1057,34 +1119,34 @@
                 <tr class="bg-slate-900 text-white">
                   <th class="p-3 font-bold">Jenis Jaminan</th>
                   <th class="p-3 font-bold">Besaran Nilai</th>
-                  <th class="p-3 font-bold">Ketentuan &amp; Jebakan Ujian</th>
+                  <th class="p-3 font-bold">Penjelasan Kriteria &amp; Pengecualian (Kunci Ujian)</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-slate-200">
                 <tr class="bg-white">
                   <td class="p-3 font-bold text-slate-900">1. Jaminan Penawaran</td>
                   <td class="p-3 font-semibold text-blue-800">1% – 3% dari total HPS</td>
-                  <td class="p-3 text-slate-700">Hanya untuk <strong>Pekerjaan Konstruksi</strong> dengan nilai total HPS <strong>di atas Rp10 miliar</strong>.</td>
+                  <td class="p-3 text-slate-700"><strong>Kriteria Khusus:</strong> Hanya dipersyaratkan pada tender <strong>Pekerjaan Konstruksi</strong> dengan nilai total HPS <strong>di atas Rp10 miliar</strong>.</td>
                 </tr>
                 <tr class="bg-slate-50/70">
                   <td class="p-3 font-bold text-slate-900">2. Jaminan Sanggah Banding</td>
                   <td class="p-3 font-semibold text-blue-800">1% dari total HPS</td>
-                  <td class="p-3 text-slate-700">Hanya berlaku pada pemilihan <strong>Pekerjaan Konstruksi</strong>.</td>
+                  <td class="p-3 text-slate-700"><strong>Kriteria Khusus:</strong> Hanya berlaku apabila peserta mengajukan sanggah banding pada pemilihan <strong>Pekerjaan Konstruksi</strong>.</td>
                 </tr>
                 <tr class="bg-amber-50/60">
                   <td class="p-3 font-bold text-amber-950">3. Jaminan Pelaksanaan</td>
                   <td class="p-3 font-extrabold text-amber-900">5% (Kontrak atau HPS)</td>
-                  <td class="p-3 text-slate-800">Wajib untuk Barang/Konstruksi/Jasa Lainnya <strong>&gt; Rp200 juta</strong> (tidak untuk Konsultansi/E-Purchasing/Pengadaan Langsung).<br><strong>Jebakan:</strong> Jika penawaran terkoreksi ≥ 80% HPS → <strong>5% nilai kontrak</strong>; jika <strong>&lt; 80% HPS → 5% total HPS</strong>!</td>
+                  <td class="p-3 text-slate-800">Wajib untuk Barang/Konstruksi/Jasa Lainnya <strong>&gt; Rp200 juta</strong> (dikecualikan untuk Jasa Konsultansi, E-Purchasing, dan Pengadaan Langsung).<br><strong>Kriteria Penentuan Dasar 5%:</strong> Jika penawaran terkoreksi <strong>≥ 80% HPS → 5% dari nilai kontrak</strong>; jika penawaran terkoreksi <strong>&lt; 80% HPS → 5% dari total HPS</strong>!</td>
                 </tr>
                 <tr class="bg-white">
                   <td class="p-3 font-bold text-slate-900">4. Jaminan Uang Muka</td>
                   <td class="p-3 font-semibold text-blue-800">Minimal = nilai uang muka</td>
-                  <td class="p-3 text-slate-700">Wajib jika mengambil uang muka (maks. 30% usaha kecil, 20% non-kecil/konsultansi, 15% tahun jamak).</td>
+                  <td class="p-3 text-slate-700">Wajib jika penyedia mengambil uang muka (batas maksimal uang muka: <strong>30%</strong> untuk Usaha Kecil, <strong>20%</strong> untuk Non-Kecil &amp; Jasa Konsultansi, <strong>15%</strong> untuk Kontrak Tahun Jamak).</td>
                 </tr>
                 <tr class="bg-slate-50/70">
                   <td class="p-3 font-bold text-slate-900">5. Jaminan Pemeliharaan</td>
                   <td class="p-3 font-semibold text-blue-800">5% dari nilai kontrak</td>
-                  <td class="p-3 text-slate-700">Untuk Konstruksi/Jasa Lainnya yang butuh masa pemeliharaan, jika penyedia memilih mencairkan retensi 5%.</td>
+                  <td class="p-3 text-slate-700">Diberlakukan pada Pekerjaan Konstruksi / Jasa Lainnya yang membutuhkan masa pemeliharaan, apabila penyedia memilih mencairkan uang retensi 5%.</td>
                 </tr>
               </tbody>
             </table>
@@ -1092,16 +1154,16 @@
 
           <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5 text-xs sm:text-sm">
             <div class="p-4 rounded-xl border border-rose-200 bg-rose-50/50 space-y-1">
-              <div class="font-extrabold text-rose-900">Wanprestasi (Kelalaian Penyedia)</div>
-              <p class="text-slate-700 leading-relaxed">Terlambat karena kesalahan sendiri → kena <strong>denda keterlambatan 1‰ (1 per mil) per hari</strong> dari nilai kontrak/bagian kontrak terlambat, pencairan jaminan, hingga pemutusan kontrak sepihak oleh PPK.</p>
+              <div class="font-extrabold text-rose-900">Wanprestasi &amp; Denda Keterlambatan</div>
+              <p class="text-slate-700 leading-relaxed"><strong>Definisi:</strong> Cidera janji / tidak dipenuhinya kewajiban kontrak akibat kelalaian penyedia. Dikenai <strong>denda keterlambatan 1‰ (1 per mil) per hari</strong> dari nilai kontrak atau nilai bagian kontrak yang terlambat, pencairan jaminan, hingga pemutusan kontrak sepihak oleh PPK.</p>
             </div>
             <div class="p-4 rounded-xl border border-emerald-200 bg-emerald-50/50 space-y-1">
               <div class="font-extrabold text-emerald-900">Keadaan Kahar (Force Majeure)</div>
-              <p class="text-slate-700 leading-relaxed">Kejadian di luar kehendak para pihak (bencana alam, wabah, kerusuhan) → <strong>bukan wanprestasi</strong>. Kontrak dapat dihentikan atau diperpanjang waktunya tanpa denda keterlambatan.</p>
+              <p class="text-slate-700 leading-relaxed"><strong>Definisi:</strong> Kejadian di luar kehendak para pihak dan tidak dapat diperkirakan sebelumnya (bencana alam, wabah, perang/kerusuhan) → <strong>bukan wanprestasi</strong>. Kontrak dapat dihentikan atau diperpanjang waktunya tanpa denda.</p>
             </div>
             <div class="p-4 rounded-xl border border-slate-300 bg-slate-100/80 space-y-1">
-              <div class="font-extrabold text-slate-900">Daftar Hitam (Blacklist)</div>
-              <p class="text-slate-700 leading-relaxed">Sanksi larangan ikut PBJ di seluruh K/L/PD selama <strong>1 tahun</strong> atau <strong>2 tahun</strong> (misalnya pemalsuan dokumen, KKN/persekongkolan, mundur setelah menang tanpa alasan sah, atau wanprestasi putus kontrak).</p>
+              <div class="font-extrabold text-slate-900">Daftar Hitam (Blacklist) &amp; Penyesuaian Harga</div>
+              <p class="text-slate-700 leading-relaxed"><strong>Daftar Hitam:</strong> Sanksi larangan ikut PBJ di seluruh K/L/PD selama <strong>1 tahun</strong> (mundur/wanprestasi putus kontrak) atau <strong>2 tahun</strong> (pemalsuan dokumen / KKN).<br><strong>Penyesuaian Harga:</strong> Berlaku pada Kontrak Tahun Jamak (Harga Satuan/Waktu Penugasan) <strong>&gt; 18 bulan</strong>, mulai <strong>bulan ke-13</strong>.</p>
             </div>
           </div>
         </article>
@@ -1113,7 +1175,7 @@
               <span class="w-8 h-8 rounded-xl bg-emerald-600 text-white font-extrabold text-sm flex items-center justify-center shrink-0">7</span>
               <div>
                 <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Algoritma 4 Langkah Saat Membaca Soal Exam Browser</h3>
-                <p class="text-xs text-slate-500">Prosedur taktis mengeliminasi opsi jebakan dalam hitungan detik</p>
+                <p class="text-xs text-slate-500">Prosedur sistematis mencocokkan ciri kasus dengan definisi dan kriteria aturan</p>
               </div>
             </div>
             <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-900 text-xs font-bold">Checklist Eksekusi Soal</span>
@@ -1122,28 +1184,28 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 text-xs sm:text-sm">
             <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
               <span class="inline-block px-2 py-0.5 rounded bg-blue-700 text-white font-bold text-xs">Langkah 1</span>
-              <div class="font-extrabold text-slate-900">Kunci Subjeknya</div>
-              <p class="text-slate-600 leading-relaxed">Lingkari aktor di soal (<strong>PA/KPA, PPK, Pokja, Pejabat Pengadaan, Penyedia</strong>). Coret opsi yang memberi tugas lintas wewenang.</p>
+              <div class="font-extrabold text-slate-900">Kunci Subjek &amp; Sudut Pandang</div>
+              <p class="text-slate-600 leading-relaxed">Identifikasi pelaku di soal (<strong>Kepala Daerah, PA/KPA, PPK, Pokja, Pejabat Pengadaan, Tim Pengawas</strong>). Coret opsi yang menyalahi batas wewenangnya.</p>
             </div>
             <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
               <span class="inline-block px-2 py-0.5 rounded bg-blue-700 text-white font-bold text-xs">Langkah 2</span>
-              <div class="font-extrabold text-slate-900">Kunci Titik Siklusnya</div>
-              <p class="text-slate-600 leading-relaxed">Tentukan posisi kasus: <strong>Perencanaan, Persiapan, Pemilihan, Pelaksanaan Kontrak</strong>, atau <strong>Swakelola</strong>.</p>
+              <div class="font-extrabold text-slate-900">Tentukan Tahapan &amp; Cara</div>
+              <p class="text-slate-600 leading-relaxed">Bedakan jalur <strong>Penyedia</strong> vs <strong>Swakelola (I–IV)</strong>, lalu kunci tahapannya: <strong>Perencanaan → Persiapan → Pemilihan → Kontrak → Serah Terima</strong>.</p>
             </div>
             <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
               <span class="inline-block px-2 py-0.5 rounded bg-blue-700 text-white font-bold text-xs">Langkah 3</span>
-              <div class="font-extrabold text-slate-900">Cek Jenis &amp; Angka Sakti</div>
-              <p class="text-slate-600 leading-relaxed">Pisahkan <strong>Jasa Konsultansi</strong> (Rp100jt) vs <strong>Barang/Konstruksi/Jasa Lainnya</strong> (10jt, 50jt, 200jt, 10M, 15M, 100M).</p>
+              <div class="font-extrabold text-slate-900">Cek Jenis &amp; Kriteria Angka</div>
+              <p class="text-slate-600 leading-relaxed">Pisahkan <strong>Jasa Konsultansi</strong> (100jt, 10M, 60%:40%) vs <strong>Barang/Konstruksi/JL</strong> (10jt, 50jt, 200jt, 10M, 15M, 100M) serta syarat 80% HPS.</p>
             </div>
             <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
               <span class="inline-block px-2 py-0.5 rounded bg-emerald-600 text-white font-bold text-xs">Langkah 4</span>
-              <div class="font-extrabold text-slate-900">Gunakan Kompas LKPP</div>
-              <p class="text-slate-600 leading-relaxed">Jika dua opsi terasa benar, pilih yang paling mencerminkan <strong>integritas/etika, persaingan sehat, PDN/UMKK, dan manfaat publik</strong>.</p>
+              <div class="font-extrabold text-slate-900">Uji Negasi &amp; Kompas LKPP</div>
+              <p class="text-slate-600 leading-relaxed">Perhatikan kata <strong>TIDAK / BUKAN / KECUALI</strong>. Jika dua opsi tampak benar, pilih yang paling sesuai integritas, persaingan sehat, PDN/UMKK, dan manfaat publik.</p>
             </div>
           </div>
 
           <div class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3">
-            <span class="text-xs text-slate-500">Pola pikir sudah terkunci? Langsung uji pada bank soal dinamis untuk mengukur skor kelulusan (&ge;70%).</span>
+            <span class="text-xs text-slate-500">Definisi dan kriteria sudah terkunci? Langsung uji pada bank soal dinamis untuk mengukur skor kelulusan (&ge;70%).</span>
             <button
               id="startFromCheatSheetBtn"
               type="button"
@@ -1154,234 +1216,147 @@
           </div>
         </article>
 
-        <!-- PILAR 8: DINAMIKA SOAL, ANALISA TIPUAN SOAL, & TRIK MENGINGAT -->
+        <!-- PILAR 8: MATRIKS JEBAKAN REGULASI, DEFINISI KRITERIA & RINGKASAN HAFALAN -->
         <article data-cs-section="cs_dinamika" class="cs-section bg-white rounded-2xl border-2 border-purple-200 shadow-sm p-5 sm:p-7 space-y-6">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3.5">
             <div class="flex items-center gap-2.5">
               <span class="w-8 h-8 rounded-xl bg-purple-700 text-white font-extrabold text-sm flex items-center justify-center shrink-0">8</span>
               <div>
-                <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Dinamika Soal, Analisa Tipuan Soal, &amp; Trik Mengingat</h3>
-                <p class="text-xs text-slate-500">Pola soal terkini, jebakan logika frekuen, dan mnemonic cepat untuk exam browser</p>
+                <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Matriks Jebakan Soal, Penjelasan Kriteria &amp; Ringkasan Angka Valid</h3>
+                <p class="text-xs text-slate-500">Panduan langsung membedah soal jebakan Post-Test / Try Out LKPP beserta dasar kriterianya</p>
               </div>
             </div>
-            <span class="px-2.5 py-1 rounded-lg bg-purple-50 text-purple-900 border border-purple-200 text-xs font-bold">Strategi Menaklukkan Soal</span>
+            <span class="px-2.5 py-1 rounded-lg bg-purple-50 text-purple-900 border border-purple-200 text-xs font-bold">100% Selaras Perpres 16/2018 &amp; 12/2021</span>
           </div>
 
-          <!-- TABEL 1: DINAMIKA SOAL -->
+          <!-- BAGIAN 1: ANALISA JEBAKAN SOAL & PENJELASAN KRITERIANYA -->
           <div class="space-y-4">
             <h4 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
-              <span class="w-6 h-6 rounded-lg bg-purple-100 text-purple-800 flex items-center justify-center text-xs font-bold">1</span>
-              Dinamika Soal (Pola &amp; Tren Terbaru)
+              <span class="w-6 h-6 rounded-lg bg-red-100 text-red-800 flex items-center justify-center text-xs font-bold">1</span>
+              10 Jebakan Regulasi Paling Sering Muncul &amp; Kriteria Penentu Jawaban
             </h4>
             <div class="overflow-x-auto">
-              <table class="w-full min-w-[600px] text-xs sm:text-sm border border-slate-200 rounded-lg overflow-hidden">
-                <thead class="bg-purple-50 border-b border-slate-200">
-                  <tr>
-                    <th class="px-3 py-2 text-left font-bold text-slate-900 border-r border-slate-200">Aspek</th>
-                    <th class="px-3 py-2 text-left font-bold text-slate-900 border-r border-slate-200">Pola Lama (Bank Gabungan)</th>
-                    <th class="px-3 py-2 text-left font-bold text-slate-900">Pola Terbaru (Post-Test LKPP / Try Out Terkini)</th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-100">
-                  <tr class="hover:bg-slate-50">
-                    <td class="px-3 py-2 font-medium text-slate-800 border-r border-slate-200">Studi Kasus</td>
-                    <td class="px-3 py-2 text-slate-700 border-r border-slate-200">Narasi pendek, fokus 1 poin regulasi (mis. batas angka 10jt/50jt/100jt)</td>
-                    <td class="px-3 py-2 text-slate-700">Narasi panjang &amp; multi-layer: gabungan 2-3 topik (mis. Swakelola + Jaminan + PDN/UMKK), butuh <strong>Algoritma 4 Langkah</strong> untuk pecah</td>
-                  </tr>
-                  <tr class="hover:bg-slate-50">
-                    <td class="px-3 py-2 font-medium text-slate-800 border-r border-slate-200">Opsi Jawaban</td>
-                    <td class="px-3 py-2 text-slate-700 border-r border-slate-200">2 opsi jelas salah, 1 opsi "hampir benar", 1 benar</td>
-                    <td class="px-3 py-2 text-slate-700">3 opsi "plausible" (masuk akal), 1 benar. Sering pakai <strong>parafrase regulasi</strong> yang mengubah nuansa arti</td>
-                  </tr>
-                  <tr class="hover:bg-slate-50">
-                    <td class="px-3 py-2 font-medium text-slate-800 border-r border-slate-200">Fokus Pengujian</td>
-                    <td class="px-3 py-2 text-slate-700 border-r border-slate-200">Hafal angka, prosedur statis, definisi buku</td>
-                    <td class="px-3 py-2 text-slate-700"><strong>Penerapan kompas etika</strong> (E-E-T-T-B-A-A), <strong>penalaran lintas bab</strong>, prioritas PDN/UMKK, integritas PPK/Penyedia</td>
-                  </tr>
-                  <tr class="hover:bg-slate-50">
-                    <td class="px-3 py-2 font-medium text-slate-800 border-r border-slate-200">Topik "Hot" Terbaru</td>
-                    <td class="px-3 py-2 text-slate-700 border-r border-slate-200">Swakelola I-IV, Jaminan 5%, Kontrak, Sanksi Admin</td>
-                    <td class="px-3 py-2 text-slate-700"><strong>E-Katalog &amp; Belanja Langsung</strong> (threshold 10jt/50jt/200jt), <strong>PPN/PPh final</strong> di PBJ, <strong>Kontrak Berbasis Kinerja</strong>, <strong>PBJ Elektronik end-to-end</strong>, <strong>Kriteria Ketidakmampuan Penyedia</strong> (Pasal 121-122), <strong>Penyesuaian Harga Kontrak</strong> (Eskalasi/Deskalasi)</td>
-                  </tr>
-                  <tr class="hover:bg-slate-50">
-                    <td class="px-3 py-2 font-medium text-slate-800 border-r border-slate-200">Gaya Soal "Tricky"</td>
-                    <td class="px-3 py-2 text-slate-700 border-r border-slate-200">Negasi sederhana ("Yang TIDAK benar...")</td>
-                    <td class="px-3 py-2 text-slate-700"><strong>Double negasi</strong> ("Yang <strong>bukan</strong> bukan kewajiban..."), <strong>kondisional bersarang</strong> ("Jika X maka Y, kecuali jika Z"), <strong>perbandingan absolut vs relatis</strong> ("paling tepat" vs "dapat dilakukan")</td>
-                  </tr>
-                  <tr class="hover:bg-slate-50">
-                    <td class="px-3 py-2 font-medium text-slate-800 border-r border-slate-200">Distribusi Topik</td>
-                    <td class="px-3 py-2 text-slate-700 border-r border-slate-200">Merata 7 pilar</td>
-                    <td class="px-3 py-2 text-slate-700">Condong ke <strong>Perencanaan (RUP/HPS/PDN), Metode Pemilihan kompleks, Swakelola, Jaminan &amp; Sanksi</strong>. Prinsip &amp; Etika jadi "filter" di semua soal studi kasus</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          <!-- TABEL 2: ANALISA TIPUAN SOAL -->
-          <div class="space-y-4 pt-4 border-t border-slate-100">
-            <h4 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
-              <span class="w-6 h-6 rounded-lg bg-red-100 text-red-800 flex items-center justify-center text-xs font-bold">2</span>
-              Analisa Tipuan Soal (Jebakan Frekuen &amp; Cara Menembaknya)
-            </h4>
-            <div class="overflow-x-auto">
-              <table class="w-full min-w-[600px] text-xs sm:text-sm border border-slate-200 rounded-lg overflow-hidden">
+              <table class="w-full min-w-[650px] text-xs sm:text-sm border border-slate-200 rounded-lg overflow-hidden">
                 <thead class="bg-red-50 border-b border-slate-200">
                   <tr>
-                    <th class="px-3 py-2 text-left font-bold text-slate-900 border-r border-slate-200">Jenis Tipuan</th>
-                    <th class="px-3 py-2 text-left font-bold text-slate-900 border-r border-slate-200">Ciri-ciri / Contoh Frasa</th>
-                    <th class="px-3 py-2 text-left font-bold text-slate-900">Konter &amp; Cara Menembak</th>
+                    <th class="px-3 py-2 text-left font-bold text-slate-900 border-r border-slate-200 w-44">Topik Jebakan</th>
+                    <th class="px-3 py-2 text-left font-bold text-slate-900 border-r border-slate-200">Bentuk Kekeliruan / Pengecoh</th>
+                    <th class="px-3 py-2 text-left font-bold text-slate-900">Jawaban Benar &amp; Penjelasan Kriterianya</th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
                   <tr class="hover:bg-slate-50">
-                    <td class="px-3 py-2 font-medium text-red-700 border-r border-slate-200">1. Swap Subjek (Lintas Wewenang)</td>
-                    <td class="px-3 py-2 text-slate-700 border-r border-slate-200">Soal tanya tugas PPK, opsi isi tugas Pokja/PA/KPA/Penyedia. Contoh: "PPK menentukan HPS" (salah, itu Pokja)</td>
-                    <td class="px-3 py-2 text-slate-700"><strong>LANGKAH 1:</strong> Lingkari subjek soal. Coret opsi yang tugasnya bukan milik subjek tsb. Ingat: PA=Kebijakan, PPK=Eksekusi, Pokja=Teknis, Penyedia=Pelaksana</td>
+                    <td class="px-3 py-2 font-bold text-red-800 border-r border-slate-200 align-top">1. Kewenangan PPK vs Pokja vs PA</td>
+                    <td class="px-3 py-2 text-slate-700 border-r border-slate-200 align-top">Mengira Pokja menetapkan HPS/Spektek, atau PPK menetapkan pemenang paket Rp15 M Jasa Konsultansi.</td>
+                    <td class="px-3 py-2 text-slate-800"><strong>PPK</strong> menetapkan Spesifikasi Teknis/KAK, HPS, dan Rancangan Kontrak. <strong>Pokja</strong> melaksanakan pemilihan penyedia. <strong>PA</strong> menetapkan pemenang jika Jasa Konsultansi <strong>&gt; Rp10 Miliar</strong> atau Barang/Konstruksi/JL <strong>&gt; Rp100 Miliar</strong>.</td>
                   </tr>
                   <tr class="hover:bg-slate-50">
-                    <td class="px-3 py-2 font-medium text-red-700 border-r border-slate-200">2. Swap Tahap (Lintas Siklus)</td>
-                    <td class="px-3 py-2 text-slate-700 border-r border-slate-200">Soal tahap Pemilihan, opsi isi prosedur Perencanaan/Pelaksanaan. Contoh: "Pada tahap tender, PPK membuat RUP" (salah, RUP di Perencanaan)</td>
-                    <td class="px-3 py-2 text-slate-700"><strong>LANGKAH 2:</strong> Tentukan titik siklus soal. Coret opsi yang prosedurnya di tahap lain. Perencanaan→Persiapan→Pemilihan→Pelaksanaan→Swakelola</td>
+                    <td class="px-3 py-2 font-bold text-red-800 border-r border-slate-200 align-top">2. E-Purchasing vs Pengadaan Langsung</td>
+                    <td class="px-3 py-2 text-slate-700 border-r border-slate-200 align-top">Mengira E-Purchasing dibatasi nilai maksimal Rp200 juta / Rp100 juta.</td>
+                    <td class="px-3 py-2 text-slate-800"><strong>E-Purchasing tidak memiliki batas atas nilai</strong> (berapapun nilainya, selama ada di Katalog Elektronik/Toko Daring dan sesuai kebutuhan → Surat Pesanan). Batas ≤ Rp200 juta (B/PK/JL) dan ≤ Rp100 juta (JK) adalah kriteria <strong>Pengadaan Langsung</strong>.</td>
                   </tr>
                   <tr class="hover:bg-slate-50">
-                    <td class="px-3 py-2 font-medium text-red-700 border-r border-slate-200">3. Swap Jenis Pengadaan (Angka Sakti)</td>
-                    <td class="px-3 py-2 text-slate-700 border-r border-slate-200">Soal Jasa Konsultansi, opsi pakai threshold Barang (10jt/50jt/200jt/100jt). Contoh: "Jasa Konsultansi &lt;50jt = Belanja Langsung" (salah, JK threshold 100jt)</td>
-                    <td class="px-3 py-2 text-slate-700"><strong>LANGKAH 3:</strong> Identifikasi JENIS pengadaan dulu: Jasa Konsultansi (100jt) vs Barang/Konstruksi/Jasa Lainnya (10/50/200/10M/15M/100M). Tulis angkanya di kertas kerap</td>
+                    <td class="px-3 py-2 font-bold text-red-800 border-r border-slate-200 align-top">3. Negosiasi pada Tender Cepat</td>
+                    <td class="px-3 py-2 text-slate-700 border-r border-slate-200 align-top">Mengira jika peserta Tender Cepat hanya 1 orang yang memasukkan penawaran, Pokja melakukan negosiasi harga.</td>
+                    <td class="px-3 py-2 text-slate-800">Pada <strong>Tender Cepat</strong>, evaluasi dilakukan otomatis berdasarkan harga terendah <strong>tanpa negosiasi</strong> meskipun peserta penawar hanya 1. (Negosiasi 1 peserta lulus teknis berlaku pada <strong>Tender</strong>, bukan Tender Cepat).</td>
                   </tr>
                   <tr class="hover:bg-slate-50">
-                    <td class="px-3 py-2 font-medium text-red-700 border-r border-slate-200">4. Parafrase Mengubah Nuansa (Hampir Benar)</td>
-                    <td class="px-3 py-2 text-slate-700 border-r border-slate-200">Opsi pakai kata "harus", "wajib", "dilarang" tapi konteksnya longgar. Contoh: "PPK wajib meminta persetujuan PA untuk setiap perubahan kontrak" (salah, cuma perubahan tertentu)</td>
-                    <td class="px-3 py-2 text-slate-700">Cek <strong>kata kualifikator</strong>: "setiap", "selalu", "semua", "mutlak" → hampir pasti jebakan. Carikan <strong>eksepsi</strong> di regulasi. Pilih opsi dengan kata "dapat", "boleh", "sesuai ketentuan", "dengan pertimbangan"</td>
+                    <td class="px-3 py-2 font-bold text-red-800 border-r border-slate-200 align-top">4. Dasar 5% Jaminan Pelaksanaan</td>
+                    <td class="px-3 py-2 text-slate-700 border-r border-slate-200 align-top">Langsung menghitung 5% × Nilai Kontrak tanpa mengecek rasio penawaran terhadap HPS.</td>
+                    <td class="px-3 py-2 text-slate-800">Cek rasio penawaran terkoreksi terhadap HPS: jika <strong>≥ 80% HPS → 5% × Nilai Kontrak</strong>; jika <strong>&lt; 80% HPS → 5% × Total HPS</strong> (mis. HPS Rp1 M, penawaran Rp750 jt [75%] → Jaminan Pelaksanaan = 5% × Rp1 M = Rp50 juta).</td>
                   </tr>
                   <tr class="hover:bg-slate-50">
-                    <td class="px-3 py-2 font-medium text-red-700 border-r border-slate-200">5. Angka "Mirip" (Off by One / Satuan)</td>
-                    <td class="px-3 py-2 text-slate-700 border-r border-slate-200">Opsi: 5%, 50%, 500jt, 5M. Soal tanya jaminan penawaran (2%), opsi ada 2%, 5%, 10%, 20%</td>
-                    <td class="px-3 py-2 text-slate-700">Hafal <strong>pasangan angka</strong>: Jaminan Penawaran 2%, Jaminan Pelaksanaan 5%, Jaminan Pemeliharaan 5%, UMKK 10-20%. Tandai angka di soal, cocokkan pasangannya</td>
+                    <td class="px-3 py-2 font-bold text-red-800 border-r border-slate-200 align-top">5. Preferensi Harga PDN (Bukan Otomatis)</td>
+                    <td class="px-3 py-2 text-slate-700 border-r border-slate-200 align-top">Mengira semua penyedia lokal/UMKM otomatis mendapat preferensi harga pada semua nilai paket.</td>
+                    <td class="px-3 py-2 text-slate-800">Preferensi harga PDN hanya diberikan pada pengadaan bernilai <strong>&gt; Rp1 miliar</strong> untuk barang/jasa dengan <strong>TKDN ≥ 25%</strong>, dengan besaran koefisien preferensi <strong>paling tinggi 25%</strong>.</td>
                   </tr>
                   <tr class="hover:bg-slate-50">
-                    <td class="px-3 py-2 font-medium text-red-700 border-r border-slate-200">6. "Yang TIDAK / BUKAN / KECUALI" (Negasi)</td>
-                    <td class="px-3 py-2 text-slate-700 border-r border-slate-200">3 opsi BENAR per regulasi, 1 opsi SALAH. Otak otomatis cari yg benar → salah pilih</td>
-                    <td class="px-3 py-2 text-slate-700"><strong>Trik:</strong> Tutup soal, baca opsi dulu. Tandai ✓ (benar) / ✗ (salah) per opsi. Pilih yang ✗. Untuk double negasi: "Yang <strong>bukan</strong> bukan kewajiban" = cari yg BUKAN kewajiban = cari yg ✗</td>
+                    <td class="px-3 py-2 font-bold text-red-800 border-r border-slate-200 align-top">6. Reviu Persiapan vs Rancangan Kontrak</td>
+                    <td class="px-3 py-2 text-slate-700 border-r border-slate-200 align-top">Mencampur substansi reviu Spesifikasi Teknis/KAK dengan substansi reviu Rancangan Kontrak.</td>
+                    <td class="px-3 py-2 text-slate-800">Reviu <strong>Spesifikasi Teknis/KAK</strong> memeriksa pemenuhan ketentuan <strong>TKDN/PDN</strong>, SNI, dan kesesuaian kebutuhan. Ketentuan <strong>denda keterlambatan, uang muka, dan penyesuaian harga</strong> direviu pada <strong>Rancangan Kontrak</strong>.</td>
                   </tr>
                   <tr class="hover:bg-slate-50">
-                    <td class="px-3 py-2 font-medium text-red-700 border-r border-slate-200">7. Opsi "Paling Tepat / Paling Prioritas"</td>
-                    <td class="px-3 py-2 text-slate-700 border-r border-slate-200">2 opsi legal/formal benar. Contoh: "Langkah PPK saat penyedia wanprestasi: (A) Terbitkan SPHP, (B) Tegur tertulis, (C) Putus kontrak, (D) Blacklist"</td>
-                    <td class="px-3 py-2 text-slate-700"><strong>LANGKAH 4 (Kompas):</strong> Urutkan: Tegur → SPHP → Putus → Blacklist. "Paling tepat" = langkah PERTAMA yang proporsional. "Paling prioritas" = yang nyambung ke <strong>manfaat publik &amp; efisiensi</strong></td>
+                    <td class="px-3 py-2 font-bold text-red-800 border-r border-slate-200 align-top">7. Serah Terima Swakelola</td>
+                    <td class="px-3 py-2 text-slate-700 border-r border-slate-200 align-top">Mengira BAST Swakelola menggunakan SPMK/BAHP atau ditandatangani tanpa pemeriksaan pengawas.</td>
+                    <td class="px-3 py-2 text-slate-800">Dalam Swakelola, sebelum <strong>PPK</strong> menandatangani BAST dari Tim Pelaksana, wajib dibuat <strong>Berita Acara Pemeriksaan oleh Tim Pengawas</strong> terlebih dahulu.</td>
                   </tr>
                   <tr class="hover:bg-slate-50">
-                    <td class="px-3 py-2 font-medium text-red-700 border-r border-slate-200">8. Jebakan PDN / UMKK / Koperasi</td>
-                    <td class="px-3 py-2 text-slate-700 border-r border-slate-200">Soal: "Penyedia adalah Koperasi, otomatis dapat preferensi 7.5%". (Salah, harus memenuhi kriteria Pasal 18-20 PP 12/2021)</td>
-                    <td class="px-3 py-2 text-slate-700">Preferensi PDN/UMKK <strong>BUKAN otomatis</strong>. Syarat: (1) Terdaftar di direktorat PDN, (2) Memenuhi kriteria teknis/keuangan, (3) Bukan affiliasi dgn pejabat. Cek opsi apakah menyebut "memenuhi ketentuan" atau "secara otomatis"</td>
+                    <td class="px-3 py-2 font-bold text-red-800 border-r border-slate-200 align-top">8. Penyebutan Merek di Spektek</td>
+                    <td class="px-3 py-2 text-slate-700 border-r border-slate-200 align-top">Mengira penyebutan merek dilarang mutlak di semua pengadaan, atau sebaliknya bebas menyebut merek di tender.</td>
+                    <td class="px-3 py-2 text-slate-800">Tender unit utuh (mis. kapal 5GT) <strong>dilarang</strong> menyebut merek. Penyebutan merek hanya sah untuk <strong>4 kriteria</strong>: (1) komponen, (2) suku cadang (mis. ARD lift), (3) bagian sistem eksisting (mis. cartridge printer), dan (4) E-Katalog / Toko Daring.</td>
                   </tr>
                   <tr class="hover:bg-slate-50">
-                    <td class="px-3 py-2 font-medium text-red-700 border-r border-slate-200">9. Jebakan Swakelola (KPA vs PPK)</td>
-                    <td class="px-3 py-2 text-slate-700 border-r border-slate-200">Soal Swakelola tanya "siapa yang menandatangani BAST?" Opsi: PPK / KPA / PA / Penyedia</td>
-                    <td class="px-3 py-2 text-slate-700">Swakelola: <strong>KPA = PPK setara</strong>. KPA tandatangan BAST, KPA terbitkan SPP/SP2D. Jangan pilih PPK untuk Swakelola. Ingat: Swakelola I-II (KPA), III-IV (KPA + Pokja)</td>
+                    <td class="px-3 py-2 font-bold text-red-800 border-r border-slate-200 align-top">9. Rantai Pasok Hulu vs Internal vs Hilir</td>
+                    <td class="px-3 py-2 text-slate-700 border-r border-slate-200 align-top">Memasukkan instansi pelaksana (mis. Dinas Pertanian) ke dalam rantai pasok hulu.</td>
+                    <td class="px-3 py-2 text-slate-800">Tetapkan titik acuan pada <strong>instansi pelaksana pengadaan (Internal)</strong>: pemasok/penyedia di belakangnya = <strong>Hulu (Upstream)</strong>; penerima manfaat/masyarakat di depannya = <strong>Hilir (Downstream)</strong>.</td>
                   </tr>
                   <tr class="hover:bg-slate-50">
-                    <td class="px-3 py-2 font-medium text-red-700 border-r border-slate-200">10. Jebakan E-Katalog / Belanja Langsung</td>
-                    <td class="px-3 py-2 text-slate-700 border-r border-slate-200">Soal: "Barang di E-Katalog &lt;200jt = Belanja Langsung". (Salah, E-Katalog punya prosedur sendiri, bukan Belanja Langsung murni)</td>
-                    <td class="px-3 py-2 text-slate-700">Unutkan: <strong>E-Katalog</strong> = Belanja melalui katalog elektronik (threshold 200jt Barang/Jasa Lainnya, 100jt JK). <strong>Belanja Langsung</strong> = Langsung ke penyedia (threshold 10jt/50jt/200jt). Jangan campur!</td>
+                    <td class="px-3 py-2 font-bold text-red-800 border-r border-slate-200 align-top">10. Soal Negasi (TIDAK / BUKAN / KECUALI)</td>
+                    <td class="px-3 py-2 text-slate-700 border-r border-slate-200 align-top">Terburu-buru memilih pernyataan yang benar menurut regulasi padahal soal menanyakan pengecualian.</td>
+                    <td class="px-3 py-2 text-slate-800">Uji setiap opsi A–D dengan tanda <strong>✓ (sesuai aturan)</strong> atau <strong>✗ (menyimpang/pengecualian)</strong>, lalu pilih satu-satunya opsi bertanda <strong>✗</strong>.</td>
                   </tr>
                 </tbody>
               </table>
             </div>
           </div>
 
-          <!-- TABEL 3: TRIK MENGINGAT (MNEMONIC) -->
+          <!-- BAGIAN 2: RINGKASAN MNEMONIC & MATRIKS ANGKA VALID -->
           <div class="space-y-4 pt-4 border-t border-slate-100">
             <h4 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
-              <span class="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center text-xs font-bold">3</span>
-              Trik Mengingat (Mnemonic &amp; Akronim Cepat)
+              <span class="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center text-xs font-bold">2</span>
+              Ringkasan Mnemonic &amp; Matriks Angka Kunci (Valid Sesuai Regulasi)
             </h4>
             <div class="overflow-x-auto">
-              <table class="w-full min-w-[600px] text-xs sm:text-sm border border-slate-200 rounded-lg overflow-hidden">
+              <table class="w-full min-w-[650px] text-xs sm:text-sm border border-slate-200 rounded-lg overflow-hidden">
                 <thead class="bg-emerald-50 border-b border-slate-200">
                   <tr>
                     <th class="px-3 py-2 text-left font-bold text-slate-900 border-r border-slate-200">Materi</th>
-                    <th class="px-3 py-2 text-left font-bold text-slate-900 border-r border-slate-200">Mnemonic / Akronim</th>
-                    <th class="px-3 py-2 text-left font-bold text-slate-900">Artinya / Cara Pakai</th>
+                    <th class="px-3 py-2 text-left font-bold text-slate-900 border-r border-slate-200">Kode Ingat / Rumus</th>
+                    <th class="px-3 py-2 text-left font-bold text-slate-900">Penjelasan Kriteria &amp; Cara Pakai</th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
                   <tr class="hover:bg-slate-50">
-                    <td class="px-3 py-2 font-medium text-slate-800 border-r border-slate-200">7 Prinsip PBJ</td>
-                    <td class="px-3 py-2 font-mono text-emerald-700 border-r border-slate-200"><strong>E - E - T - T - B - A - A</strong></td>
-                    <td class="px-3 py-2 text-slate-700"><strong>E</strong>fisiien, <strong>E</strong>fektif, <strong>T</strong>ransparan, <strong>T</strong>ertib, <strong>B</strong>ersaing, <strong>A</strong>kuntabel, <strong>A</strong>dalah. Haal: "EE TT BAA" (Eeet Baa = itikad baik)</td>
+                    <td class="px-3 py-2 font-medium text-slate-800 border-r border-slate-200">7 Prinsip PBJ (Pasal 6)</td>
+                    <td class="px-3 py-2 font-mono text-emerald-800 border-r border-slate-200"><strong>E - E - T - T - B - A - A</strong></td>
+                    <td class="px-3 py-2 text-slate-700"><strong>E</strong>fisien, <strong>E</strong>fektif, <strong>T</strong>ransparan, <strong>T</strong>erbuka, <strong>B</strong>ersaing, <strong>A</strong>dil, <strong>A</strong>kuntabel.</td>
                   </tr>
                   <tr class="hover:bg-slate-50">
-                    <td class="px-3 py-2 font-medium text-slate-800 border-r border-slate-200">Urutan Siklus PBJ</td>
-                    <td class="px-3 py-2 font-mono text-emerald-700 border-r border-slate-200"><strong>P - P - P - P - S</strong></td>
-                    <td class="px-3 py-2 text-slate-700"><strong>P</strong>erencanaan → <strong>P</strong>ersiapan → <strong>P</strong>emilihan → <strong>P</strong>elaksanaan → <strong>S</strong>wakelola. Haal: "4P + S" (Empat P tambah Es)</td>
+                    <td class="px-3 py-2 font-medium text-slate-800 border-r border-slate-200">Urutan Siklus PBJP</td>
+                    <td class="px-3 py-2 font-mono text-emerald-800 border-r border-slate-200"><strong>Renc → Siap → Pilih/Swa → Kontrak → BAST</strong></td>
+                    <td class="px-3 py-2 text-slate-700">Perencanaan → Persiapan → Pelaksanaan Pemilihan Penyedia / Swakelola → Pelaksanaan Kontrak → Serah Terima Hasil Pekerjaan.</td>
                   </tr>
                   <tr class="hover:bg-slate-50">
-                    <td class="px-3 py-2 font-medium text-slate-800 border-r border-slate-200">Threshold Jasa Konsultansi</td>
-                    <td class="px-3 py-2 font-mono text-emerald-700 border-r border-slate-200"><strong>JK = 100 Juta</strong></td>
-                    <td class="px-3 py-2 text-slate-700">Hanya 1 angka: <strong>100jt</strong> (Belanja Langsung, Tender Cepat, Swakelola). Sisanya pakai threshold Barang/Konstruksi</td>
+                    <td class="px-3 py-2 font-medium text-slate-800 border-r border-slate-200">Batas Nilai Jasa Konsultansi</td>
+                    <td class="px-3 py-2 font-mono text-emerald-800 border-r border-slate-200"><strong>100 Juta • 10 Miliar • 60%:40%</strong></td>
+                    <td class="px-3 py-2 text-slate-700">≤ Rp100 jt = Pengadaan Langsung (SPK); &gt; Rp100 jt = Seleksi (Surat Perjanjian); &gt; Rp10 M = pemenang ditetapkan PA; Biaya Personel ≥ 60% : Non-Personel ≤ 40%.</td>
                   </tr>
                   <tr class="hover:bg-slate-50">
-                    <td class="px-3 py-2 font-medium text-slate-800 border-r border-slate-200">Threshold Barang/Konstruksi/Jasa Lainnya</td>
-                    <td class="px-3 py-2 font-mono text-emerald-700 border-r border-slate-200"><strong>10 - 50 - 200 - 10M - 15M - 100M</strong></td>
-                    <td class="px-3 py-2 text-slate-700">Haal: "<strong>10-50-200</strong> (ratusan juta) → <strong>10-15-100</strong> (miliar)". Bedakan satuan: 3 angka pertama = juta, 3 angka terakhir = miliar</td>
+                    <td class="px-3 py-2 font-medium text-slate-800 border-r border-slate-200">Batas Nilai Barang / Konstruksi / JL</td>
+                    <td class="px-3 py-2 font-mono text-emerald-800 border-r border-slate-200"><strong>10jt – 50jt – 200jt – 10M – 15M – 100M</strong></td>
+                    <td class="px-3 py-2 text-slate-700">≤10jt Bukti Pembelian (tanpa HPS); &gt;10–50jt Kuitansi; &gt;50–200jt SPK; &gt;200jt Tender/Tender Cepat (Surat Perjanjian + Jaminan Pelaksanaan); Konstruksi &gt;10M wajib Jaminan Penawaran; ≤15M alokasi Usaha Kecil; &gt;100M pemenang ditetapkan PA.</td>
                   </tr>
                   <tr class="hover:bg-slate-50">
-                    <td class="px-3 py-2 font-medium text-slate-800 border-r border-slate-200">Jaminan: Penawaran - Pelaksanaan - Pemeliharaan</td>
-                    <td class="px-3 py-2 font-mono text-emerald-700 border-r border-slate-200"><strong>2 - 5 - 5</strong></td>
-                    <td class="px-3 py-2 text-slate-700">Haal: "<strong>2-5-5</strong>" (Dua lima lima). Penawaran 2%, Pelaksanaan 5%, Pemeliharaan 5%. Persen dari nilai kontrak</td>
+                    <td class="px-3 py-2 font-medium text-slate-800 border-r border-slate-200">Besaran 5 Jaminan</td>
+                    <td class="px-3 py-2 font-mono text-emerald-800 border-r border-slate-200"><strong>1–3% • 1% • 5% • 100% UM • 5%</strong></td>
+                    <td class="px-3 py-2 text-slate-700">Penawaran 1–3% HPS (Konstruksi &gt;10M); Sanggah Banding 1% HPS (Konstruksi); Pelaksanaan 5% Kontrak (atau 5% HPS jika &lt;80% HPS); Uang Muka = nilai UM; Pemeliharaan 5% Kontrak.</td>
                   </tr>
                   <tr class="hover:bg-slate-50">
-                    <td class="px-3 py-2 font-medium text-slate-800 border-r border-slate-200">Metode Pemilihan (Tender - Seleksi - Langsung)</td>
-                    <td class="px-3 py-2 font-mono text-emerald-700 border-r border-slate-200"><strong>T - S - L</strong> → <strong>T</strong>erhitung, <strong>S</strong>eimbang, <strong>L</strong>angsung</td>
-                    <td class="px-3 py-2 text-slate-700">Tender = Persaingan terbuka (terhitung). Seleksi = Terbatas/tertentu (seimbang). Belanja Langsung = Langsung ke penyedia. E-Katalog &amp; Tender Cepat = varian Tender</td>
-                  </tr>
-                  <tr class="hover:bg-slate-50">
-                    <td class="px-3 py-2 font-medium text-slate-800 border-r border-slate-200">Swakelola I - II - III - IV</td>
-                    <td class="px-3 py-2 font-mono text-emerald-700 border-r border-slate-200"><strong>S - K - P - K</strong> (Subjek KPA/Pokja)</td>
-                    <td class="px-3 py-2 text-slate-700"><strong>I:</strong> KPA sendiri (Sederhana) → <strong>II:</strong> KPA + K3 (Kecil) → <strong>III:</strong> KPA + Pokja (Perlu teknis) → <strong>IV:</strong> KPA + Pokja + Pengawas (Kompleks). Haal: "Semakin kompleks, semakin banyak orang"</td>
-                  </tr>
-                  <tr class="hover:bg-slate-50">
-                    <td class="px-3 py-2 font-medium text-slate-800 border-r border-slate-200">Sanksi Admin: Tegur - Denda - Sementara - Blacklist</td>
-                    <td class="px-3 py-2 font-mono text-emerald-700 border-r border-slate-200"><strong>T - D - S - B</strong> → <strong>T</strong>egur, <strong>D</strong>enda, <strong>S</strong>ementara, <strong>B</strong>lacklist</td>
-                    <td class="px-3 py-2 text-slate-700">Bertingkat: Ringan → Berat. Haal: "TDS B" (Tidak Bisa). Blacklist 1-2 thn, Daftar Hitam 1-2 thn (lebih berat, lintas K/L)</td>
-                  </tr>
-                  <tr class="hover:bg-slate-50">
-                    <td class="px-3 py-2 font-medium text-slate-800 border-r border-slate-200">PPK vs KPA (Siapa yang Bertanggung Jawab?)</td>
-                    <td class="px-3 py-2 font-mono text-emerald-700 border-r border-slate-200"><strong>PPK = Pengadaan</strong>, <strong>KPA = Keuangan/Anggaran</strong></td>
-                    <td class="px-3 py-2 text-slate-700">PPK urus: RUP, HPS, Tender, Kontrak, BAST (sisi pengadaan). KPA urus: SPP, SP2D, SPM, Anggaran, Kas (sisi uang). <strong>Swakelola = KPA ganti PPK</strong></td>
-                  </tr>
-                  <tr class="hover:bg-slate-50">
-                    <td class="px-3 py-2 font-medium text-slate-800 border-r border-slate-200">PDN/UMKK Preferensi</td>
-                    <td class="px-3 py-2 font-mono text-emerald-700 border-r border-slate-200"><strong>P - D - N</strong> → <strong>P</strong>roduk, <strong>D</strong>alam, <strong>N</strong>egeri / <strong>U</strong>MK <strong>K</strong>operasi</td>
-                    <td class="px-3 py-2 text-slate-700">Preferensi 7.5% (Barang) / 5% (Jasa/Konstruksi) / 10% (Koperasi). <strong>Syarat wajib:</strong> Terdaftar, Memenuhi kriteria, Non-affiliasi. "PDN UMKK = Harus Daftar &amp; Memenuhi"</td>
-                  </tr>
-                  <tr class="hover:bg-slate-50">
-                    <td class="px-3 py-2 font-medium text-slate-800 border-r border-slate-200">Algoritma 4 Langkah (Exam Browser)</td>
-                    <td class="px-3 py-2 font-mono text-emerald-700 border-r border-slate-200"><strong>S - T - J - K</strong> → <strong>S</strong>ubjek, <strong>T</strong>ahap, <strong>J</strong>enis/Angka, <strong>K</strong>ompas</td>
-                    <td class="px-3 py-2 text-slate-700">Haal: "<strong>STJK</strong>" (Setujuk = Setuju). 1) Lingkari <strong>S</strong>ubjek (PA/PPK/Pokja/Penyedia) 2) Tentukan <strong>T</strong>ahap siklus 3) Cek <strong>J</strong>enis &amp; <strong>A</ngka 4) Gunakan <strong>K</strong>ompas Etika</td>
-                  </tr>
-                  <tr class="hover:bg-slate-50">
-                    <td class="px-3 py-2 font-medium text-slate-800 border-r border-slate-200">Kontrak: Harga Satuan - Harga Total - Penyesuaian</td>
-                    <td class="px-3 py-2 font-mono text-emerald-700 border-r border-slate-200"><strong>HS - HT - PH</strong></td>
-                    <td class="px-3 py-2 text-slate-700"><strong>HS</strong> (Harga Satuan) = volume x harga satuan. <strong>HT</strong> (Harga Total) = plafond kontrak. <strong>PH</strong> (Penyesuaian Harga) = Eskalasi/Deskalasi max 10% per tahun, max 20% total. Haal: "HS HT PH" (Hah Es Te Pe Ha)</td>
-                  </tr>
-                  <tr class="hover:bg-slate-50">
-                    <td class="px-3 py-2 font-medium text-slate-800 border-r border-slate-200">Dokumen Tender Wajib (Kelengkapan)</td>
-                    <td class="px-3 py-2 font-mono text-emerald-700 border-r border-slate-200"><strong>I - H - K - R - S</strong></td>
-                    <td class="px-3 py-2 text-slate-700"><strong>I</strong>IU (Ikatan Integritas), <strong>H</strong>PS, <strong>K</strong>ontrak (Draf), <strong>R</strong>AB/Daftar Harga, <strong>S</strong>pesifikasi Teknis. Haal: "IHKRS" (Ih Keres). Kocok urutan: HS → Spesifikasi → RAB → Kontrak → IU</td>
+                    <td class="px-3 py-2 font-medium text-slate-800 border-r border-slate-200">Swakelola Tipe I – IV</td>
+                    <td class="px-3 py-2 font-mono text-emerald-800 border-r border-slate-200"><strong>Sendiri – K/L/PD Lain – Ormas – Pokmas</strong></td>
+                    <td class="px-3 py-2 text-slate-700">Dibedakan berdasarkan pihak pelaksananya. Semua tipe melibatkan Tim Persiapan, Tim Pelaksana, dan Tim Pengawas; BAST ditandatangani PPK setelah BA Pemeriksaan Tim Pengawas.</td>
                   </tr>
                 </tbody>
               </table>
             </div>
           </div>
 
-          <div class="pt-4 border-t border-slate-200 bg-purple-50/30 rounded-xl p-4 text-xs sm:text-sm space-y-2">
-            <p class="font-bold text-purple-900">💡 Tips Eksekusi di Exam Browser:</p>
+          <div class="pt-4 border-t border-slate-200 bg-purple-50/40 rounded-xl p-4 text-xs sm:text-sm space-y-2">
+            <p class="font-bold text-purple-900">Ringkasan Strategi Menjawab Cepat di Exam Browser:</p>
             <ul class="space-y-1 text-slate-800 ml-4 list-disc">
-              <li>Sediakan <strong>kertas kerap</strong> (disediakan panitia). Tulis: <strong>2-5-5, 10-50-200-10M-15M-100M, 100jt(JK), EETTBAA, STJK</strong> sebelum mulai.</li>
-              <li>Baca soal sambil <strong>coret opsi di kertas</strong> pakai metode STJK, jadi di layar hanya klik opsi yang tersisa.</li>
-              <li>Jika ragu 2 opsi: <strong>pilih yang pro-PDN/UMKK, pro-persaingan, pro-integritas, pro-manfaat publik</strong> (Kompas LKPP).</li>
-              <li>Waktu habis 15 menit: <strong>tebak tertutup</strong> (sudah coret 2 opsi peluang 50%), jangan kosong.</li>
+              <li>Catat cepat pada kertas buram panitia: <strong>E-E-T-T-B-A-A</strong>, <strong>10–50–200jt | 10–15–100M</strong>, <strong>JK: 100jt / 10M / 60%:40%</strong>, dan <strong>&lt;80% HPS → 5% HPS</strong>.</li>
+              <li>Setiap membaca kasus, tentukan 3 hal lebih dulu: <strong>(1) Siapa pelakunya</strong>, <strong>(2) Apa jenis &amp; nilai paketnya</strong>, dan <strong>(3) Di tahap mana kejadiannya</strong>.</li>
+              <li>Apabila dua opsi tampak benar, utamakan jawaban yang paling menjaga <strong>integritas/anti-konflik kepentingan</strong>, <strong>persaingan sehat</strong>, serta keberpihakan pada <strong>PDN dan UMKK</strong>.</li>
             </ul>
           </div>
         </article>
@@ -1442,6 +1417,11 @@
         id: 'jaminan_sanksi',
         label: 'Jaminan, Wanprestasi & Sanksi',
         desc: 'Jaminan penawaran/pelaksanaan/uang muka/pemeliharaan, denda, pemutusan kontrak, daftar hitam'
+      },
+      {
+        id: 'tryout_terakhir',
+        label: 'Soal Try Out Terakhir (10 Soal)',
+        desc: 'Khusus 10 soal Try Out terakhir lengkap dengan koreksi kunci jawaban dan pembahasan'
       }
     ];
 
@@ -2467,6 +2447,212 @@
             distractorNotes: 'Penggantian barang/jasa dilakukan apabila hasil pekerjaan tidak sesuai spesifikasi teknis/cacat mutu, sedangkan keterlambatan waktu penyerahan ditangani melalui pengenaan sanksi keterlambatan.'
           }
         ]
+      },
+
+      // --- BANK SOAL TRY OUT TERAKHIR (10 SOAL KHUSUS) ---
+      {
+        id: 'to_01',
+        topic: 'jaminan_sanksi',
+        variants: [
+          {
+            isTryoutTerakhir: true,
+            label: 'Try Out Terakhir — Jaminan Pelaksanaan Konstruksi (< 80% HPS)',
+            prompt: 'Pada paket Pekerjaan Konstruksi dengan nilai HPS sebesar Rp 1.000.000.000 (Rp 1 miliar), penyedia pemenang mengajukan penawaran terkoreksi sebesar Rp 750.000.000 (Rp 750 juta). Besaran nilai Jaminan Pelaksanaan yang wajib diserahkan oleh penyedia pemenang adalah...',
+            correct: '5% dari nilai HPS',
+            distractors: [
+              '5% dari nilai kontrak',
+              '1% sampai 3% dari nilai HPS',
+              '5% dari selisih nilai HPS dan penawaran'
+            ],
+            trikCepat: 'Penawaran Rp 750 juta = 75% dari HPS (< 80%), sehingga Jaminan Pelaksanaan = 5% dari nilai HPS (Rp 50 juta).',
+            explanation: 'Sesuai Perpres No. 16 Tahun 2018 Pasal 33 ayat (2), penawaran terkoreksi 80%–100% dari HPS dikenai Jaminan Pelaksanaan 5% dari nilai kontrak, sedangkan penawaran terkoreksi di bawah 80% dari HPS (Rp 750 juta / Rp 1.000 juta = 75% < 80%) dikenai Jaminan Pelaksanaan sebesar 5% dari nilai HPS (Rp 50 juta).',
+            distractorNotes: '5% dari nilai kontrak hanya berlaku jika penawaran terkoreksi ≥ 80% dari HPS; 1%–3% dari HPS adalah besaran Jaminan Penawaran untuk pekerjaan konstruksi di atas Rp 10 miliar.'
+          }
+        ]
+      },
+      {
+        id: 'to_02',
+        topic: 'metode_pemilihan',
+        variants: [
+          {
+            isTryoutTerakhir: true,
+            label: 'Try Out Terakhir — Wakil Sah Negosiasi Jasa Konsultansi',
+            prompt: 'Dalam tahapan klarifikasi dan negosiasi teknis serta biaya pada pemilihan penyedia Jasa Konsultansi berbentuk badan usaha, pihak penyedia yang sah hadir dan berwenang mengambil keputusan adalah...',
+            correct: 'Direktur penyedia',
+            distractors: [
+              'Tenaga ahli pengusul yang namanya tercantum dalam dokumen teknis',
+              'Staf administrasi penyedia tanpa surat kuasa dalam akta perusahaan',
+              'Pokja Pemilihan yang merangkap mewakili penyedia'
+            ],
+            trikCepat: 'Pihak penyedia yang sah hadir bernegosiasi & mengambil keputusan adalah Direktur penyedia (atau penerima kuasa dalam akta).',
+            explanation: 'Berdasarkan ketentuan pemilihan jasa konsultansi badan usaha, wakil resmi penyedia yang berwenang mengambil keputusan dalam klarifikasi dan negosiasi teknis/biaya adalah Direktur penyedia (atau penerima kuasa yang namanya tercantum dalam akta pendirian/perubahan).',
+            distractorNotes: 'Tenaga ahli maupun staf administrasi biasa tidak memiliki kewenangan hukum mengikat badan usaha dalam kesepakatan biaya dan kontrak kecuali diberi kuasa sah sesuai akta.'
+          }
+        ]
+      },
+      {
+        id: 'to_03',
+        topic: 'jenis_kontrak',
+        variants: [
+          {
+            isTryoutTerakhir: true,
+            label: 'Try Out Terakhir — Perhitungan Nilai Total Bukti Pembelian',
+            prompt: 'Pada formulir studi kasus Bukti Pembelian pengadaan barang dalam Modul PBJP Level 1, tercantum rincian Jumlah/Subtotal (a) sebesar Rp 5.000.000 dan PPN 11% (b) sebesar Rp 550.000. Nilai Total (c) yang tepat pada formulir Bukti Pembelian tersebut adalah...',
+            correct: '5.550.000',
+            distractors: [
+              '5.000.000',
+              '4.450.000',
+              '5.500.000'
+            ],
+            trikCepat: 'Total pada formulir studi kasus Bukti Pembelian = Subtotal Rp 5.000.000 + PPN 11% (Rp 550.000) = 5.550.000.',
+            explanation: 'Pada dokumen studi kasus Bukti Pembelian di Modul PBJP Level 1, rincian perhitungannya terdiri atas Jumlah/Subtotal (a) = Rp 5.000.000 ditambah PPN 11% (b) = Rp 550.000, sehingga Nilai Total (c) adalah 5.550.000.',
+            distractorNotes: '5.000.000 adalah nilai subtotal sebelum ditambahkan PPN 11%; PPN 11% dari Rp 5.000.000 adalah Rp 550.000.'
+          }
+        ]
+      },
+      {
+        id: 'to_04',
+        topic: 'jenis_kontrak',
+        variants: [
+          {
+            isTryoutTerakhir: true,
+            label: 'Try Out Terakhir — Hasil Pemeriksaan Barang Tidak Sesuai Kontrak',
+            prompt: 'Pada saat serah terima hasil pekerjaan, dilakukan pemeriksaan dan pengujian terhadap barang yang diserahkan penyedia, namun ditemukan bahwa barang tersebut tidak sesuai dengan ketentuan dalam kontrak. Tindakan PPK yang paling tepat adalah...',
+            correct: 'Meminta penyedia memperbaiki/mengganti',
+            distractors: [
+              'Langsung menandatangani Berita Acara Serah Terima (BAST) dengan catatan',
+              'Membayarkan seluruh nilai kontrak terlebih dahulu sebelum barang diganti',
+              'Mengubah spesifikasi teknis di dalam kontrak agar sesuai dengan barang yang dikirim'
+            ],
+            trikCepat: 'Jika barang tidak sesuai kontrak saat pemeriksaan, PPK menolak BAST dan meminta penyedia memperbaiki/mengganti.',
+            explanation: 'Sesuai Perpres No. 16 Tahun 2018 Pasal 57, apabila hasil pemeriksaan dan pengujian menunjukkan barang tidak sesuai ketentuan kontrak, PPK belum dapat menandatangani BAST dan wajib meminta penyedia memperbaiki atau mengganti barang tersebut.',
+            distractorNotes: 'PPK tidak boleh menandatangani BAST atau melunasi pembayaran sebelum pekerjaan memenuhi spesifikasi kontrak.'
+          }
+        ]
+      },
+      {
+        id: 'to_05',
+        topic: 'perencanaan_nilai',
+        variants: [
+          {
+            isTryoutTerakhir: true,
+            label: 'Try Out Terakhir — Dasar Penyusunan Spesifikasi Teknis',
+            prompt: 'Dalam tahapan perencanaan pengadaan barang/jasa pemerintah, dokumen atau sumber utama yang menjadi dasar PPK dalam menyusun spesifikasi teknis/KAK adalah...',
+            correct: 'Data hasil identifikasi kebutuhan',
+            distractors: [
+              'Dokumen penawaran harga dari peserta pemilihan',
+              'Berita Acara Hasil Pemilihan (BAHP) dari Pokja Pemilihan',
+              'Jaminan Pelaksanaan yang diserahkan oleh penyedia'
+            ],
+            trikCepat: 'Dasar utama penyusunan spesifikasi teknis/KAK oleh PPK = Data hasil identifikasi kebutuhan.',
+            explanation: 'Dalam tahapan perencanaan pengadaan (Perlem LKPP No. 11 Tahun 2021), penyusunan spesifikasi teknis/KAK oleh PPK bertumpu pada data hasil identifikasi kebutuhan (fungsi, jumlah, waktu pemanfaatan, dan target pengguna).',
+            distractorNotes: 'Dokumen penawaran, BAHP, dan Jaminan Pelaksanaan baru ada pada tahap pemilihan serta persiapan penandatanganan kontrak.'
+          }
+        ]
+      },
+      {
+        id: 'to_06',
+        topic: 'metode_pemilihan',
+        variants: [
+          {
+            isTryoutTerakhir: true,
+            label: 'Try Out Terakhir — Tujuan Negosiasi Jasa Konsultansi',
+            prompt: 'Pada pemilihan penyedia Jasa Konsultansi, tujuan utama dilakukannya klarifikasi dan negosiasi teknis serta biaya dengan peserta peringkat pertama adalah...',
+            correct: 'Meyakinkan kejelasan substansi teknis, metode, dan biaya',
+            distractors: [
+              'Menurunkan harga penawaran serendah mungkin tanpa memperhatikan kualitas teknis',
+              'Mengganti ruang lingkup KAK agar mengikuti kemampuan penyedia',
+              'Menaikkan nilai penawaran agar melampaui pagu anggaran dan HPS'
+            ],
+            trikCepat: 'Negosiasi Jasa Konsultansi berfokus pada kejelasan substansi teknis, metode pelaksanaan, dan kewajaran biaya.',
+            explanation: 'Berbeda dengan tender barang/konstruksi yang mengejar harga terendah, negosiasi jasa konsultansi bertujuan meyakinkan kejelasan substansi teknis, metode pelaksanaan, dan kewajaran rincian biaya sesuai KAK.',
+            distractorNotes: 'Negosiasi jasa konsultansi tidak boleh mengorbankan kualitas metodologi/tenaga ahli maupun melampaui HPS.'
+          }
+        ]
+      },
+      {
+        id: 'to_07',
+        topic: 'perencanaan_nilai',
+        variants: [
+          {
+            isTryoutTerakhir: true,
+            label: 'Try Out Terakhir — Segmen Rantai Pasok Pengadaan Bibit',
+            prompt: 'Dinas Pertanian melaksanakan pengadaan bibit tanaman melalui penyedia untuk kemudian disalurkan kepada kelompok petani. Perhatikan pihak-pihak berikut:
+I. Penyedia bibit
+II. Dinas Pertanian
+III. Petani
+Dari sudut pandang Dinas Pertanian sebagai instansi pelaksana pengadaan, pihak yang termasuk dalam segmen Rantai Pasok Hulu (Upstream) adalah...',
+            correct: 'I',
+            distractors: [
+              'II',
+              'III',
+              'I dan II'
+            ],
+            trikCepat: 'Sudut pandang Dinas Pertanian: Penyedia bibit (I) = hulu; Dinas Pertanian (II) = internal; Petani (III) = hilir.',
+            explanation: 'Dalam Modul Pengantar Manajemen Rantai Pasok (SCM) LKPP, pembagian segmen dilihat dari sudut pandang instansi pemerintah pelaksana pengadaan (Dinas Pertanian): Rantai Pasok Hulu (Upstream) adalah I. Penyedia bibit (pemasok barang); Rantai Pasok Internal adalah II. Dinas Pertanian; dan Rantai Pasok Hilir (Downstream) adalah III. Petani (penerima manfaat akhir). Karena II merupakan rantai pasok internal, jawaban yang tepat hanya I.',
+            distractorNotes: 'Dinas Pertanian (II) berada pada segmen Rantai Pasok Internal, sedangkan Petani (III) berada pada segmen Rantai Pasok Hilir.'
+          }
+        ]
+      },
+      {
+        id: 'to_08',
+        topic: 'perencanaan_nilai',
+        variants: [
+          {
+            isTryoutTerakhir: true,
+            label: 'Try Out Terakhir — Pemaketan Pengadaan Alkes & BMHP',
+            prompt: 'Suatu Rumah Sakit Pemerintah merencanakan pengadaan Alat Kesehatan (Alkes) senilai Rp 10 miliar dan Bahan Medis Habis Pakai (BMHP) senilai Rp 1 miliar. Mempertimbangkan karakteristik barang, segmentasi penyedia, serta kebijakan alokasi Usaha Kecil (≤ Rp 15 miliar), pemaketan pengadaan yang paling tepat adalah...',
+            correct: '2 paket',
+            distractors: [
+              '1 paket gabungan',
+              '11 paket berdasarkan nilai per miliar',
+              '3 paket tanpa memperhatikan jenis komoditas'
+            ],
+            trikCepat: 'Alkes (Rp 10 M) dan BMHP (Rp 1 M) berbeda jenis/segmentasi penyedia serta masing-masing ≤ Rp 15 M → dipisah menjadi 2 paket.',
+            explanation: 'Alat kesehatan (Rp 10 miliar) dan BMHP (Rp 1 miliar) memiliki karakteristik komoditas serta segmentasi pelaku usaha yang berbeda, dan masing-masing nilainya memenuhi alokasi untuk Usaha Kecil (≤ Rp 15 miliar), sehingga pemaketan yang tepat adalah 2 paket.',
+            distractorNotes: 'Menggabungkan Alkes dan BMHP menjadi 1 paket menyatukan dua segmentasi pelaku usaha yang berbeda, sedangkan pemecahan tanpa dasar teknis bertentangan dengan ketentuan pemaketan.'
+          }
+        ]
+      },
+      {
+        id: 'to_09',
+        topic: 'swakelola',
+        variants: [
+          {
+            isTryoutTerakhir: true,
+            label: 'Try Out Terakhir — Serah Terima Pekerjaan Swakelola',
+            prompt: 'Dalam penyelenggaraan kegiatan Swakelola, dokumen pemeriksaan hasil pekerjaan yang dibuat sebelum PPK menerima hasil pekerjaan dari Tim Pelaksana adalah...',
+            correct: 'Berita acara pemeriksaan oleh tim pengawas',
+            distractors: [
+              'Surat Perintah Mulai Kerja (SPMK) dari Pokja Pemilihan',
+              'Jaminan Pemeliharaan dari Tim Pelaksana',
+              'Berita Acara Hasil Pemilihan (BAHP)'
+            ],
+            trikCepat: 'Tim Pengawas memeriksa hasil swakelola dan membuat Berita Acara Pemeriksaan sebelum PPK menandatangani BAST.',
+            explanation: 'Berdasarkan Perlem LKPP No. 3 Tahun 2021 tentang Pedoman Swakelola, sebelum PPK menerima hasil pekerjaan dari Tim Pelaksana, Tim Pengawas melakukan pemeriksaan hasil pekerjaan yang dituangkan dalam Berita Acara Pemeriksaan oleh Tim Pengawas.',
+            distractorNotes: 'SPMK, Jaminan Pemeliharaan, dan BAHP merupakan dokumen pada pengadaan melalui penyedia, bukan mekanisme serah terima pekerjaan swakelola.'
+          }
+        ]
+      },
+      {
+        id: 'to_10',
+        topic: 'metode_pemilihan',
+        variants: [
+          {
+            isTryoutTerakhir: true,
+            label: 'Try Out Terakhir — Pembobotan Sistem Nilai Pekerjaan Terintegrasi',
+            prompt: 'Pada pemilihan penyedia pekerjaan terintegrasi (Design and Build) dengan metode evaluasi Sistem Nilai, kombinasi bobot penilaian teknis dan harga yang sesuai ketentuan adalah...',
+            correct: 'Teknis 60% dan harga 40%',
+            distractors: [
+              'Teknis 30% dan harga 70%',
+              'Teknis 50% dan harga 50%',
+              'Teknis 80% dan harga 20%'
+            ],
+            trikCepat: 'Pembobotan Sistem Nilai pekerjaan terintegrasi: Teknis 60%–70% dan Harga 30%–40% → Teknis 60% dan harga 40%.',
+            explanation: 'Pada pekerjaan terintegrasi (Design and Build) dengan metode evaluasi Sistem Nilai, ketentuan rentang bobotnya adalah Teknis 60%–70% dan Harga 30%–40%, sehingga kombinasi Teknis 60% dan harga 40% adalah yang benar.',
+            distractorNotes: 'Kombinasi teknis di bawah 60% (30% atau 50%) maupun di atas 70% (80%) tidak sesuai dengan rentang pembobotan Sistem Nilai pekerjaan terintegrasi.'
+          }
+        ]
       }
     ];
 
@@ -2502,17 +2688,33 @@
 
     function generateDynamicQuestions(count, selectedTopicIds, selectedBank = 'gabungan') {
       const activeTopics = selectedTopicIds.length > 0 ? selectedTopicIds : TOPICS.map(t => t.id);
-      const pool = QUESTION_TEMPLATES.filter(q => activeTopics.includes(q.topic));
+      const isTryoutTerakhirOnly =
+        selectedBank === 'tryout_terakhir' ||
+        (activeTopics.length === 1 && activeTopics[0] === 'tryout_terakhir');
+
+      const substantiveTopics = activeTopics.filter(t => t !== 'tryout_terakhir');
+      const pool = isTryoutTerakhirOnly
+        ? QUESTION_TEMPLATES
+        : (substantiveTopics.length > 0
+            ? QUESTION_TEMPLATES.filter(q => substantiveTopics.includes(q.topic))
+            : QUESTION_TEMPLATES);
       const fallbackPool = pool.length > 0 ? pool : QUESTION_TEMPLATES;
 
       // Filter variants based on bank selection
+      // "tryout_terakhir" bank: khusus 10 soal Try Out Terakhir
       // "terbaru" bank: prioritize variants with labels containing "Post-Test LKPP", "Post-Test", "Try Out", "Update", "Terbaru"
       // "gabungan" bank: use all variants
       const isTerbaruBank = selectedBank === 'terbaru';
 
+      const isTryoutTerakhirVariant = (variant) => {
+        const label = (variant.label || '').toLowerCase();
+        return Boolean(variant.isTryoutTerakhir) || label.includes('try out terakhir');
+      };
+
       const isTerbaruVariant = (variant) => {
         const label = (variant.label || '').toLowerCase();
-        return label.includes('post-test lkpp') ||
+        return isTryoutTerakhirVariant(variant) ||
+               label.includes('post-test lkpp') ||
                label.includes('post-test') ||
                label.includes('try out') ||
                label.includes('update') ||
@@ -2524,7 +2726,11 @@
       const expandedPool = [];
       fallbackPool.forEach(tpl => {
         tpl.variants.forEach((v, vIdx) => {
-          if (!isTerbaruBank || isTerbaruVariant(v)) {
+          if (isTryoutTerakhirOnly) {
+            if (isTryoutTerakhirVariant(v)) {
+              expandedPool.push({ tpl, variant: v, variantIdx: vIdx });
+            }
+          } else if (!isTerbaruBank || isTerbaruVariant(v)) {
             expandedPool.push({ tpl, variant: v, variantIdx: vIdx });
           }
         });
@@ -2808,14 +3014,18 @@
         if (isSelected) {
           if (btn.dataset.bank === 'gabungan') {
             btn.className = 'bank-btn text-left p-4 rounded-2xl border-2 border-blue-600 bg-blue-50/60 transition focus:outline-none';
-          } else {
+          } else if (btn.dataset.bank === 'terbaru') {
             btn.className = 'bank-btn text-left p-4 rounded-2xl border-2 border-emerald-600 bg-emerald-50/60 transition focus:outline-none';
+          } else {
+            btn.className = 'bank-btn text-left p-4 rounded-2xl border-2 border-amber-500 bg-amber-50/70 transition focus:outline-none';
           }
         } else {
           if (btn.dataset.bank === 'gabungan') {
             btn.className = 'bank-btn text-left p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-blue-400 transition focus:outline-none';
-          } else {
+          } else if (btn.dataset.bank === 'terbaru') {
             btn.className = 'bank-btn text-left p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-emerald-400 transition focus:outline-none';
+          } else {
+            btn.className = 'bank-btn text-left p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-amber-400 transition focus:outline-none';
           }
         }
       });
@@ -3414,6 +3624,10 @@
       document.querySelectorAll('.bank-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           state.config.selectedBank = btn.dataset.bank;
+          if (state.config.selectedBank === 'tryout_terakhir') {
+            state.config.questionCount = 10;
+            showToast('Bank Soal Try Out Terakhir dipilih (10 soal khusus).', 'info');
+          }
           syncSetupControlsUI();
         });
       });
