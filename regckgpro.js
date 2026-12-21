@@ -8,7 +8,7 @@
         // Google Sheets Database
         SHEETS: [{
             id: "1zOX229-nq8n0-jCSTMEL1r4CVqW_hYctcpo-5pgjY_E",
-            gids: ["484052211"],
+            gids: ["484052211","836984349"],
             colNama: 5, colTgl: 8, colWA: 23, colJK: 6,
             colPekerjaan: 12, colKelurahan: 20, colAlamat: 17,
             colMartial: 13, waStatis: true
