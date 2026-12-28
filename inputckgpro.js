@@ -1046,6 +1046,13 @@ async function isiKankerParu(data) {
     await sleep(500);
 }
 
+// After: No-op - leaves all fields intentionally unfilled
+async function isiKankerParu(data) {
+    // Intentionally left blank - no auto-filling of form fields
+    // Per user request: bot should NOT auto-fill these form fields
+    await sleep(500);
+}
+
 /* =========================================================
    KLIK KIRIM & VALIDASI
 ========================================================= */
@@ -1220,10 +1227,15 @@ async function autoContinueForm() {
         else if (title.includes('periodontal')) { currentId = 'periodontal'; updateStatus('MENGISI TAHAP: PERIODONTAL'); await pilihSemuaRadioLimit('tidak', 2, true); await selectDropdownContext('', 'tidak'); }
 
         // TAHAP 5: KANKER PARU
-        else if (title.includes('skrining kanker paru') && (title.includes('riwayat merokok') || title.includes('skrining kanker paru'))) {
-            currentId = 'kanker_paru'; updateStatus('MENGISI TAHAP: KANKER PARU');
-            await isiKankerParu(data);
-        }
+         if (pageText.includes('skrining kanker paru') && BOT_RUNNING) {
+             currentId = 'kanker_paru';
+             updateStatus('TAHAP: KANKER PARU (fields unfilled - manual completion required)');
+             // isiKankerParu(data);  // Commented out - no auto-filling
+             // ⚠️ Form fields remain empty per user request
+             // klikKirim will likely fail since form isn't fully filled
+             // Consider: skip adding to completed list, or handle manually
+             // removeCompleted(currentId);  // Optional: remove so form can be retried later
+         }
         // TAHAP 6: PUMA
         else if (title.includes('puma') || title.includes('ppok')) {
             currentId = 'puma'; updateStatus('MENGISI TAHAP: PPOK (PUMA)');
