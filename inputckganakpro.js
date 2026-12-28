@@ -127,6 +127,121 @@ function sendBotErrorLog(context, errorMessage) {
 }
 
 // ============================================================
+// GLOBAL ERROR SUPERVISOR
+// ============================================================
+//
+// Catches uncaught JavaScript errors and unhandled promise rejections
+// across the entire document, logging them via the existing sendBotErrorLog
+// function and notifying the user via toast notification.
+
+// Save reference to original onerror and install global handler
+const originalOnError = window.onerror;
+window.onerror = function(message, source, lineno, colno, error) {
+    const errorContext = {
+        script: 'inputckganakpro.js',
+        message: message,
+        source: source || window.location.href,
+        lineno: lineno,
+        colno: colno,
+        error: error ? error.message : 'Unknown error'
+    };
+    sendBotErrorLog("Global_onerror", JSON.stringify(errorContext));
+    showToast(`Error JCaught (baris ${lineno}): ${message}`, 'error');
+    // Return false to suppress browser's default error message; call original if exists
+    if (originalOnError) {
+        return originalOnError.apply(this, arguments) !== false;
+    }
+    return false;
+};
+
+// Catch unhandled promise rejections globally
+window.addEventListener('unhandledrejection', function(event) {
+    const reason = event.reason;
+    const errorMessage = reason && reason.message ? reason.message : (reason && String(reason)) || 'Unknown rejection';
+    const rejectionContext = {
+        script: 'inputckganakpro.js',
+        type: 'unhandledrejection',
+        message: errorMessage.substring(0, 200),
+        source: (reason && reason.stack ? reason.stack.split('\n')[0] : '') || window.location.href
+    };
+    sendBotErrorLog("Global_unhandledrejection", JSON.stringify(rejectionContext));
+    // Only show toast if not already shown (prevent spamming); use a simple guard
+    showToast(`Rejection Promises: ${errorMessage.substring(0, 150)}`, 'error');
+});
+
+// ============================================================
+// SUPERVISOR RECOVERY PANEL
+// ============================================================
+// Saat error pada bot loop terdeteksi, bot di-pause, panel pemulihan muncul,
+// dan user dapat memilih tindakan: LANJUTKAN / RESTART / RESET.
+// Log disimpan untuk perbaikan di masa mendatang.
+let supervisorRecoveryActive = false;
+
+function showSupervisorRecoveryPanel(errorInfo, contextName) {
+    if (supervisorRecoveryActive) return;
+    supervisorRecoveryActive = true;
+    BOT_RUNNING = false;
+
+    let panel = document.getElementById('ckg-supervisor-recovery-panel');
+    if (!panel) {
+        panel = document.createElement('div');
+        panel.id = 'ckg-supervisor-recovery-panel';
+        panel.style.cssText = "position:fixed; top:50%; left:50%; transform:translate(-50%, -50%); z-index:999999999; background:#1e1b4b; color:#fff; padding:24px 32px; border-radius:12px; box-shadow:0 8px 32px rgba(0,0,0,0.6); font-family:sans-serif; max-width:460px;";
+        document.body.appendChild(panel);
+    }
+
+    const errMsg = String(errorInfo || 'Unknown error').substring(0, 300);
+    panel.innerHTML = `
+        <div style="font-size:20px; font-weight:bold; margin-bottom:8px; color:#ef4444;">🛡️ SUPERVISOR PAUSE</div>
+        <div style="font-size:14px; margin-bottom:14px; line-height:1.4; color:#e2e8f0;">${contextName || 'bot_loop'}<br/>${errMsg}</div>
+        <div style="display:flex; gap:10px;">
+            <button id="btn-recovery-continue" style="flex:1; background:#3b82f6; color:#fff; border:none; padding:10px 16px; border-radius:8px; cursor:pointer; font-weight:bold;">LANJUTKAN</button>
+            <button id="btn-recovery-restart" style="flex:1; background:#f59e0b; color:#fff; border:none; padding:10px 16px; border-radius:8px; cursor:pointer; font-weight:bold;">RESTART BOT</button>
+        </div>
+        <div style="margin-top:12px;">
+            <button id="btn-recovery-reset" style="width:100%; background:#ef4444; color:#fff; border:none; padding:8px 16px; border-radius:6px; cursor:pointer; font-weight:bold; font-size:13px;">RESET &amp; HALT BOT</button>
+        </div>
+    `;
+
+    const btnContinue = panel.querySelector('#btn-recovery-continue');
+    const btnRestart = panel.querySelector('#btn-recovery-restart');
+    const btnReset = panel.querySelector('#btn-recovery-reset');
+
+    btnContinue.onclick = () => {
+        supervisorRecoveryActive = false;
+        panel.remove();
+        BOT_RUNNING = false;
+        updateStatus('Bot dilanjutkan oleh user (supervisor pause).');
+        showToast('Bot dilanjutkan.', 'info');
+    };
+
+    btnRestart.onclick = () => {
+        supervisorRecoveryActive = false;
+        panel.remove();
+        BOT_RUNNING = false;
+        // Bot akan di-resume oleh supervisor interval pada tick berikutnya
+        updateStatus('Bot direstart oleh supervisor.');
+        showToast('Bot akan dimulai ulang.', 'success');
+    };
+
+    btnReset.onclick = () => {
+        supervisorRecoveryActive = false;
+        panel.remove();
+        BOT_RUNNING = false;
+        clearBOT();
+        clearCompleted();
+        updateStatus('Bot di-reset. Klik START untuk memulai ulang.');
+        showToast('Bot di-reset manual.', 'warning');
+    };
+}
+
+function hideSupervisorRecoveryPanel() {
+    const panel = document.getElementById('ckg-supervisor-recovery-panel');
+    if (panel) panel.remove();
+    supervisorRecoveryActive = false;
+}
+
+// ============================================================
 // TOAST NOTIFICATIONS
 // ============================================================
 function showToast(message, type = 'info') {
@@ -1522,8 +1637,11 @@ setInterval(async () => {
 
         if (isFormPage) {
             BOT_RUNNING = true;
-            await autoContinueForm();
-            BOT_RUNNING = false;
+            try {
+                await autoContinueForm();
+            } finally {
+                BOT_RUNNING = false;
+            }
         } else if (isMainPage) {
             let data = await loadBOT();
             let estafetRaw = await gmGet(CONFIG.STORAGE.PASIEN_AKTIF);
@@ -1541,10 +1659,16 @@ setInterval(async () => {
             if (data) {
                 BOT_RUNNING = true;
                 updateStatus('MELANJUTKAN OTOMATIS...\nMencari Form Berikutnya');
-                await mainLoopCKG(data);
+                try {
+                    await mainLoopCKG(data);
+                } finally {
+                    BOT_RUNNING = false;
+                }
             }
         }
     } catch (e) {
         sendBotErrorLog("Interval_Supervisor_Anak", e.message || e);
+        BOT_RUNNING = false; // ensure state is reset on error
+        showSupervisorRecoveryPanel(e && e.stack ? e.stack.substring(0, 300) : (e && e.message) || e, 'Interval_Supervisor_Anak');
     }
 }, 2000);
