@@ -953,10 +953,15 @@
                 await isiKesehatanJiwa(data);
             }
 
-            if ((pageText.includes('kanker leher rahim') || pageText.includes('serviks') || pageText.includes('payudara')) && BOT_RUNNING) {
-                let p = (data.perkawinan || '').toLowerCase();
-                let isYes = p.includes('menikah') || p.includes('cerai') || (p.includes('kawin') && !p.includes('belum'));
-                await fillRadioSurveyJS('kanker leher rahim', isYes ? 'ya' : 'tidak', false);
+            if ((pageText.includes('kanker leher rahim') || pageText.includes('serviks') || pageText.includes('pap smear') || pageText.includes('iva') || pageText.includes('hubungan intim') || pageText.includes('hubungan seksual')) && BOT_RUNNING) {
+                const p = String(data.perkawinan || '').toLowerCase().trim();
+                const isBelumMenikah = p.includes('belum menikah') || p.includes('belum kawin') || p === 'tidak kawin' || p === 'lajang';
+                const isYa = !isBelumMenikah && (p.includes('menikah') || p.includes('cerai') || p.includes('kawin') || p.includes('janda') || p.includes('duda'));
+                const val = isYa ? 'PPV00000345' : 'PPV00000346';
+                const label = isYa ? 'Ya' : 'Tidak';
+                updateStatus(`Kanker Leher Rahim: Status "${data.perkawinan}" -> ${label}`);
+                const ok = await pilihRadioSpesifik('PPM00000171', ['hubungan intim', 'hubungan seksual', 'seksual'], val, label);
+                if (!ok) await fillRadioSurveyJS('hubungan intim', label.toLowerCase(), false);
             }
 
             // Pertanyaan Skor APCS (Usia & Jenis Kelamin berdasarkan NIK pasien)
