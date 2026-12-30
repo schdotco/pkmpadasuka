@@ -113,65 +113,208 @@ window.addEventListener('unhandledrejection', function(event) {
 // Saat error pada bot loop terdeteksi, bot di-pause, panel pemulihan muncul,
 // dan user dapat memilih tindakan: LANJUTKAN / RESTART / RESET.
 // Log disimpan untuk perbaikan di masa mendatang.
-let supervisorRecoveryActive = false;
+const MAKS_PERCOBAAN = 3;
+let FORM_DIABAIKAN = '';
 
-function showSupervisorRecoveryPanel(errorInfo, contextName) {
-    if (supervisorRecoveryActive) return;
-    supervisorRecoveryActive = true;
-    BOT_RUNNING = false;
-
-    let panel = document.getElementById('ckg-supervisor-recovery-panel');
-    if (!panel) {
-        panel = document.createElement('div');
-        panel.id = 'ckg-supervisor-recovery-panel';
-        panel.style.cssText = "position:fixed; top:50%; left:50%; transform:translate(-50%, -50%); z-index:999999999; background:#1e1b4b; color:#fff; padding:24px 32px; border-radius:12px; box-shadow:0 8px 32px rgba(0,0,0,0.6); font-family:sans-serif; max-width:460px;";
-        document.body.appendChild(panel);
-    }
-
-    const errMsg = String(errorInfo || 'Unknown error').substring(0, 300);
-    panel.innerHTML = `
-        <div style="font-size:20px; font-weight:bold; margin-bottom:8px; color:#ef4444;">🛡️ SUPERVISOR PAUSE</div>
-        <div style="font-size:14px; margin-bottom:14px; line-height:1.4; color:#e2e8f0;">${contextName || 'bot_loop'}<br/>${errMsg}</div>
-        <div style="display:flex; gap:10px;">
-            <button id="btn-recovery-continue" style="flex:1; background:#3b82f6; color:#fff; border:none; padding:10px 16px; border-radius:8px; cursor:pointer; font-weight:bold;">LANJUTKAN</button>
-            <button id="btn-recovery-restart" style="flex:1; background:#f59e0b; color:#fff; border:none; padding:10px 16px; border-radius:8px; cursor:pointer; font-weight:bold;">RESTART BOT</button>
-        </div>
-        <div style="margin-top:12px;">
-            <button id="btn-recovery-reset" style="width:100%; background:#ef4444; color:#fff; border:none; padding:8px 16px; border-radius:6px; cursor:pointer; font-weight:bold; font-size:13px;">RESET & HALT BOT</button>
-        </div>
-    `;
-
-    const btnContinue = panel.querySelector('#btn-recovery-continue');
-    const btnRestart = panel.querySelector('#btn-recovery-restart');
-    const btnReset = panel.querySelector('#btn-recovery-reset');
-
-    btnContinue.onclick = () => {
-        supervisorRecoveryActive = false;
-        panel.remove();
-        BOT_RUNNING = false;
-        updateStatus('Bot dilanjutkan oleh user (supervisor pause).');
-        showToast('Bot dilanjutkan.', 'info');
-    };
-
-    btnRestart.onclick = () => {
-        supervisorRecoveryActive = false;
-        panel.remove();
-        BOT_RUNNING = false;
-        // Bot akan di-resume oleh supervisor interval pada tick berikutnya
-        updateStatus('Bot direstart oleh supervisor.');
-        showToast('Bot akan dimulai ulang.', 'success');
-    };
-
-    btnReset.onclick = () => {
-        supervisorRecoveryActive = false;
-        panel.remove();
-        BOT_RUNNING = false;
-        clearBOT();
-        clearCompleted();
-        updateStatus('Bot di-reset. Klik START untuk memulai ulang.');
-        showToast('Bot di-reset manual.', 'warning');
-    };
+function bacaJSON(key, def) {
+    try { return JSON.parse(Store.get(key)) || def; } catch (e) { return def; }
 }
+
+// Disimpan di Store supaya hitungan tidak hilang saat halaman pindah/reload
+function supCatat(kunci) {
+    const n = bacaJSON('CKG_ATTEMPTS', {});
+    n[kunci] = (n[kunci] || 0) + 1;
+    Store.set('CKG_ATTEMPTS', JSON.stringify(n));
+    return n[kunci];
+}
+
+function supPause() { return bacaJSON('CKG_PAUSE', null); }
+function supDilewati() { return bacaJSON('CKG_SKIP', []); }
+
+function supHapusPanel() {
+    const p = document.getElementById('ckg-supervisor-recovery-panel');
+    if (p) p.remove();
+}
+
+function supReset() {
+    ['CKG_ATTEMPTS', 'CKG_PAUSE', 'CKG_SKIP'].forEach(k => Store.del(k));
+    FORM_DIABAIKAN = '';
+    supHapusPanel();
+}
+
+function supHenti(konteks, alasan, id) {
+    BOT_RUNNING = false;
+    Store.set('CKG_PAUSE', JSON.stringify({ konteks, alasan: String(alasan).slice(0, 300), id: id || '' }));
+    sendBotErrorLog('SUPERVISOR_' + konteks, alasan);
+    updateStatus('DIJEDA SUPERVISOR\n' + alasan);
+    playSound('selesai');
+    showSupervisorRecoveryPanel();
+}
+
+function showSupervisorRecoveryPanel() {
+    const info = supPause();
+    if (!info || !document.body || document.getElementById('ckg-supervisor-recovery-panel')) return;
+
+    const panel = document.createElement('div');
+    panel.id = 'ckg-supervisor-recovery-panel';
+    panel.style.cssText = 'position:fixed;bottom:20px;left:20px;width:340px;z-index:2147483647;background:#1e1b4b;color:#fff;padding:18px;border-radius:12px;font-family:sans-serif;box-shadow:0 8px 32px rgba(0,0,0,.6);';
+    panel.innerHTML = `
+        <div style="font-weight:bold;color:#f87171;margin-bottom:8px;">🛡️ BOT DIJEDA</div>
+        <div data-pesan style="font-size:13px;margin-bottom:12px;white-space:pre-wrap;"></div>
+        <button data-aksi="ulang">COBA LAGI</button>
+        <button data-aksi="lewati">LEWATI TAHAP</button>
+        <button data-aksi="batal">BATAL</button>`;
+    panel.querySelector('[data-pesan]').textContent = info.konteks + '\n' + info.alasan;
+    panel.querySelectorAll('button').forEach(b => b.style.cssText = 'margin:2px;padding:8px;border:0;border-radius:6px;cursor:pointer;font-weight:bold;');
+
+    panel.onclick = (e) => {
+        const aksi = e.target.dataset.aksi;
+        if (!aksi) return;
+        if (aksi === 'batal') { supReset(); stopBOT(); return; }
+        if (aksi === 'lewati') {
+            if (info.id) Store.set('CKG_SKIP', JSON.stringify([...supDilewati(), info.id]));
+            FORM_DIABAIKAN = location.href;
+            showToast('Tahap dilewati. Jika masih di halaman form, kembali ke daftar.', 'warning');
+        } else {
+            FORM_DIABAIKAN = '';
+        }
+        Store.del('CKG_PAUSE');
+        Store.del('CKG_ATTEMPTS');
+        LAST_ACTIVITY = Date.now();
+        supHapusPanel();
+    };
+    document.body.appendChild(panel);
+}
+
+// Cek apakah SurveyJS menolak kiriman (ada pesan error yang tampil)
+function formMasihError() {
+    return [...document.querySelectorAll('.sd-question--error, .sd-question__erbox, .sv-question__erbox')]
+        .some(el => el.offsetParent !== null);
+}
+
+/* ===== [2] GANTI addCompleted dan clearCompleted =====
+   Alias memperbaiki looping: baris "tingkat kemandirian" / "emosional"
+   sebelumnya tidak pernah dianggap selesai. */
+const ALIAS = { skilas_mob: 'skilas_mob_alt', skilas_dep: 'skilas_dep_alt' };
+
+function addCompleted(id) {
+    const arr = new Set(getCompleted());
+    arr.add(id);
+    if (ALIAS[id]) arr.add(ALIAS[id]);
+    Store.set('AUTO_CKG_COMPLETED', JSON.stringify([...arr]));
+}
+function clearCompleted() {
+    Store.del('AUTO_CKG_COMPLETED');
+    supReset();
+}
+
+/* ===== [3] Di getNextTarget, GANTI baris:
+   if (found && !completed.includes(found.id)) {
+   menjadi: ===== */
+                if (found && !completed.includes(found.id) && !supDilewati().includes(found.id)) {
+
+/* ===== [4] Di klikKirim DAN submitKankerUsusNow, GANTI:
+   btn.click();
+   await sleep(4000);
+   return true;
+   menjadi: ===== */
+            btn.click();
+            await sleep(4000);
+            return !formMasihError();
+
+/* ===== [5] Di autoContinueForm ===== */
+
+// 5a. Blok `if (!currentId) { ... }` menjadi:
+        if (!currentId) {
+            supHenti('FORM_TIDAK_DIKENALI', 'Judul form tidak cocok dengan target mana pun.');
+            return;
+        }
+
+// 5b. Di cabang kanker_usus, tepat setelah blok `if (sudahSubmit) {...}` tambahkan:
+            supHenti('GAGAL_ISI', 'Kanker usus tidak bisa diisi/dikirim.', 'kanker_usus');
+            return;
+
+// 5c. Mulai dari `addCompleted(currentId);` sampai `if (!terkirim) {...}` menjadi:
+        if (supCatat('kirim:' + currentId) > MAKS_PERCOBAAN) {
+            supHenti('LOOPING', 'Form "' + currentId + '" berulang lebih dari ' + MAKS_PERCOBAAN + ' kali.', currentId);
+            return;
+        }
+        addCompleted(currentId);
+        const terkirim = await klikKirim();
+        if (!terkirim) {
+            removeCompleted(currentId);
+            if (BOT_RUNNING) supHenti('GAGAL_ISI', 'Form "' + currentId + '" tidak bisa diisi/dikirim. Cek soal yang merah.', currentId);
+            return;
+        }
+
+// 5d. Isi blok `catch (e)` paling bawah menjadi:
+        supHenti('ERROR_ISI_FORM', e.message || e);
+
+/* ===== [6] Di mainLoopCKG ===== */
+
+// 6a. Di dalam `if (!nextItem) {`, sebagai baris PERTAMA:
+            const dilewati = supDilewati();
+// ...dan setelah baris showToast("BOT SUKSES ...") tambahkan:
+            if (dilewati.length) {
+                updateStatus('SELESAI, TAPI BELUM DIISI:\n' + dilewati.join(', '));
+                showToast('Isi manual: ' + dilewati.join(', '), 'warning');
+            }
+
+// 6b. Tepat sebelum `updateStatus('MEMBUKA TARGET:...`:
+        if (supCatat('buka:' + nextItem.id) > MAKS_PERCOBAAN) {
+            supHenti('LOOPING', 'Menu "' + nextItem.title + '" dibuka berulang tanpa selesai.', nextItem.id);
+            return;
+        }
+
+/* ===== [7] Di startBotEngine, GANTI seluruh
+   `setInterval(async () => { ... }, 1500);` yang terakhir ===== */
+        setInterval(async () => {
+            try {
+                if (supPause()) {
+                    BOT_RUNNING = false;
+                    showSupervisorRecoveryPanel();
+                    return;
+                }
+                if (BOT_RUNNING) {
+                    if (Date.now() - LAST_ACTIVITY > WATCHDOG_MS) {
+                        supHenti('MACET', 'Tidak ada aktivitas ' + (WATCHDOG_MS / 1000) + ' detik.');
+                    }
+                    return;
+                }
+
+                const url = window.location.href;
+                const isFormPage = url.includes('form.kemkes.go.id') || document.querySelector('.sd-root-modern, .sv-root-modern, .sd-page');
+
+                if (isFormPage) {
+                    if (url === FORM_DIABAIKAN || Date.now() - LAST_SUBMIT < SUBMIT_COOLDOWN_MS) return;
+                    BOT_RUNNING = true;
+                    LAST_ACTIVITY = Date.now();
+                    try { await autoContinueForm(); }
+                    finally { BOT_RUNNING = false; }
+                } else if (url.includes('sehatindonesiaku.kemkes.go.id')) {
+                    let data = loadBOT();
+                    const estafetRaw = Store.get('PASIEN_AKTIF');
+                    const estafet = estafetRaw && !data ? JSON.parse(estafetRaw) : null;
+                    if (!data && !(estafet && estafet.kategori === 'dewasa')) return;
+
+                    BOT_RUNNING = true;
+                    LAST_ACTIVITY = Date.now();
+                    try {
+                        if (!data) {
+                            data = await cariData(estafet.nik);
+                            if (!data) { Store.del('PASIEN_AKTIF'); return; }
+                            saveBOT(data);
+                            playSound('sukses');
+                        }
+                        await mainLoopCKG(data);
+                        if (BOT_RUNNING) await sleep(20000); // beri waktu halaman pindah
+                    } finally { BOT_RUNNING = false; }
+                }
+            } catch (e) {
+                supHenti('Interval_Supervisor', (e && e.message) || e);
+            }
+        }, 1500);
+
 
 /* =========================================================
    [EXPERT FEATURE] 2. TOAST NOTIFICATION (NON-BLOCKING UI)
