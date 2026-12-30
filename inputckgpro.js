@@ -1352,11 +1352,17 @@ async function autoContinueForm() {
         else if (title.includes('karies')) { currentId = 'karies'; updateStatus('MENGISI TAHAP: KARIES'); await pilihSemuaRadioLimit('tidak', 1, true); await selectDropdownContext('', 'tidak'); }
         else if (title.includes('periodontal')) { currentId = 'periodontal'; updateStatus('MENGISI TAHAP: PERIODONTAL'); await pilihSemuaRadioLimit('tidak', 2, true); await selectDropdownContext('', 'tidak'); }
 
-        // TAHAP 5: KANKER PARU
-        else if (title.includes('skrining kanker paru') && (title.includes('riwayat merokok') || title.includes('skrining kanker paru'))) {
-            currentId = 'kanker_paru'; updateStatus('MENGISI TAHAP: KANKER PARU');
-            await isiKankerParu(data);
-        }
+         // TAHAP 5: KANKER PARU
+            else if (title.includes('skrining kanker paru') && (title.includes('riwayat merokok') || title.includes('skrining kanker paru'))) {
+                currentId = 'kanker_paru';
+                updateStatus('TAHAP: KANKER PARU (fields unfilled)');
+                await isiKankerParu(data); // Now a no-op - fields remain empty
+                // ⚠️ klikKirim will likely fail since form isn't fully filled
+                // Consider: skip adding to completed, or handle manually
+            }
+            // ...
+            // Optional: remove completed so form can be retried later
+            // removeCompleted(currentId);
         // TAHAP 6: PUMA
         else if (title.includes('puma') || title.includes('ppok')) {
             currentId = 'puma'; updateStatus('MENGISI TAHAP: PPOK (PUMA)');
