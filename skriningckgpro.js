@@ -101,64 +101,108 @@
     // ============================================================
     // Saat error pada bot loop terdeteksi, bot di-pause, panel pemulihan muncul,
     // dan user dapat memilih tindakan: LANJUTKAN / RESTART / RESET.
-    let supervisorRecoveryActive = false;
+    let LAST_ACTIVITY = Date.now();
+    let FORM_DIABAIKAN = '';
+    const MAKS_HALAMAN_SAMA = 5;   // halaman form tidak maju
+    const MAKS_HALAMAN_KOSONG = 12; // soal tidak muncul
+    const WATCHDOG_MS = 90 * 1000;
+    const SUP = { sig: '', n: 0 };
 
-    function showSupervisorRecoveryPanel(errorInfo, contextName) {
-        if (supervisorRecoveryActive) return;
-        supervisorRecoveryActive = true;
+    function supBaca(key, def) {
+        try { return JSON.parse(getStore(key)) || def; } catch (e) { return def; }
+    }
+    function supPause() { return supBaca('CKG_SUP_PAUSE', null); }
+    function supDilewati() { return supBaca('CKG_SUP_SKIP', []); }
+
+    function supHapusPanel() {
+        const p = document.getElementById('ckg-supervisor-recovery-panel');
+        if (p) p.remove();
+    }
+
+    function supReset() {
+        ['CKG_SUP_PAUSE', 'CKG_SUP_SKIP', 'CKG_SUP_LAST'].forEach(k => delStore(k));
+        SUP.sig = ''; SUP.n = 0; FORM_DIABAIKAN = '';
+        supHapusPanel();
+    }
+
+    function supHenti(konteks, alasan, ids) {
         BOT_RUNNING = false;
+        setStore('CKG_SUP_PAUSE', JSON.stringify({ konteks, alasan: String(alasan).slice(0, 400), ids: ids || [] }));
+        sendBotErrorLog('SUPERVISOR_' + konteks, alasan);
+        updateStatus('DIJEDA SUPERVISOR\n' + konteks);
+        playSound('selesai');
+        showSupervisorRecoveryPanel();
+    }
 
-        let panel = document.getElementById('ckg-supervisor-recovery-panel');
-        if (!panel) {
-            panel = document.createElement('div');
-            panel.id = 'ckg-supervisor-recovery-panel';
-            panel.style = "position:fixed; top:50%; left:50%; transform:translate(-50%, -50%); z-index:999999999; background:#1e1b4b; color:#fff; padding:24px 32px; border-radius:12px; box-shadow:0 8px 32px rgba(0,0,0,0.6); font-family:sans-serif; max-width:460px;";
-            document.body.appendChild(panel);
-        }
+    // Dipanggil tiap putaran loop form: halaman yang tidak berubah berarti bot macet
+    function supCekForm() {
+        const teks = document.body.innerText.toLowerCase();
+        if (teks.includes('terima kasih telah mengisi') || teks.includes('skrining berhasil')) { SUP.n = 0; return true; }
+        const soal = [...getAllQuestionBlocks()];
+        const sig = location.href + '|' + soal.map(q => q.getAttribute('data-name') || getQuestionTitleText(q)).join('|');
+        SUP.n = sig === SUP.sig ? SUP.n + 1 : 0;
+        SUP.sig = sig;
+        if (SUP.n < (soal.length ? MAKS_HALAMAN_SAMA : MAKS_HALAMAN_KOSONG)) return true;
+        SUP.n = 0;
+        supHenti(soal.length ? 'FORM_TIDAK_BISA_DIISI' : 'FORM_TIDAK_MUNCUL',
+            soal.length ? 'Halaman form tidak maju. Cek soal yang belum terisi.' : 'Soal form tidak ditemukan di halaman ini.');
+        return false;
+    }
 
-        const errMsg = String(errorInfo || 'Unknown error').substring(0, 300);
+    // Menu yang sudah dibuka tetapi tombolnya masih "Input Data" berarti belum terisi
+    function supBelumTerisi() {
+        const table = getMandiriTable();
+        if (!table) return [];
+        const completed = getCompleted(), lewat = supDilewati(), hasil = [];
+        table.querySelectorAll('tbody tr').forEach(row => {
+            const td = row.querySelector('td');
+            const id = 'mandiri:' + ((td && td.innerText) || '').replace(/\s+/g, ' ').trim().toLowerCase();
+            const belum = [...row.querySelectorAll('button')].some(b => !b.disabled && (b.innerText || '').toLowerCase().includes('input data'));
+            if (belum && completed.includes(id) && !lewat.includes(id)) hasil.push(id);
+        });
+        return hasil;
+    }
+
+    function showSupervisorRecoveryPanel() {
+        const info = supPause();
+        if (!info || !document.body || document.getElementById('ckg-supervisor-recovery-panel')) return;
+
+        const panel = document.createElement('div');
+        panel.id = 'ckg-supervisor-recovery-panel';
+        panel.style.cssText = 'position:fixed;bottom:20px;left:20px;width:340px;z-index:2147483647;background:#1e1b4b;color:#fff;padding:18px;border-radius:12px;font-family:sans-serif;box-shadow:0 8px 32px rgba(0,0,0,.6);';
         panel.innerHTML = `
-            <div style="font-size:20px; font-weight:bold; margin-bottom:8px; color:#ef4444;">🛡️ SUPERVISOR PAUSE</div>
-            <div style="font-size:14px; margin-bottom:14px; line-height:1.4; color:#e2e8f0;">${contextName || 'bot_loop'}<br/>${errMsg}</div>
-            <div style="display:flex; gap:10px;">
-                <button id="btn-recovery-continue" style="flex:1; background:#3b82f6; color:#fff; border:none; padding:10px 16px; border-radius:8px; cursor:pointer; font-weight:bold;">LANJUTKAN</button>
-                <button id="btn-recovery-restart" style="flex:1; background:#f59e0b; color:#fff; border:none; padding:10px 16px; border-radius:8px; cursor:pointer; font-weight:bold;">RESTART BOT</button>
-            </div>
-            <div style="margin-top:12px;">
-                <button id="btn-recovery-reset" style="width:100%; background:#ef4444; color:#fff; border:none; padding:8px 16px; border-radius:6px; cursor:pointer; font-weight:bold; font-size:13px;">RESET & HALT BOT</button>
-            </div>
-        `;
+            <div style="font-weight:bold;color:#f87171;margin-bottom:8px;">🛡️ SUPERVISOR PAUSE</div>
+            <div data-pesan style="font-size:13px;margin-bottom:12px;white-space:pre-wrap;"></div>
+            <button data-aksi="ulang">COBA LAGI</button>
+            <button data-aksi="lewati">LEWATI</button>
+            <button data-aksi="batal">BATAL</button>`;
+        panel.querySelector('[data-pesan]').textContent = info.konteks + '\n' + info.alasan;
+        panel.querySelectorAll('button').forEach(b => b.style.cssText = 'margin:2px;padding:8px;border:0;border-radius:6px;cursor:pointer;font-weight:bold;');
 
-        const btnContinue = panel.querySelector('#btn-recovery-continue');
-        const btnRestart = panel.querySelector('#btn-recovery-restart');
-        const btnReset = panel.querySelector('#btn-recovery-reset');
-
-        btnContinue.onclick = () => {
-            supervisorRecoveryActive = false;
-            panel.remove();
-            BOT_RUNNING = false;
-            updateStatus('Bot dilanjutkan oleh user (supervisor pause).');
-            showToast('Bot dilanjutkan.', 'info');
+        panel.onclick = (e) => {
+            const aksi = e.target.dataset.aksi;
+            if (!aksi) return;
+            if (aksi === 'batal') { supReset(); stopBOT(); return; }
+            if (aksi === 'ulang') {
+                // menu yang belum terisi dikeluarkan dari daftar selesai supaya dibuka lagi
+                setStore('AUTO_SKRINING_COMPLETED', JSON.stringify(getCompleted().filter(x => !info.ids.includes(x))));
+                FORM_DIABAIKAN = '';
+            } else {
+                const ids = info.ids.length ? info.ids : [getStore('CKG_SUP_LAST')].filter(Boolean);
+                setStore('CKG_SUP_SKIP', JSON.stringify([...supDilewati(), ...ids]));
+                if (location.hostname.includes('form.kemkes.go.id')) {
+                    FORM_DIABAIKAN = location.href;
+                    showToast('Form dilewati. Kembali ke daftar, lalu isi form ini manual.', 'warning');
+                }
+            }
+            delStore('CKG_SUP_PAUSE');
+            delStore('CKG_FORM_LOCK');
+            SUP.sig = ''; SUP.n = 0;
+            LAST_ACTIVITY = Date.now();
+            BOT_RUNNING = true;
+            supHapusPanel();
         };
-
-        btnRestart.onclick = () => {
-            supervisorRecoveryActive = false;
-            panel.remove();
-            BOT_RUNNING = false;
-            // Bot akan di-resume oleh supervisor interval pada tick berikutnya
-            updateStatus('Bot direstart oleh supervisor.');
-            showToast('Bot akan dimulai ulang.', 'success');
-        };
-
-        btnReset.onclick = () => {
-            supervisorRecoveryActive = false;
-            panel.remove();
-            BOT_RUNNING = false;
-            clearBOT();
-            clearCompleted();
-            updateStatus('Bot di-reset. Klik START SKRINING untuk memulai ulang.');
-            showToast('Bot di-reset manual.', 'warning');
-        };
+        document.body.appendChild(panel);
     }
 
     /* =========================================================
@@ -296,7 +340,7 @@
 
     function saveWinStoreObj(winObj) {
         try {
-            window.name = WIN_NAME_PREFIX + JSON.stringify(obj);
+            window.name = WIN_NAME_PREFIX + JSON.stringify(winObj);
         } catch (e) { }
     }
 
@@ -408,7 +452,7 @@
         setStore('AUTO_SKRINING_COMPLETED', JSON.stringify(arr));
     }
 
-    function clearCompleted() { delStore('AUTO_SKRINING_COMPLETED'); }
+    function clearCompleted() { delStore('AUTO_SKRINING_COMPLETED'); supReset(); }
 
     /* =========================================================
        KONTROL VISIBILITAS UI (HANYA SEMBUNYI SAAT PINDAH KE BOT INPUT/REG/ANAK)
@@ -1005,7 +1049,7 @@
             await sleep(800);
 
             if (!BOT_RUNNING) return false;
-            const btnKirim = document.queryquerySelector('.sd-navigation__complete-btn') || [...document.querySelectorAll('button,input[type="button"]')].find(b => (b.innerText || '').toLowerCase().match(/lanjut|kirim/));
+            const btnKirim = document.querySelector('.sd-navigation__complete-btn') || [...document.querySelectorAll('button,input[type="button"]')].find(b => !b.closest('#auto-ckg-ui, #ckg-supervisor-recovery-panel') && (b.innerText || '').toLowerCase().match(/lanjut|kirim/));
             if (btnKirim) {
                 if ((btnKirim.innerText || btnKirim.value || '').toLowerCase().includes('kirim')) delStore('CKG_FORM_LOCK');
                 btnKirim.click();
@@ -1277,7 +1321,7 @@
             await sleep(1200);
             if (!BOT_RUNNING) return;
 
-            const btnNext = document.querySelector('.sd-navigation__next-btn, .sd-navigation__complete-btn') || [...document.querySelectorAll('button')].find(b => (b.innerText || '').toLowerCase().match(/lanjut|kirim/));
+            const btnNext = document.querySelector('.sd-navigation__next-btn, .sd-navigation__complete-btn') || [...document.querySelectorAll('button')].find(b => !b.closest('#auto-ckg-ui, #ckg-supervisor-recovery-panel') && (b.innerText || '').toLowerCase().match(/lanjut|kirim/));
             if (btnNext) {
                 const btnLabel = (btnNext.innerText || btnNext.value || '').toLowerCase();
                 if (btnLabel.includes('kirim')) delStore('CKG_FORM_LOCK');
@@ -1318,6 +1362,7 @@
         while (BOT_RUNNING && location.hostname.includes("form.kemkes.go.id")) {
             try {
                 createUI();
+                if (!supCekForm()) break;
                 const pageText = document.body.innerText.toLowerCase();
 
                 if (pageText.includes('riwayat imunisasi rutin balita')) {
@@ -1406,6 +1451,14 @@
                 }
 
                 if (!nextItem) {
+                    await sleep(3000); // beri waktu tabel diperbarui
+                    if (!BOT_RUNNING) break;
+                    const belum = supBelumTerisi();
+                    if (belum.length) {
+                        supHenti('BELUM_TERISI', belum.map(x => x.replace('mandiri:', '')).join('\n'), belum);
+                        break;
+                    }
+                    const dilewati = supDilewati();
                     BOT_RUNNING = false;
                     clearBOT();
                     delStore('CKG_ACTIVE_SESSION');
@@ -1416,11 +1469,13 @@
                     syncUI();
                     playSound('selesai');
                     showToast('Semua antrian skrining selesai! Lanjut Input Dewasa/Anak.', 'success');
+                    if (dilewati.length) updateStatus('SELESAI, ISI MANUAL:\n' + dilewati.map(x => x.replace('mandiri:', '')).join('\n'));
                     break;
                 }
 
                 updateStatus('MEMBUKA TARGET:\n' + nextItem.title.toUpperCase());
                 addCompleted(nextItem.id);
+                setStore('CKG_SUP_LAST', nextItem.id);
                 setStore('CKG_FORM_LOCK', String(Date.now()));
                 nextItem.btn.click();
 
@@ -1443,7 +1498,7 @@
     /* =========================================================
        UI MODERN & DRAGGABLE
     ========================================================= */
-    function updateStatus(text) { const el = document.getElementById('bot-status'); if (el) el.innerText = text; }
+    function updateStatus(text) { LAST_ACTIVITY = Date.now(); const el = document.getElementById('bot-status'); if (el) el.innerText = text; }
 
     async function refreshCacheInfo() {
         const el = document.getElementById('cache-info');
@@ -1731,6 +1786,19 @@
 
             createUI();
 
+            // Saat dijeda, tidak ada loop yang boleh berjalan
+            if (supPause()) {
+                BOT_RUNNING = false;
+                showSupervisorRecoveryPanel();
+                return;
+            }
+            supHapusPanel();
+            if (isFormPage && window.location.href === FORM_DIABAIKAN) return;
+            if (BOT_RUNNING && LOOP_ACTIVE && Date.now() - LAST_ACTIVITY > WATCHDOG_MS) {
+                supHenti('MACET', 'Tidak ada aktivitas ' + (WATCHDOG_MS / 1000) + ' detik.');
+                return;
+            }
+
             let data = loadBOT();
 
             // Jika di halaman form tapi data kosong (tab baru), minta dari tab induk
@@ -1764,6 +1832,7 @@
             }
 
             if (BOT_RUNNING && data && !LOOP_ACTIVE) {
+                LAST_ACTIVITY = Date.now();
                 if (isFormPage) {
                     LOOP_ACTIVE = true;
                     try {
@@ -1783,7 +1852,7 @@
         } catch (e) {
             sendBotErrorLog("Interval_Supervisor", e.message || e);
             BOT_RUNNING = false; // ensure state is reset on error
-            showSupervisorRecoveryPanel(e && e.stack ? e.stack.substring(0, 300) : (e && e.message) || e, 'Interval_Supervisor');
+            supHenti('ERROR', (e && e.message) || e);
         }
     }
 
