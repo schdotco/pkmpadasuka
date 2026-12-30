@@ -129,7 +129,8 @@ function supCatat(kunci) {
 }
 
 function supPause() { return bacaJSON('CKG_PAUSE', null); }
-function supDilewati() { return bacaJSON('CKG_SKIP', []); }
+const ALIAS = { skilas_mob: 'skilas_mob_alt', skilas_dep: 'skilas_dep_alt' };
+function supDilewati() { return bacaJSON('CKG_SKIP', []).flatMap(id => ALIAS[id] ? [id, ALIAS[id]] : [id]); }
 
 function supHapusPanel() {
     const p = document.getElementById('ckg-supervisor-recovery-panel');
@@ -191,130 +192,6 @@ function formMasihError() {
     return [...document.querySelectorAll('.sd-question--error, .sd-question__erbox, .sv-question__erbox')]
         .some(el => el.offsetParent !== null);
 }
-
-/* ===== [2] GANTI addCompleted dan clearCompleted =====
-   Alias memperbaiki looping: baris "tingkat kemandirian" / "emosional"
-   sebelumnya tidak pernah dianggap selesai. */
-const ALIAS = { skilas_mob: 'skilas_mob_alt', skilas_dep: 'skilas_dep_alt' };
-
-function addCompleted(id) {
-    const arr = new Set(getCompleted());
-    arr.add(id);
-    if (ALIAS[id]) arr.add(ALIAS[id]);
-    Store.set('AUTO_CKG_COMPLETED', JSON.stringify([...arr]));
-}
-function clearCompleted() {
-    Store.del('AUTO_CKG_COMPLETED');
-    supReset();
-}
-
-/* ===== [3] Di getNextTarget, GANTI baris:
-   if (found && !completed.includes(found.id)) {
-   menjadi: ===== */
-                if (found && !completed.includes(found.id) && !supDilewati().includes(found.id)) {
-
-/* ===== [4] Di klikKirim DAN submitKankerUsusNow, GANTI:
-   btn.click();
-   await sleep(4000);
-   return true;
-   menjadi: ===== */
-            btn.click();
-            await sleep(4000);
-            return !formMasihError();
-
-/* ===== [5] Di autoContinueForm ===== */
-
-// 5a. Blok `if (!currentId) { ... }` menjadi:
-        if (!currentId) {
-            supHenti('FORM_TIDAK_DIKENALI', 'Judul form tidak cocok dengan target mana pun.');
-            return;
-        }
-
-// 5b. Di cabang kanker_usus, tepat setelah blok `if (sudahSubmit) {...}` tambahkan:
-            supHenti('GAGAL_ISI', 'Kanker usus tidak bisa diisi/dikirim.', 'kanker_usus');
-            return;
-
-// 5c. Mulai dari `addCompleted(currentId);` sampai `if (!terkirim) {...}` menjadi:
-        if (supCatat('kirim:' + currentId) > MAKS_PERCOBAAN) {
-            supHenti('LOOPING', 'Form "' + currentId + '" berulang lebih dari ' + MAKS_PERCOBAAN + ' kali.', currentId);
-            return;
-        }
-        addCompleted(currentId);
-        const terkirim = await klikKirim();
-        if (!terkirim) {
-            removeCompleted(currentId);
-            if (BOT_RUNNING) supHenti('GAGAL_ISI', 'Form "' + currentId + '" tidak bisa diisi/dikirim. Cek soal yang merah.', currentId);
-            return;
-        }
-
-// 5d. Isi blok `catch (e)` paling bawah menjadi:
-        supHenti('ERROR_ISI_FORM', e.message || e);
-
-/* ===== [6] Di mainLoopCKG ===== */
-
-// 6a. Di dalam `if (!nextItem) {`, sebagai baris PERTAMA:
-            const dilewati = supDilewati();
-// ...dan setelah baris showToast("BOT SUKSES ...") tambahkan:
-            if (dilewati.length) {
-                updateStatus('SELESAI, TAPI BELUM DIISI:\n' + dilewati.join(', '));
-                showToast('Isi manual: ' + dilewati.join(', '), 'warning');
-            }
-
-// 6b. Tepat sebelum `updateStatus('MEMBUKA TARGET:...`:
-        if (supCatat('buka:' + nextItem.id) > MAKS_PERCOBAAN) {
-            supHenti('LOOPING', 'Menu "' + nextItem.title + '" dibuka berulang tanpa selesai.', nextItem.id);
-            return;
-        }
-
-/* ===== [7] Di startBotEngine, GANTI seluruh
-   `setInterval(async () => { ... }, 1500);` yang terakhir ===== */
-        setInterval(async () => {
-            try {
-                if (supPause()) {
-                    BOT_RUNNING = false;
-                    showSupervisorRecoveryPanel();
-                    return;
-                }
-                if (BOT_RUNNING) {
-                    if (Date.now() - LAST_ACTIVITY > WATCHDOG_MS) {
-                        supHenti('MACET', 'Tidak ada aktivitas ' + (WATCHDOG_MS / 1000) + ' detik.');
-                    }
-                    return;
-                }
-
-                const url = window.location.href;
-                const isFormPage = url.includes('form.kemkes.go.id') || document.querySelector('.sd-root-modern, .sv-root-modern, .sd-page');
-
-                if (isFormPage) {
-                    if (url === FORM_DIABAIKAN || Date.now() - LAST_SUBMIT < SUBMIT_COOLDOWN_MS) return;
-                    BOT_RUNNING = true;
-                    LAST_ACTIVITY = Date.now();
-                    try { await autoContinueForm(); }
-                    finally { BOT_RUNNING = false; }
-                } else if (url.includes('sehatindonesiaku.kemkes.go.id')) {
-                    let data = loadBOT();
-                    const estafetRaw = Store.get('PASIEN_AKTIF');
-                    const estafet = estafetRaw && !data ? JSON.parse(estafetRaw) : null;
-                    if (!data && !(estafet && estafet.kategori === 'dewasa')) return;
-
-                    BOT_RUNNING = true;
-                    LAST_ACTIVITY = Date.now();
-                    try {
-                        if (!data) {
-                            data = await cariData(estafet.nik);
-                            if (!data) { Store.del('PASIEN_AKTIF'); return; }
-                            saveBOT(data);
-                            playSound('sukses');
-                        }
-                        await mainLoopCKG(data);
-                        if (BOT_RUNNING) await sleep(20000); // beri waktu halaman pindah
-                    } finally { BOT_RUNNING = false; }
-                }
-            } catch (e) {
-                supHenti('Interval_Supervisor', (e && e.message) || e);
-            }
-        }, 1500);
-
 
 /* =========================================================
    [EXPERT FEATURE] 2. TOAST NOTIFICATION (NON-BLOCKING UI)
@@ -522,9 +399,10 @@ function getCompleted() {
     try { return JSON.parse(Store.get('AUTO_CKG_COMPLETED') || '[]'); } catch (e) { return []; }
 }
 function addCompleted(id) {
-    const arr = getCompleted();
-    if (!arr.includes(id)) arr.push(id);
-    Store.set('AUTO_CKG_COMPLETED', JSON.stringify(arr));
+    const arr = new Set(getCompleted());
+    arr.add(id);
+    if (ALIAS[id]) arr.add(ALIAS[id]);
+    Store.set('AUTO_CKG_COMPLETED', JSON.stringify([...arr]));
 }
 function removeCompleted(id) {
     const arr = getCompleted().filter(x => x !== id);
@@ -532,6 +410,7 @@ function removeCompleted(id) {
 }
 function clearCompleted() {
     Store.del('AUTO_CKG_COMPLETED');
+    supReset();
 }
 
 /* =========================================================
@@ -1118,8 +997,7 @@ async function handleKankerUsus(data) {
                 radios[0].dispatchEvent(new Event('input', { bubbles: true }));
                 await sleep(800);
                 updateStatus('SELESAI: PEMERIKSAAN LANJUTAN KANKER USUS - Q1 diisi "Menolak", submit segera...');
-                await submitKankerUsusNow();
-                return true; // Sudah submit sendiri
+                return await submitKankerUsusNow(); // Sudah submit sendiri
             }
 
             // Fallback: find by label text
@@ -1133,8 +1011,7 @@ async function handleKankerUsus(data) {
                     input.dispatchEvent(new Event('input', { bubbles: true }));
                     await sleep(800);
                     updateStatus('SELESAI: PEMERIKSAAN LANJUTAN KANKER USUS - Q1 diisi "Menolak", submit segera...');
-                    await submitKankerUsusNow();
-                    return true; // Sudah submit sendiri
+                    return await submitKankerUsusNow(); // Sudah submit sendiri
                 }
             }
         }
@@ -1154,8 +1031,7 @@ async function handleKankerUsus(data) {
                         input.dispatchEvent(new Event('input', { bubbles: true }));
                         await sleep(800);
                         updateStatus('SELESAI: PEMERIKSAAN LANJUTAN KANKER USUS - Q1 diisi "Menolak", submit segera...');
-                        await submitKankerUsusNow();
-                        return true; // Sudah submit sendiri
+                        return await submitKankerUsusNow(); // Sudah submit sendiri
                     }
                 }
                 // Found the question but couldn't fill - still return to avoid checking other questions
@@ -1329,7 +1205,7 @@ async function submitKankerUsusNow() {
         if (btn) {
             btn.click();
             await sleep(4000);
-            return true;
+            return !formMasihError();
         } else {
             updateStatus('Tombol kirim tidak ketemu!');
             return false;
@@ -1381,7 +1257,7 @@ async function klikKirim() {
             updateStatus('Mengirim data...');
             btn.click();
             await sleep(4000);
-            return true;
+            return !formMasihError();
         } else {
             updateStatus('Tombol kirim tidak ketemu!');
             return false;
@@ -1411,7 +1287,12 @@ async function autoContinueForm() {
         await sleep(1000);
         if (!BOT_RUNNING) return;
 
-        const title = document.body.innerText.toLowerCase();
+        let title = document.body.innerText;
+        ['auto-ckg-ui', 'ckg-toast-container', 'ckg-supervisor-recovery-panel'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el && el.innerText) title = title.replace(el.innerText, '');
+        });
+        title = title.toLowerCase();
         let currentId = null;
 
         // TAHAP 0: APCS (dicek paling awal karena form ini memuat kata yang mirip form lain)
@@ -1554,6 +1435,8 @@ async function autoContinueForm() {
                 updateStatus('Menunggu sistem pindah halaman...');
                 return;
             }
+            supHenti('GAGAL_ISI', 'Kanker usus tidak bisa diisi/dikirim.', 'kanker_usus');
+            return;
         }
         else if (title.includes('skrining kanker payudara')) {
             currentId = 'kanker_payudara'; updateStatus('MENGISI TAHAP: SKRINING KANKER PAYUDARA');
@@ -1564,17 +1447,21 @@ async function autoContinueForm() {
 
         // Form tidak dikenali: jangan kirim form kosong
         if (!currentId) {
-            updateStatus('FORM TIDAK DIKENALI\nIsi manual atau klik BATAL.');
-            sendBotErrorLog('autoContinueForm_unknown', 'Judul form tidak cocok dengan target mana pun.');
+            supHenti('FORM_TIDAK_DIKENALI', 'Judul form tidak cocok dengan target mana pun.');
             return;
         }
 
         // Ditandai selesai SEBELUM kirim, karena halaman bisa pindah sebelum script sempat lanjut.
         // Kalau pengiriman gagal, tanda dicabut supaya tahap ini diulang.
+        if (supCatat('kirim:' + currentId) > MAKS_PERCOBAAN) {
+            supHenti('LOOPING', 'Form ' + currentId + ' berulang terus.', currentId);
+            return;
+        }
         addCompleted(currentId);
         const terkirim = await klikKirim();
         if (!terkirim) {
             removeCompleted(currentId);
+            if (BOT_RUNNING) supHenti('GAGAL_ISI', 'Form ' + currentId + ' tidak bisa diisi/dikirim.', currentId);
             return;
         }
         LAST_SUBMIT = Date.now();
@@ -1582,8 +1469,7 @@ async function autoContinueForm() {
         updateStatus('Menunggu sistem pindah halaman...');
 
     } catch (e) {
-        sendBotErrorLog("autoContinueForm_GiantSwitch", e.message || e);
-        updateStatus("Melewati error, mencoba antrean lain...");
+        supHenti('ERROR_ISI_FORM', e.message || e);
     }
 }
 
@@ -1616,7 +1502,7 @@ function getNextTarget() {
                 const txt = (titleCol.innerText || '').replace(/\s+/g, ' ').trim().toLowerCase();
                 const found = TARGETS.find(t => txt.includes(t.txt));
 
-                if (found && !completed.includes(found.id)) {
+                if (found && !completed.includes(found.id) && !supDilewati().includes(found.id)) {
                     // Skip Gizi if no BB, TB, or LP data in database
                     if (found.id === 'gizi' && (!data || (!data.bb && !data.tb && !data.lp))) {
                         continue; // Skip this row, check next
@@ -1650,6 +1536,7 @@ async function mainLoopCKG(data) {
         if (!BOT_RUNNING) return;
 
         if (!nextItem) {
+            const dilewati = supDilewati();
             clearBOT(); clearCompleted(); BOT_RUNNING = false;
             Store.del('PASIEN_AKTIF');
             playSound('selesai');
@@ -1658,9 +1545,14 @@ async function mainLoopCKG(data) {
             syncUI();
 
             showToast("BOT SUKSES INPUT SEMUA PEMERIKSAAN!", "success");
+            if (dilewati.length) updateStatus('SELESAI, TAPI BELUM DIISI:\n' + dilewati.join(', '));
             return;
         }
 
+        if (supCatat('buka:' + nextItem.id) > MAKS_PERCOBAAN) {
+            supHenti('LOOPING', 'Menu ' + nextItem.title + ' dibuka berulang.', nextItem.id);
+            return;
+        }
         updateStatus('MEMBUKA TARGET:\n' + nextItem.title.toUpperCase());
         await sleep(1000);
         triggerClick(nextItem.btn);
@@ -1848,7 +1740,9 @@ function createUI() {
 
         updateStatus('MEMULAI BOT...');
         showToast("Memulai Injeksi Form Input...", "info");
-        await sleep(500); await mainLoopCKG(data);
+        await sleep(500);
+        try { await mainLoopCKG(data); if (BOT_RUNNING) await sleep(20000); }
+        finally { BOT_RUNNING = false; }
     };
 
     document.getElementById('stop-bot').onclick = stopBOT;
@@ -1902,59 +1796,48 @@ function startBotEngine() {
 
         setInterval(async () => {
             try {
-                const currentUrl = window.location.href;
-                const isFormPage = currentUrl.includes('form.kemkes.go.id') || document.querySelector('.sd-root-modern, .sv-root-modern, .sd-page');
-                const isMainPage = currentUrl.includes('sehatindonesiaku.kemkes.go.id');
-
+                if (supPause()) {
+                    BOT_RUNNING = false;
+                    showSupervisorRecoveryPanel();
+                    return;
+                }
                 if (BOT_RUNNING) {
-                    // Watchdog: bot dianggap macet kalau tidak ada aktivitas terlalu lama
                     if (Date.now() - LAST_ACTIVITY > WATCHDOG_MS) {
-                        BOT_RUNNING = false;
-                        LAST_ACTIVITY = Date.now();
-                        updateStatus('Bot macet terlalu lama.\nMencoba melanjutkan ulang...');
-                        sendBotErrorLog('Watchdog', 'BOT_RUNNING direset karena tidak ada aktivitas ' + (WATCHDOG_MS / 1000) + ' detik.');
+                        supHenti('MACET', 'Tidak ada aktivitas ' + (WATCHDOG_MS / 1000) + ' detik.');
                     }
                     return;
                 }
 
+                const url = window.location.href;
+                const isFormPage = url.includes('form.kemkes.go.id') || document.querySelector('.sd-root-modern, .sv-root-modern, .sd-page');
+
                 if (isFormPage) {
-                    // Beri waktu halaman berpindah setelah kirim, jangan isi/kirim ulang
-                    if (Date.now() - LAST_SUBMIT < SUBMIT_COOLDOWN_MS) return;
+                    if (url === FORM_DIABAIKAN || Date.now() - LAST_SUBMIT < SUBMIT_COOLDOWN_MS) return;
                     BOT_RUNNING = true;
-                    try {
-                        await autoContinueForm();
-                    } finally {
-                        BOT_RUNNING = false;
-                    }
-                } else if (isMainPage) {
+                    LAST_ACTIVITY = Date.now();
+                    try { await autoContinueForm(); }
+                    finally { BOT_RUNNING = false; }
+                } else if (url.includes('sehatindonesiaku.kemkes.go.id')) {
                     let data = loadBOT();
                     const estafetRaw = Store.get('PASIEN_AKTIF');
+                    const estafet = estafetRaw && !data ? JSON.parse(estafetRaw) : null;
+                    if (!data && !(estafet && estafet.kategori === 'dewasa')) return;
 
-                    if (estafetRaw && !data) {
-                        const estafet = JSON.parse(estafetRaw);
-                        if (estafet.kategori === 'dewasa') {
-                            updateStatus('Estafet Dewasa Diterima. Mengunduh data...');
+                    BOT_RUNNING = true;
+                    LAST_ACTIVITY = Date.now();
+                    try {
+                        if (!data) {
                             data = await cariData(estafet.nik);
-                            if (data) {
-                                saveBOT(data);
-                                playSound('sukses');
-                            } else {
-                                Store.del('PASIEN_AKTIF');
-                                updateStatus('Data estafet tidak ditemukan.');
-                            }
+                            if (!data) { Store.del('PASIEN_AKTIF'); return; }
+                            saveBOT(data);
+                            playSound('sukses');
                         }
-                    }
-
-                    if (data) {
-                        BOT_RUNNING = true;
-                        updateStatus('MELANJUTKAN OTOMATIS...\nMencari Form Berikutnya');
                         await mainLoopCKG(data);
-                    }
+                        if (BOT_RUNNING) await sleep(20000); // beri waktu halaman pindah
+                    } finally { BOT_RUNNING = false; }
                 }
             } catch (e) {
-                BOT_RUNNING = false;
-                sendBotErrorLog("Interval_Supervisor", e.message || e);
-                showSupervisorRecoveryPanel(e && e.stack ? e.stack.substring(0, 300) : (e && e.message) || e, 'Interval_Supervisor');
+                supHenti('Interval_Supervisor', (e && e.message) || e);
             }
         }, 1500);
     }, 1500); // Tunggu 1.5 detik setelah window.load agar sidebar SATUSEHAT selesai render
