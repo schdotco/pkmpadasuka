@@ -1295,6 +1295,13 @@ async function autoContinueForm() {
         title = title.toLowerCase();
         let currentId = null;
 
+         // KANKER USUS (lanjutan): dicek paling awal, hanya Q1 "Menolak"
+        if (title.includes('pemeriksaan lanjutan') && title.includes('kanker usus') &&
+            (cariQ1KankerUsus() || title.includes('colok dubur'))) {
+            currentId = 'kanker_usus'; updateStatus('MENGISI TAHAP: PEMERIKSAAN LANJUTAN KANKER USUS');
+            if (!await handleKankerUsus(data)) return; // Q1 gagal: jangan kirim, jangan tandai selesai
+        }
+
         // TAHAP 0: APCS (dicek paling awal karena form ini memuat kata yang mirip form lain)
         // Form "Skrining Kanker Paru (Usia >= 45 thn)" memuat skor APCS + soal kanker paru sekaligus.
         if (title.includes('apcs')) {
@@ -1426,23 +1433,11 @@ async function autoContinueForm() {
             await selectDropdownContext('merasa sedih, tertekan', (data.skilasDep1 || 'tidak').trim()); await sleep(500);
             await selectDropdownContext('sedikit minat atau kesenangan', (data.skilasDep2 || 'tidak').trim());
         }
-        // NEW FORMS - LANSIA / DEWASA (from Antapani update)
+        // NEW FORMS - LANSIA / DEWASA 
         // Form "Faktor Risiko dan Skrining X-Ray TB" adalah SATU form yang sama
         else if (title.includes('faktor risiko') && title.includes('x-ray') && title.includes('tb')) {
             currentId = 'tb'; updateStatus('MENGISI TAHAP: FAKTOR RISIKO & SKRINING X-RAY TB');
             await handleTB(data);
-        }
-        else if (title.includes('pemeriksaan lanjutan') && title.includes('kanker usus')) {
-            currentId = 'kanker_usus'; updateStatus('MENGISI TAHAP: PEMERIKSAAN LANJUTAN KANKER USUS');
-            const sudahSubmit = await handleKankerUsus(data);
-            if (sudahSubmit) {
-                addCompleted('kanker_usus');        // ← LINE 1: Mark complete
-                LAST_SUBMIT = Date.now();           // ← LINE 2: Set cooldown
-                updateStatus('Menunggu sistem pindah halaman...');
-                return;
-            }
-            supHenti('GAGAL_ISI', 'Kanker usus tidak bisa diisi/dikirim.', 'kanker_usus');
-            return;
         }
         else if (title.includes('skrining kanker payudara')) {
             currentId = 'kanker_payudara'; updateStatus('MENGISI TAHAP: SKRINING KANKER PAYUDARA');
@@ -1453,21 +1448,17 @@ async function autoContinueForm() {
 
         // Form tidak dikenali: jangan kirim form kosong
         if (!currentId) {
-            supHenti('FORM_TIDAK_DIKENALI', 'Judul form tidak cocok dengan target mana pun.');
+            updateStatus('FORM TIDAK DIKENALI\nIsi manual atau klik BATAL.');
+            sendBotErrorLog('autoContinueForm_unknown', 'Judul form tidak cocok dengan target mana pun.');
             return;
         }
 
         // Ditandai selesai SEBELUM kirim, karena halaman bisa pindah sebelum script sempat lanjut.
         // Kalau pengiriman gagal, tanda dicabut supaya tahap ini diulang.
-        if (supCatat('kirim:' + currentId) > MAKS_PERCOBAAN) {
-            supHenti('LOOPING', 'Form ' + currentId + ' berulang terus.', currentId);
-            return;
-        }
         addCompleted(currentId);
-        const terkirim = await klikKirim();
+        const terkirim = await klikKirim(currentId === 'kanker_usus');
         if (!terkirim) {
             removeCompleted(currentId);
-            if (BOT_RUNNING) supHenti('GAGAL_ISI', 'Form ' + currentId + ' tidak bisa diisi/dikirim.', currentId);
             return;
         }
         LAST_SUBMIT = Date.now();
@@ -1475,7 +1466,8 @@ async function autoContinueForm() {
         updateStatus('Menunggu sistem pindah halaman...');
 
     } catch (e) {
-        supHenti('ERROR_ISI_FORM', e.message || e);
+        sendBotErrorLog("autoContinueForm_GiantSwitch", e.message || e);
+        updateStatus("Melewati error, mencoba antrean lain...");
     }
 }
 
